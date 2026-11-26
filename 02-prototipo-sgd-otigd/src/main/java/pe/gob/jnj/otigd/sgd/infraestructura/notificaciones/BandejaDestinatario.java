@@ -1,0 +1,67 @@
+package pe.gob.jnj.otigd.sgd.infraestructura.notificaciones;
+
+import org.springframework.stereotype.Component;
+import pe.gob.jnj.otigd.sgd.dominio.modelo.Notificacion;
+import pe.gob.jnj.otigd.sgd.infraestructura.persistencia.NotificacionEntity;
+import pe.gob.jnj.otigd.sgd.infraestructura.persistencia.NotificacionJpaRepository;
+
+import java.util.List;
+
+/**
+ * Bandeja receptora de notificaciones internas del destinatario (RF09).
+ */
+@Component
+public class BandejaDestinatario {
+
+    private final NotificacionJpaRepository jpa;
+
+    public BandejaDestinatario(NotificacionJpaRepository jpa) {
+        this.jpa = jpa;
+    }
+
+    public Notificacion recibir(Notificacion notif) {
+        NotificacionEntity entity = new NotificacionEntity();
+        entity.setIdExpediente(notif.getIdExpediente());
+        entity.setOrigen(notif.getOrigen());
+        entity.setDestino(notif.getDestino());
+        entity.setCodigoDestino(notif.getCodigoDestino());
+        entity.setPrioridad(notif.getPrioridad());
+        entity.setPlazoDias(notif.getPlazoDias());
+        entity.setFechaVencimiento(notif.getFechaVencimiento());
+        entity.setMensaje(notif.getMensaje());
+        entity.setFechaEmision(notif.getFechaEmision());
+        entity.setLeido(notif.isLeido());
+        entity.setEstadoEntrega(notif.getEstadoEntrega());
+        entity.setIntentos(notif.getIntentos());
+
+        NotificacionEntity saved = jpa.saveAndFlush(entity);
+        notif.setId(saved.getId());
+        return notif;
+    }
+
+    public List<Notificacion> listarPorDestino(String codigoDestino) {
+        return jpa.findByCodigoDestinoOrderByIdDesc(codigoDestino).stream().map(this::toDomain).toList();
+    }
+
+    public List<Notificacion> listarTodas() {
+        return jpa.findAllByOrderByIdDesc().stream().map(this::toDomain).toList();
+    }
+
+    private Notificacion toDomain(NotificacionEntity e) {
+        return new Notificacion(
+                e.getId(),
+                e.getIdExpediente(),
+                e.getOrigen(),
+                e.getDestino(),
+                e.getCodigoDestino(),
+                e.getPrioridad(),
+                e.getPlazoDias(),
+                e.getFechaVencimiento(),
+                e.getMensaje(),
+                e.getFechaEmision(),
+                e.isLeido(),
+                e.getEstadoEntrega(),
+                e.getIntentos()
+        );
+    }
+}

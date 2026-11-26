@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: sgd-otigd-api
+  datasource:
+    url: jdbc:h2:mem:sgd_otigd;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+sgd:
+  sesion:
+    minutos-inactividad: 15
+  notificacion:
+    max-reintentos: 3
+  concurrencia:
+    core-pool-size: 10
+    max-pool-size: 50

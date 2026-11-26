@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: jnj-otigd-postgres
+    environment:
+      POSTGRES_DB: bd_tramite_jnj
+      POSTGRES_USER: sgd_otigd
+      POSTGRES_PASSWORD: sgd_otigd_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sgd_otigd -d bd_tramite_jnj"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  sgd-otigd-api:
+    build: .
+    container_name: jnj-otigd-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: bd_tramite_jnj
+      DB_USER: sgd_otigd
+      DB_PASSWORD: sgd_otigd_2026
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
