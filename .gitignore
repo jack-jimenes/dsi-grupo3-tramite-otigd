@@ -11,7 +11,7 @@ hs_err_pid*
 *.tmp
 *.bak
 
-# IDEs & OS
+# IDEs & OS & Office lock files
 .idea/
 *.iml
 .vscode/
@@ -20,6 +20,7 @@ hs_err_pid*
 .project
 .DS_Store
 Thumbs.db
+~$*
 
 # Node / Python
 node_modules/
