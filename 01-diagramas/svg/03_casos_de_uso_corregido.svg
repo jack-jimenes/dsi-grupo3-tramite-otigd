@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#efefef" stroke-width="0.8"/>
+  </pattern>
+  <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9.5 5 L 1 8.5" fill="none" stroke="#222222" stroke-width="1.4"/>
+  </marker>
+  <marker id="arr-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-comp" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-agg" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b85450"/>
+  </marker>
+</defs>
+<rect width="1120" height="650" fill="#ffffff"/>
+<rect width="1120" height="650" fill="url(#grid)"/>
+
+<rect x="240" y="25" width="640" height="600" fill="#ffffff" stroke="#333333" stroke-width="2"/>
+<text x="560" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#111111">SISTEMA DE GESTIÓN DE TRÁMITE DOCUMENTARIO (OTIGD - JNJ)</text>
+<circle cx="95" cy="78" r="9" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="87" x2="95" y2="108" stroke="#111111" stroke-width="1.4"/>
+<line x1="82" y1="95" x2="108" y2="95" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="108" x2="84" y2="124" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="108" x2="106" y2="124" stroke="#111111" stroke-width="1.4"/>
+<text x="95" y="140" text-anchor="middle" font-size="11" font-weight="600" fill="#111111">Operador de Mesa de Partes</text>
+<circle cx="95" cy="198" r="9" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="207" x2="95" y2="228" stroke="#111111" stroke-width="1.4"/>
+<line x1="82" y1="215" x2="108" y2="215" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="228" x2="84" y2="244" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="228" x2="106" y2="244" stroke="#111111" stroke-width="1.4"/>
+<text x="95" y="260" text-anchor="middle" font-size="11" font-weight="600" fill="#111111">Equipo de la OTIGD</text>
+<circle cx="95" cy="318" r="9" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="327" x2="95" y2="348" stroke="#111111" stroke-width="1.4"/>
+<line x1="82" y1="335" x2="108" y2="335" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="348" x2="84" y2="364" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="348" x2="106" y2="364" stroke="#111111" stroke-width="1.4"/>
+<text x="95" y="380" text-anchor="middle" font-size="11" font-weight="600" fill="#111111">Jefatura de la OTIGD</text>
+<circle cx="95" cy="448" r="9" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="457" x2="95" y2="478" stroke="#111111" stroke-width="1.4"/>
+<line x1="82" y1="465" x2="108" y2="465" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="478" x2="84" y2="494" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="478" x2="106" y2="494" stroke="#111111" stroke-width="1.4"/>
+<text x="95" y="510" text-anchor="middle" font-size="11" font-weight="600" fill="#111111">Usuario Interno</text>
+<circle cx="95" cy="558" r="9" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="567" x2="95" y2="588" stroke="#111111" stroke-width="1.4"/>
+<line x1="82" y1="575" x2="108" y2="575" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="588" x2="84" y2="604" stroke="#111111" stroke-width="1.4"/>
+<line x1="95" y1="588" x2="106" y2="604" stroke="#111111" stroke-width="1.4"/>
+<text x="95" y="620" text-anchor="middle" font-size="11" font-weight="600" fill="#111111">Unidad solicitante</text>
+<path d="M 25,100 L 15,100 L 15,470 L 65,470" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-tri)"/>
+<path d="M 25,220 L 15,220" fill="none" stroke="#222222" stroke-width="1.3"/>
+<path d="M 25,340 L 15,340" fill="none" stroke="#222222" stroke-width="1.3"/>
+<circle cx="1005" cy="393" r="9" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line x1="1005" y1="402" x2="1005" y2="423" stroke="#111111" stroke-width="1.4"/>
+<line x1="992" y1="410" x2="1018" y2="410" stroke="#111111" stroke-width="1.4"/>
+<line x1="1005" y1="423" x2="994" y2="439" stroke="#111111" stroke-width="1.4"/>
+<line x1="1005" y1="423" x2="1016" y2="439" stroke="#111111" stroke-width="1.4"/>
+<text x="1005" y="455" text-anchor="middle" font-size="11" font-weight="600" fill="#111111">Servicio de notificaciones</text>
+<circle cx="1005" cy="548" r="9" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line x1="1005" y1="557" x2="1005" y2="578" stroke="#111111" stroke-width="1.4"/>
+<line x1="992" y1="565" x2="1018" y2="565" stroke="#111111" stroke-width="1.4"/>
+<line x1="1005" y1="578" x2="994" y2="594" stroke="#111111" stroke-width="1.4"/>
+<line x1="1005" y1="578" x2="1016" y2="594" stroke="#111111" stroke-width="1.4"/>
+<text x="1005" y="610" text-anchor="middle" font-size="11" font-weight="600" fill="#111111">Temporizador del sistema</text>
+<ellipse cx="395" cy="105" rx="125" ry="26" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="395" y="109" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU01 Registrar expediente</text>
+<ellipse cx="735" cy="105" rx="120" ry="26" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="735" y="109" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU02 Clasificar expediente</text>
+<ellipse cx="395" cy="185" rx="115" ry="24" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="395" y="189" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU06 Observar expediente</text>
+<ellipse cx="395" cy="265" rx="130" ry="24" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="395" y="269" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU05 Actualizar estado de atención</text>
+<ellipse cx="395" cy="340" rx="110" ry="24" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="395" y="344" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU07 Resolver expediente</text>
+<ellipse cx="735" cy="265" rx="115" ry="24" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="735" y="269" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU11 Autenticar usuario</text>
+<ellipse cx="395" cy="415" rx="125" ry="24" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="395" y="419" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU03 Derivar expediente (crítico)</text>
+<ellipse cx="735" cy="415" rx="120" ry="24" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="735" y="419" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU04 Notificar al destinatario</text>
+<ellipse cx="395" cy="505" rx="135" ry="24" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="395" y="509" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU08 Consultar estado de expediente</text>
+<ellipse cx="735" cy="505" rx="130" ry="24" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="735" y="509" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU09 Consultar historial de actuaciones</text>
+<ellipse cx="710" cy="575" rx="145" ry="24" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="710" y="579" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">CU10 Controlar plazos y generar alertas</text>
+<path d="M 165,100 L 270,105" fill="none" stroke="#222222" stroke-width="1.3"/>
+<path d="M 165,210 L 280,185" fill="none" stroke="#222222" stroke-width="1.3"/>
+<path d="M 155,228 L 265,265" fill="none" stroke="#222222" stroke-width="1.3"/>
+<path d="M 145,465 L 270,415" fill="none" stroke="#222222" stroke-width="1.3"/>
+<path d="M 145,478 L 260,505" fill="none" stroke="#222222" stroke-width="1.3"/>
+<path d="M 145,575 L 275,515" fill="none" stroke="#222222" stroke-width="1.3"/>
+<path d="M 855,415 L 945,415" fill="none" stroke="#222222" stroke-width="1.3"/>
+<path d="M 855,575 L 945,570" fill="none" stroke="#222222" stroke-width="1.3"/>
+<path d="M 395,209 L 395,241" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-tri)"/>
+<path d="M 395,316 L 395,289" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-tri)"/>
+<path d="M 520,105 L 615,105" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<rect x="539.06" y="84" width="55.88" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="567" y="95" text-anchor="middle" font-size="9.5"  fill="#222222">«include»</text>
+<path d="M 490,123 L 665,244" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<rect x="557.06" y="168" width="55.88" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="585" y="179" text-anchor="middle" font-size="9.5"  fill="#222222">«include»</text>
+<path d="M 525,265 L 620,265" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<rect x="544.06" y="244" width="55.88" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="572" y="255" text-anchor="middle" font-size="9.5"  fill="#222222">«include»</text>
+<path d="M 480,396 L 670,286" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<rect x="537.06" y="326" width="55.88" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="565" y="337" text-anchor="middle" font-size="9.5"  fill="#222222">«include»</text>
+<path d="M 520,415 L 615,415" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<rect x="539.06" y="394" width="55.88" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="567" y="405" text-anchor="middle" font-size="9.5"  fill="#222222">«include»</text>
+<path d="M 475,485 L 680,288" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<rect x="570.06" y="366" width="55.88" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="598" y="377" text-anchor="middle" font-size="9.5"  fill="#222222">«include»</text>
+<path d="M 605,505 L 530,505" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<rect x="541.72" y="484" width="50.56" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="567" y="495" text-anchor="middle" font-size="9.5"  fill="#222222">«extend»</text>
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="520" viewBox="0 0 1040 520" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#efefef" stroke-width="0.8"/>
+  </pattern>
+  <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9.5 5 L 1 8.5" fill="none" stroke="#222222" stroke-width="1.4"/>
+  </marker>
+  <marker id="arr-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-comp" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-agg" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b85450"/>
+  </marker>
+</defs>
+<rect width="1040" height="520" fill="#ffffff"/>
+<rect width="1040" height="520" fill="url(#grid)"/>
+
+<rect x="40" y="55" width="290" height="170" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.3"/>
+<rect x="40" y="55" width="290" height="24" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.3"/>
+<text x="185.0" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">Expediente (Context)</text>
+<line x1="40" y1="79" x2="330" y2="79" stroke="#6c8ebf" stroke-width="1"/>
+<text x="47" y="93" font-size="10" fill="#222222">- identificador: String</text>
+<text x="47" y="107" font-size="10" fill="#222222">- estadoActual: IEstadoExpediente</text>
+<text x="47" y="121" font-size="10" fill="#222222">- responsableActualUsuario: Usuario</text>
+<text x="47" y="135" font-size="10" fill="#222222">- responsableActualEquipo: Equipo</text>
+<line x1="40" y1="145" x2="330" y2="145" stroke="#6c8ebf" stroke-width="1"/>
+<text x="47" y="159" font-size="10" fill="#222222">+ derivar(prov, plazo, actor, num): Derivacion</text>
+<text x="47" y="173" font-size="10" fill="#222222">+ observar(motivo, actor): void</text>
+<text x="47" y="187" font-size="10" fill="#222222">+ resolver(resultado, actor): void</text>
+<text x="47" y="201" font-size="10" fill="#222222">+ subsanar(actor): void</text>
+<text x="47" y="215" font-size="10" fill="#222222">+ cambiarEstado(nuevo: IEstadoExpediente): void</text>
+<rect x="455" y="45" width="360" height="128" fill="#ffffff" stroke="#d6b656" stroke-width="1.3"/>
+<rect x="455" y="45" width="360" height="34" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<text x="635.0" y="58" text-anchor="middle" font-size="9.5" fill="#444444">«interface»</text>
+<text x="635.0" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">IEstadoExpediente (State)</text>
+<line x1="455" y1="79" x2="815" y2="79" stroke="#d6b656" stroke-width="1"/>
+<text x="462" y="93" font-size="10" fill="#222222">+ codigo(): String</text>
+<text x="462" y="107" font-size="10" fill="#222222">+ nombre(): String</text>
+<text x="462" y="121" font-size="10" fill="#222222">+ derivar(exp, prov, plazo, actor, num): Derivacion</text>
+<text x="462" y="135" font-size="10" fill="#222222">+ observar(exp, motivo, actor): void</text>
+<text x="462" y="149" font-size="10" fill="#222222">+ resolver(exp, resultado, actor): void</text>
+<text x="462" y="163" font-size="10" fill="#222222">+ subsanar(exp, actor): void</text>
+<rect x="40" y="305" width="230" height="76" fill="#ffffff" stroke="#82b366" stroke-width="1.3"/>
+<rect x="40" y="305" width="230" height="24" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="155.0" y="321" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">EstadoRegistrado</text>
+<line x1="40" y1="329" x2="270" y2="329" stroke="#82b366" stroke-width="1"/>
+<text x="47" y="343" font-size="10" fill="#222222">+ derivar(...) -&gt; EstadoEnTramite</text>
+<text x="47" y="357" font-size="10" fill="#222222">+ observar(...) -&gt; EstadoObservado</text>
+<text x="47" y="371" font-size="10" fill="#222222">+ resolver() [TransicionInvalida]</text>
+<rect x="290" y="305" width="230" height="76" fill="#ffffff" stroke="#82b366" stroke-width="1.3"/>
+<rect x="290" y="305" width="230" height="24" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="405.0" y="321" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">EstadoEnTramite</text>
+<line x1="290" y1="329" x2="520" y2="329" stroke="#82b366" stroke-width="1"/>
+<text x="297" y="343" font-size="10" fill="#222222">+ derivar(...) -&gt; reasigna</text>
+<text x="297" y="357" font-size="10" fill="#222222">+ observar(...) -&gt; EstadoObservado</text>
+<text x="297" y="371" font-size="10" fill="#222222">+ resolver(...) -&gt; EstadoResuelto</text>
+<rect x="540" y="305" width="230" height="62" fill="#ffffff" stroke="#b85450" stroke-width="1.3"/>
+<rect x="540" y="305" width="230" height="24" fill="#f8cecc" stroke="#b85450" stroke-width="1.3"/>
+<text x="655.0" y="321" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">EstadoObservado</text>
+<line x1="540" y1="329" x2="770" y2="329" stroke="#b85450" stroke-width="1"/>
+<text x="547" y="343" font-size="10" fill="#222222">+ derivar() [rechaza derivación]</text>
+<text x="547" y="357" font-size="10" fill="#222222">+ subsanar(...) -&gt; EstadoRegistrado</text>
+<rect x="790" y="305" width="220" height="62" fill="#ffffff" stroke="#666666" stroke-width="1.3"/>
+<rect x="790" y="305" width="220" height="24" fill="#f5f5f5" stroke="#666666" stroke-width="1.3"/>
+<text x="900.0" y="321" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">EstadoResuelto</text>
+<line x1="790" y1="329" x2="1010" y2="329" stroke="#666666" stroke-width="1"/>
+<text x="797" y="343" font-size="10" fill="#222222">+ derivar() [estado final]</text>
+<text x="797" y="357" font-size="10" fill="#222222">+ observar() / resolver() [rechaza]</text>
+<path d="M 330,130 L 455,130" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-open)" marker-start="url(#arr-agg)"/>
+<rect x="350.76" y="104" width="82.48" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="392" y="115" text-anchor="middle" font-size="9.5"  fill="#222222">estadoActual 1</text>
+<path d="M 155,305 L 155,250 L 635,250 L 635,200" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-tri)"/>
+<path d="M 405,305 L 405,250 L 635,250 L 635,200" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-tri)"/>
+<path d="M 655,305 L 655,250 L 635,250 L 635,200" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-tri)"/>
+<path d="M 900,305 L 900,250 L 635,250 L 635,200" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-tri)"/>
+<rect x="40" y="420" width="970" height="72" rx="4" fill="#fffbeb" stroke="#d6b656" stroke-width="1.4"/>
+<text x="50" y="445.5" text-anchor="left" font-size="12" font-weight="700" fill="#1a1a1a">Justificación GRASP / SOLID (RF08 — Transiciones permitidas)</text>
+<text x="50" y="461.5" text-anchor="left" font-size="10" fill="#333333">• Polymorphism &amp; SRP: Cada clase de estado encapsula sus propias transiciones válidas y rechaza las prohibidas (p. ej. Observado o Resuelto no derivan).</text>
+<text x="50" y="475.5" text-anchor="left" font-size="10" fill="#333333">• Open/Closed (OCP): Agregar un nuevo estado (p. ej. Archivado) no requiere modificar condicionales if/switch dentro de Expediente ni DerivacionService.</text>
+</svg>

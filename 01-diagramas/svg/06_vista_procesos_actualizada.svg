@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="560" viewBox="0 0 1160 560" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#efefef" stroke-width="0.8"/>
+  </pattern>
+  <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9.5 5 L 1 8.5" fill="none" stroke="#222222" stroke-width="1.4"/>
+  </marker>
+  <marker id="arr-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-comp" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-agg" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b85450"/>
+  </marker>
+</defs>
+<rect width="1160" height="560" fill="#ffffff"/>
+<rect width="1160" height="560" fill="url(#grid)"/>
+
+<rect x="25" y="25" width="320" height="510" fill="#ffffff" stroke="#9673a6" stroke-width="1.5"/>
+<rect x="25" y="25" width="34" height="510" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="46" y="280" text-anchor="middle" transform="rotate(-90 46 280)" font-size="11.5" font-weight="700" fill="#1a1a1a">Hilo Petición HTTP (Thread Pool RNF08)</text>
+<circle cx="205" cy="60" r="14" fill="#111111"/>
+<rect x="85" y="95" width="240" height="55" rx="10" fill="#ffffff" stroke="#9673a6" stroke-width="1.4"/>
+<text x="205.0" y="119.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Recepción POST /derivar</text>
+<text x="205.0" y="135.5" text-anchor="middle" font-size="10.5" fill="#333333">Validar sesión 15 min y rol (CU11)</text>
+<rect x="85" y="175" width="240" height="62" rx="10" fill="#ffffff" stroke="#9673a6" stroke-width="1.4"/>
+<text x="205.0" y="195.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Ejecutar Strategy + State</text>
+<text x="205.0" y="211.5" text-anchor="middle" font-size="10.5" fill="#333333">Validar reglas, calcular plazo y</text>
+<text x="205.0" y="225.5" text-anchor="middle" font-size="10.5" fill="#333333">transicionar a En trámite</text>
+<rect x="85" y="265" width="240" height="55" rx="10" fill="#ffffff" stroke="#9673a6" stroke-width="1.4"/>
+<text x="205.0" y="289.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Guardar en BD (Transaccional)</text>
+<text x="205.0" y="305.5" text-anchor="middle" font-size="10.5" fill="#333333">Rollback atómico si falla (6a)</text>
+<rect x="85" y="348" width="240" height="58" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="1.4"/>
+<text x="205.0" y="374.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Publicar EventoExpedienteDerivado</text>
+<text x="205.0" y="390.0" text-anchor="middle" font-size="10.5" fill="#333333">Dispara Bitácora + Notificador (Observer)</text>
+<rect x="85" y="430" width="240" height="50" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.4"/>
+<text x="205.0" y="452.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Retornar HTTP 200 (&lt; 3 s RNF06)</text>
+<text x="205.0" y="468.0" text-anchor="middle" font-size="10.5" fill="#333333">Confirmación inmediata al operador</text>
+<circle cx="205" cy="508" r="13" fill="#ffffff" stroke="#111111" stroke-width="2"/><circle cx="205" cy="508" r="8" fill="#111111"/>
+<path d="M 205,74 L 205,95" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<path d="M 205,150 L 205,175" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<path d="M 205,237 L 205,265" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<path d="M 205,320 L 205,348" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<path d="M 205,406 L 205,430" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<path d="M 205,480 L 205,495" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<ellipse cx="470" cy="240" rx="75" ry="18" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<path d="M 395 240 L 395 310 A 75 18 0 0 0 545 310 L 545 240" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<ellipse cx="470" cy="240" rx="75" ry="18" fill="#e6f4e5" stroke="#82b366" stroke-width="1.5"/>
+<text x="470" y="280" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1a1a">ThreadPoolExecutor</text>
+<text x="470" y="296" text-anchor="middle" font-size="10" fill="#333">+ Cola de Reintentos</text>
+<path d="M 325,377 L 470,377 L 470,328" fill="none" stroke="#2e7d32" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<rect x="356.1" y="356" width="87.80000000000001" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="400" y="367" text-anchor="middle" font-size="9.5"  fill="#222222">Envío asíncrono</text>
+<rect x="590" y="25" width="275" height="510" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.5"/>
+<rect x="590" y="25" width="34" height="510" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="611" y="280" text-anchor="middle" transform="rotate(-90 611 280)" font-size="11.5" font-weight="700" fill="#1a1a1a">Notification Worker (Asíncrono)</text>
+<rect x="645" y="95" width="195" height="55" rx="10" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.4"/>
+<text x="742.5" y="112.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Consumir Notificacion</text>
+<text x="742.5" y="128.0" text-anchor="middle" font-size="10.5" fill="#333333">Armar RF09: origen, destino,</text>
+<text x="742.5" y="142.0" text-anchor="middle" font-size="10.5" fill="#333333">prioridad y plazo</text>
+<polygon points="742,191 766,215 742,239 718,215" fill="#fff4e0" stroke="#b45309" stroke-width="2"/>
+<path d="M 734 207 L 750 223 M 750 207 L 734 223" stroke="#b45309" stroke-width="2.5"/>
+<text x="742" y="253" text-anchor="middle" font-size="10">¿Entrega exitosa?</text>
+<rect x="645" y="285" width="195" height="58" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="1.4"/>
+<text x="742.5" y="311.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Persistir en Bandeja</text>
+<text x="742.5" y="327.0" text-anchor="middle" font-size="10.5" fill="#333333">Estado: ENTREGADA</text>
+<rect x="645" y="390" width="195" height="65" rx="10" fill="#f8cecc" stroke="#b85450" stroke-width="1.4"/>
+<text x="742.5" y="412.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Reintentar (loop 1..3)</text>
+<text x="742.5" y="428.0" text-anchor="middle" font-size="10.5" fill="#333333">Si falla 3 veces: FALLIDA_EN_COLA</text>
+<text x="742.5" y="442.0" text-anchor="middle" font-size="10.5" fill="#333333">y registro de incidente en Bitácora</text>
+<path d="M 545,275 L 615,275 L 615,122 L 645,122" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<path d="M 742,150 L 742,191" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<path d="M 742,239 L 742,285" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<rect x="746.0" y="255" width="24" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="758" y="266" text-anchor="middle" font-size="9.5" font-weight="700" fill="#222222">Sí</text>
+<path d="M 766,215 L 852,215 L 852,422 L 840,422" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<rect x="807.38" y="194" width="45.24" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="830" y="205" text-anchor="middle" font-size="9.5" font-weight="700" fill="#222222">No (7a)</text>
+<rect x="895" y="25" width="240" height="510" fill="#ffffff" stroke="#d6b656" stroke-width="1.5"/>
+<rect x="895" y="25" width="34" height="510" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="916" y="280" text-anchor="middle" transform="rotate(-90 916 280)" font-size="11.5" font-weight="700" fill="#1a1a1a">Control Temporizado (CU10 · RF07)</text>
+<rect x="945" y="85" width="170" height="58" rx="6" fill="#fffbeb" stroke="#d6b656" stroke-width="1.4"/>
+<text x="1030.0" y="111.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Timer 08:00 h / periódico</text>
+<text x="1030.0" y="127.0" text-anchor="middle" font-size="10.5" fill="#333333">Escaneo de expedientes activos</text>
+<rect x="945" y="185" width="170" height="58" rx="10" fill="#ffffff" stroke="#d6b656" stroke-width="1.4"/>
+<text x="1030.0" y="211.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Evaluar fecha límite</text>
+<text x="1030.0" y="227.0" text-anchor="middle" font-size="10.5" fill="#333333">Comparar fechaVencimiento vs hoy</text>
+<rect x="945" y="290" width="170" height="65" rx="10" fill="#f8cecc" stroke="#b85450" stroke-width="1.4"/>
+<text x="1030.0" y="312.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Generar Alerta</text>
+<text x="1030.0" y="328.0" text-anchor="middle" font-size="10.5" fill="#333333">Próximo a vencer o vencido</text>
+<text x="1030.0" y="342.0" text-anchor="middle" font-size="10.5" fill="#333333">y notificar bandeja</text>
+<path d="M 1030,143 L 1030,185" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<path d="M 1030,243 L 1030,290" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+</svg>

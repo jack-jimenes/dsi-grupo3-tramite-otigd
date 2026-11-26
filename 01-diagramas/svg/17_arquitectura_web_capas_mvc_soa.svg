@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="620" viewBox="0 0 1140 620" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#efefef" stroke-width="0.8"/>
+  </pattern>
+  <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9.5 5 L 1 8.5" fill="none" stroke="#222222" stroke-width="1.4"/>
+  </marker>
+  <marker id="arr-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-comp" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-agg" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b85450"/>
+  </marker>
+</defs>
+<rect width="1140" height="620" fill="#ffffff"/>
+<rect width="1140" height="620" fill="url(#grid)"/>
+
+<rect x="30" y="30" width="310" height="560" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.4"/>
+<text x="185" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1f3864">1. Cliente Web Ligero (Navegador)</text>
+<rect x="52" y="85" width="266" height="95" rx="4" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.4"/>
+<text x="185.0" y="122.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Vista HTML5 / Tailwind CSS</text>
+<text x="185.0" y="138.0" text-anchor="middle" font-size="10" fill="#333333">Formularios de Proveído (CU03)</text>
+<text x="185.0" y="152.0" text-anchor="middle" font-size="10" fill="#333333">Bandeja de notificaciones y bitácora</text>
+<rect x="52" y="200" width="266" height="95" rx="4" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.4"/>
+<text x="185.0" y="237.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Controlador JS (app.js)</text>
+<text x="185.0" y="253.0" text-anchor="middle" font-size="10" fill="#333333">Validación en tiempo real (RNF09)</text>
+<text x="185.0" y="267.0" text-anchor="middle" font-size="10" fill="#333333">Consumo Fetch API / JSON</text>
+<rect x="52" y="315" width="266" height="95" rx="4" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.4"/>
+<text x="185.0" y="352.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Sesión por Token (RNF01)</text>
+<text x="185.0" y="368.0" text-anchor="middle" font-size="10" fill="#333333">Cabecera X-Session-Token</text>
+<text x="185.0" y="382.0" text-anchor="middle" font-size="10" fill="#333333">Expiración tras 15 min de inactividad</text>
+<rect x="52" y="435" width="266" height="125" rx="4" fill="#fffbeb" stroke="#d6b656" stroke-width="1.4"/>
+<text x="62" y="472.0" text-anchor="left" font-size="12" font-weight="700" fill="#1a1a1a">Atributos RNF trazados</text>
+<text x="62" y="488.0" text-anchor="left" font-size="9.5" fill="#333333">• RNF09: Prevención errores en UI</text>
+<text x="62" y="502.0" text-anchor="left" font-size="9.5" fill="#333333">• RNF03: Tránsito cifrado HTTPS TLS 1.3</text>
+<text x="62" y="516.0" text-anchor="left" font-size="9.5" fill="#333333">• Sin lógica de negocio en cliente</text>
+<text x="62" y="530.0" text-anchor="left" font-size="9.5" fill="#333333">  (cliente ligero vs cliente grueso)</text>
+<rect x="395" y="30" width="415" height="560" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.4"/>
+<text x="602" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1f3864">2. Servidor Web MVC / API REST (Spring Boot)</text>
+<rect x="420" y="85" width="365" height="95" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.4"/>
+<text x="602.5" y="122.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Capa Web MVC / REST (@RestController)</text>
+<text x="602.5" y="138.0" text-anchor="middle" font-size="10" fill="#333333">DerivacionController · AuthController · ConsultaController</text>
+<text x="602.5" y="152.0" text-anchor="middle" font-size="10" fill="#333333">Serialización JSON · GlobalExceptionHandler</text>
+<rect x="420" y="200" width="365" height="110" rx="4" fill="#fff2cc" stroke="#d6b656" stroke-width="1.4"/>
+<text x="602.5" y="244.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Capa de Aplicación + Dominio (Patrones)</text>
+<text x="602.5" y="260.5" text-anchor="middle" font-size="10" fill="#333333">DerivacionService (@Transactional)</text>
+<text x="602.5" y="274.5" text-anchor="middle" font-size="10" fill="#333333">State (IEstadoExpediente) · Strategy (IReglaDerivacion)</text>
+<rect x="420" y="330" width="365" height="105" rx="4" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.4"/>
+<text x="602.5" y="372.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Orientación a Servicios Internos (SOA)</text>
+<text x="602.5" y="388.0" text-anchor="middle" font-size="10" fill="#333333">Observer -&gt; PublicadorEventosDerivacion</text>
+<text x="602.5" y="402.0" text-anchor="middle" font-size="10" fill="#333333">Notification Worker en ThreadPoolExecutor (50 hilos)</text>
+<rect x="420" y="455" width="365" height="105" rx="4" fill="#fffbeb" stroke="#d6b656" stroke-width="1.4"/>
+<text x="430" y="489.5" text-anchor="left" font-size="12" font-weight="700" fill="#1a1a1a">Atributos RNF trazados</text>
+<text x="430" y="505.5" text-anchor="left" font-size="9.5" fill="#333333">• RNF06: Respuesta CU03 &lt; 3 s (asincronía)</text>
+<text x="430" y="519.5" text-anchor="left" font-size="9.5" fill="#333333">• RNF08: 50 usuarios concurrentes (ThreadPool)</text>
+<text x="430" y="533.5" text-anchor="left" font-size="9.5" fill="#333333">• RNF11: Modularidad por capas y puertos</text>
+<rect x="865" y="30" width="245" height="560" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.4"/>
+<text x="987" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1f3864">3. Datos y Servicios</text>
+<rect x="885" y="85" width="205" height="120" rx="4" fill="#ffffff" stroke="#b85450" stroke-width="1.4"/>
+<text x="987.5" y="127.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Base de Datos Relacional</text>
+<text x="987.5" y="143.0" text-anchor="middle" font-size="10" fill="#333333">PostgreSQL 15 / H2</text>
+<text x="987.5" y="157.0" text-anchor="middle" font-size="10" fill="#333333">Expedientes, Derivaciones,</text>
+<text x="987.5" y="171.0" text-anchor="middle" font-size="10" fill="#333333">Bitácora inmutable (RNF02)</text>
+<rect x="885" y="230" width="205" height="115" rx="4" fill="#ffffff" stroke="#9673a6" stroke-width="1.4"/>
+<text x="987.5" y="277.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Bandeja y Cola Reintentos</text>
+<text x="987.5" y="293.0" text-anchor="middle" font-size="10" fill="#333333">Notificaciones RF09</text>
+<text x="987.5" y="307.0" text-anchor="middle" font-size="10" fill="#333333">Resiliencia Flujo 7a (3x)</text>
+<rect x="885" y="370" width="205" height="105" rx="4" fill="#ffffff" stroke="#b85450" stroke-width="1.4"/>
+<text x="987.5" y="412.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Stubs Estado (RNF10)</text>
+<text x="987.5" y="428.0" text-anchor="middle" font-size="10" fill="#333333">PIDE · MESA DIGITAL</text>
+<text x="987.5" y="442.0" text-anchor="middle" font-size="10" fill="#333333">CASILLA ÚNICA · SGD PERÚ</text>
+<rect x="885" y="495" width="205" height="65" rx="4" fill="#fffbeb" stroke="#d6b656" stroke-width="1.4"/>
+<text x="987.5" y="517.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">RNF04 / RNF05 / RNF07</text>
+<text x="987.5" y="533.0" text-anchor="middle" font-size="9.5" fill="#333333">Disponibilidad, índices B-Tree</text>
+<text x="987.5" y="547.0" text-anchor="middle" font-size="9.5" fill="#333333">y respaldos .pgdump</text>
+<path d="M 340,145 L 395,145" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<rect x="349.7" y="118" width="34.6" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="367" y="129" text-anchor="middle" font-size="9.5" font-weight="700" fill="#222222">HTTPS</text>
+<path d="M 395,165 L 340,165" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-open)"/>
+<rect x="352.36" y="172" width="29.28" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="367" y="183" text-anchor="middle" font-size="9.5"  fill="#222222">JSON</text>
+<path d="M 810,145 L 865,145" fill="none" stroke="#222222" stroke-width="1.3" marker-end="url(#arr-solid)"/>
+<path d="M 810,285 L 865,285" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<path d="M 810,420 L 865,420" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+</svg>

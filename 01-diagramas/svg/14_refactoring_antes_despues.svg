@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="620" viewBox="0 0 1220 620" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#efefef" stroke-width="0.8"/>
+  </pattern>
+  <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9.5 5 L 1 8.5" fill="none" stroke="#222222" stroke-width="1.4"/>
+  </marker>
+  <marker id="arr-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-comp" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-agg" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b85450"/>
+  </marker>
+</defs>
+<rect width="1220" height="620" fill="#ffffff"/>
+<rect width="1220" height="620" fill="url(#grid)"/>
+
+<rect x="25" y="20" width="395" height="24" fill="#f8cecc" stroke="#b85450" stroke-width="1.3"/>
+<rect x="25" y="44" width="555" height="551" fill="#f8cecc" stroke="#b85450" stroke-width="1.3"/>
+<text x="35" y="36" font-size="11.5" font-weight="700" fill="#1a1a1a">ANTES (PE1) — Smells de Diseño en DerivacionService</text>
+<rect x="50" y="65" width="505" height="85" rx="4" fill="#ffffff" stroke="#b85450" stroke-width="1.4"/>
+<text x="60" y="89.5" text-anchor="left" font-size="12" font-weight="700" fill="#1a1a1a">Design Smells Identificados en Entregable 2</text>
+<text x="60" y="105.5" text-anchor="left" font-size="10" fill="#333333">1. Lógica de plazo incrustada (-calcularVencimiento en DerivacionService).</text>
+<text x="60" y="119.5" text-anchor="left" font-size="10" fill="#333333">2. Acoplamiento directo a IBitacora + INotificador (sin Observer).</text>
+<text x="60" y="133.5" text-anchor="left" font-size="10" fill="#333333">3. ProveidoDTO solo soporta Usuario (incumple Flujo 3a Equipo).</text>
+<rect x="50" y="175" width="505" height="142" fill="#ffffff" stroke="#b85450" stroke-width="1.3"/>
+<rect x="50" y="175" width="505" height="24" fill="#fce8e6" stroke="#b85450" stroke-width="1.3"/>
+<text x="302.5" y="191" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">DerivacionService (PE1 — Acoplado)</text>
+<line x1="50" y1="199" x2="555" y2="199" stroke="#b85450" stroke-width="1"/>
+<text x="57" y="213" font-size="10" fill="#222222">- repositorio: IExpedienteRepository</text>
+<text x="57" y="227" font-size="10" fill="#222222">- bitacora: IBitacora   «acoplamiento directo»</text>
+<text x="57" y="241" font-size="10" fill="#222222">- notificador: INotificador   «acoplamiento directo»</text>
+<text x="57" y="255" font-size="10" fill="#222222">- reglas: List&lt;IReglaDerivacion&gt;   «solo boolean cumple()»</text>
+<line x1="50" y1="265" x2="555" y2="265" stroke="#b85450" stroke-width="1"/>
+<text x="57" y="279" font-size="10" fill="#222222">+ derivarExpediente(id, proveido, actor): Derivacion</text>
+<text x="57" y="293" font-size="10" fill="#222222">  // if (prioridad == ...) calcularVencimiento() rígido</text>
+<text x="57" y="307" font-size="10" fill="#222222">  // bitacora.registrar(...) y notificador.notificar(...) en línea</text>
+<rect x="50" y="390" width="240" height="62" fill="#ffffff" stroke="#666666" stroke-width="1.3"/>
+<rect x="50" y="390" width="240" height="24" fill="#f5f5f5" stroke="#666666" stroke-width="1.3"/>
+<text x="170.0" y="406" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">ProveidoDTO (PE1)</text>
+<line x1="50" y1="414" x2="290" y2="414" stroke="#666666" stroke-width="1"/>
+<text x="57" y="428" font-size="10" fill="#222222">+ destino: Usuario (solo persona)</text>
+<text x="57" y="442" font-size="10" fill="#222222">+ plazoDias: int</text>
+<rect x="315" y="390" width="240" height="76" fill="#ffffff" stroke="#666666" stroke-width="1.3"/>
+<rect x="315" y="390" width="240" height="24" fill="#f5f5f5" stroke="#666666" stroke-width="1.3"/>
+<text x="435.0" y="406" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">Notificacion (PE1)</text>
+<line x1="315" y1="414" x2="555" y2="414" stroke="#666666" stroke-width="1"/>
+<text x="322" y="428" font-size="10" fill="#222222">- idExpediente: String</text>
+<text x="322" y="442" font-size="10" fill="#222222">- mensaje: String</text>
+<text x="322" y="456" font-size="10" fill="#222222">- leido: boolean (faltan campos RF09)</text>
+<path d="M 580,310 L 640,310" fill="none" stroke="#1f3864" stroke-width="3" marker-end="url(#arr-solid)"/>
+<rect x="583.6" y="280" width="52.800000000000004" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="610" y="291" text-anchor="middle" font-size="10" font-weight="700" fill="#222222">Refactor</text>
+<rect x="640" y="20" width="410" height="24" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<rect x="640" y="44" width="555" height="551" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="650" y="36" font-size="11.5" font-weight="700" fill="#1a1a1a">DESPUÉS (Refactorizado) — State + Strategy + Observer</text>
+<rect x="665" y="65" width="505" height="156" fill="#ffffff" stroke="#82b366" stroke-width="1.3"/>
+<rect x="665" y="65" width="505" height="24" fill="#e6f4ea" stroke="#82b366" stroke-width="1.3"/>
+<text x="917.5" y="81" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">DerivacionService (Cohesivo y Desacoplado)</text>
+<line x1="665" y1="89" x2="1170" y2="89" stroke="#82b366" stroke-width="1"/>
+<text x="672" y="103" font-size="10" fill="#222222">- repositorio: IExpedienteRepository</text>
+<text x="672" y="117" font-size="10" fill="#222222">- authService: AuthService</text>
+<text x="672" y="131" font-size="10" fill="#222222">- selectorEstrategia: SelectorEstrategiaDerivacion</text>
+<text x="672" y="145" font-size="10" fill="#222222">- publicadorEventos: ISujetoDerivacion</text>
+<line x1="665" y1="155" x2="1170" y2="155" stroke="#82b366" stroke-width="1"/>
+<text x="672" y="169" font-size="10" fill="#222222">+ derivarExpediente(id, cmd, actor, ip): ResultadoDerivacion</text>
+<text x="672" y="183" font-size="10" fill="#222222">  1. Estrategia valida y calcula plazo hábil (Strategy)</text>
+<text x="672" y="197" font-size="10" fill="#222222">  2. Expediente transiciona mediante IEstadoExpediente (State)</text>
+<text x="672" y="211" font-size="10" fill="#222222">  3. Publica EventoExpedienteDerivado (Observer)</text>
+<rect x="665" y="295" width="242" height="48" fill="#ffffff" stroke="#b85450" stroke-width="1.3"/>
+<rect x="665" y="295" width="242" height="24" fill="#f8cecc" stroke="#b85450" stroke-width="1.3"/>
+<text x="786.0" y="311" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">BitacoraAuditoriaObserver</text>
+<line x1="665" y1="319" x2="907" y2="319" stroke="#b85450" stroke-width="1"/>
+<text x="672" y="333" font-size="10" fill="#222222">+ alDerivarExpediente(ev)</text>
+<rect x="928" y="295" width="242" height="48" fill="#ffffff" stroke="#9673a6" stroke-width="1.3"/>
+<rect x="928" y="295" width="242" height="24" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.3"/>
+<text x="1049.0" y="311" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">NotificadorBandejaObserver</text>
+<line x1="928" y1="319" x2="1170" y2="319" stroke="#9673a6" stroke-width="1"/>
+<text x="935" y="333" font-size="10" fill="#222222">+ alDerivarExpediente(ev)</text>
+<rect x="665" y="385" width="242" height="76" fill="#ffffff" stroke="#9673a6" stroke-width="1.3"/>
+<rect x="665" y="385" width="242" height="24" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.3"/>
+<text x="786.0" y="401" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">ProveidoDTO (v2)</text>
+<line x1="665" y1="409" x2="907" y2="409" stroke="#9673a6" stroke-width="1"/>
+<text x="672" y="423" font-size="10" fill="#222222">+ tipoDestino: USUARIO | EQUIPO</text>
+<text x="672" y="437" font-size="10" fill="#222222">+ codigoDestino: String</text>
+<text x="672" y="451" font-size="10" fill="#222222">+ conformidadSimulada: boolean</text>
+<rect x="928" y="385" width="242" height="76" fill="#ffffff" stroke="#666666" stroke-width="1.3"/>
+<rect x="928" y="385" width="242" height="24" fill="#f5f5f5" stroke="#666666" stroke-width="1.3"/>
+<text x="1049.0" y="401" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">Notificacion (v2 RF09)</text>
+<line x1="928" y1="409" x2="1170" y2="409" stroke="#666666" stroke-width="1"/>
+<text x="935" y="423" font-size="10" fill="#222222">- origen / destino / prioridad</text>
+<text x="935" y="437" font-size="10" fill="#222222">- plazoDias / fechaVencimiento</text>
+<text x="935" y="451" font-size="10" fill="#222222">- estadoEntrega / intentos</text>
+<rect x="665" y="505" width="505" height="70" rx="4" fill="#fffbeb" stroke="#82b366" stroke-width="1.4"/>
+<text x="675" y="529.5" text-anchor="left" font-size="12" font-weight="700" fill="#1a1a1a">Beneficio medido (Rúbrica 5.3 · GRASP/SOLID)</text>
+<text x="675" y="545.5" text-anchor="left" font-size="9.8" fill="#333333">• DerivacionService pasa de conocer 5 responsabilidades a solo coordinar CU03.</text>
+<text x="675" y="559.5" text-anchor="left" font-size="9.8" fill="#333333">• Cumple SRP, OCP, DIP y Low Coupling; permite probar cada patrón por separado.</text>
+</svg>

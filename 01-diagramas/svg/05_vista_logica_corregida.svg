@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="740" viewBox="0 0 1140 740" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#efefef" stroke-width="0.8"/>
+  </pattern>
+  <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9.5 5 L 1 8.5" fill="none" stroke="#222222" stroke-width="1.4"/>
+  </marker>
+  <marker id="arr-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-comp" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#222222"/>
+  </marker>
+  <marker id="arr-agg" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+    <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b85450"/>
+  </marker>
+</defs>
+<rect width="1140" height="740" fill="#ffffff"/>
+<rect width="1140" height="740" fill="url(#grid)"/>
+
+<rect x="25" y="20" width="185" height="24" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.3"/>
+<rect x="25" y="44" width="1090" height="96" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.3"/>
+<text x="35" y="36" font-size="11.5" font-weight="700" fill="#1a1a1a">«layer» Presentación</text>
+<rect x="50" y="56" width="320" height="68" rx="4" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.4"/>
+<text x="210.0" y="79.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Controladores REST / MVC</text>
+<text x="210.0" y="95.5" text-anchor="middle" font-size="10.5" fill="#333333">DerivacionController · AuthController</text>
+<text x="210.0" y="109.5" text-anchor="middle" font-size="10.5" fill="#333333">ExpedienteConsultaController (CU03, CU11)</text>
+<rect x="405" y="56" width="325" height="68" rx="4" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.4"/>
+<text x="567.5" y="79.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Interfaz Web Ligera (HTML5 / JS)</text>
+<text x="567.5" y="95.5" text-anchor="middle" font-size="10.5" fill="#333333">Bandeja de expedientes y Proveído</text>
+<text x="567.5" y="109.5" text-anchor="middle" font-size="10.5" fill="#333333">Validación en tiempo real (RNF09)</text>
+<rect x="765" y="56" width="325" height="68" rx="4" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.4"/>
+<text x="927.5" y="79.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">DTOs y Manejo de Errores</text>
+<text x="927.5" y="95.5" text-anchor="middle" font-size="10.5" fill="#333333">ProveidoDTO · DerivacionResponseDTO</text>
+<text x="927.5" y="109.5" text-anchor="middle" font-size="10.5" fill="#333333">GlobalExceptionHandler</text>
+<rect x="25" y="178" width="315" height="24" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<rect x="25" y="202" width="1090" height="96" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="35" y="194" font-size="11.5" font-weight="700" fill="#1a1a1a">«layer» Aplicación (servicios de casos de uso)</text>
+<rect x="55" y="215" width="315" height="68" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.4"/>
+<text x="212.5" y="238.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«service» DerivacionService</text>
+<text x="212.5" y="254.5" text-anchor="middle" font-size="10.5" fill="#333333">Orquesta CU03 (State + Strategy + Observer)</text>
+<text x="212.5" y="268.5" text-anchor="middle" font-size="10.5" fill="#333333">RF03, RF05, RF06, RF09</text>
+<rect x="410" y="215" width="315" height="68" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.4"/>
+<text x="567.5" y="238.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«service» AuthService</text>
+<text x="567.5" y="254.5" text-anchor="middle" font-size="10.5" fill="#333333">Autenticación RBAC y sesión 15 min</text>
+<text x="567.5" y="268.5" text-anchor="middle" font-size="10.5" fill="#333333">CU11 · RNF01</text>
+<rect x="765" y="215" width="320" height="68" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.4"/>
+<text x="925.0" y="238.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«service» ConsultaService</text>
+<text x="925.0" y="254.5" text-anchor="middle" font-size="10.5" fill="#333333">Expedientes, historial, bandeja y bitácora</text>
+<text x="925.0" y="268.5" text-anchor="middle" font-size="10.5" fill="#333333">RF04, RF05, RNF07</text>
+<rect x="25" y="336" width="360" height="24" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<rect x="25" y="360" width="1090" height="166" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<text x="35" y="352" font-size="11.5" font-weight="700" fill="#1a1a1a">«layer» Dominio (núcleo de negocio, patrones y puertos)</text>
+<rect x="50" y="372" width="235" height="64" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.4"/>
+<text x="167.5" y="393.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«entity» Expediente &amp; Derivacion</text>
+<text x="167.5" y="409.5" text-anchor="middle" font-size="10.5" fill="#333333">Actuacion · Plazo · Notificacion</text>
+<text x="167.5" y="423.5" text-anchor="middle" font-size="10.5" fill="#333333">Usuario · Equipo · RegistroAuditoria</text>
+<rect x="305" y="372" width="245" height="64" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.4"/>
+<text x="427.5" y="393.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«pattern State» IEstadoExpediente</text>
+<text x="427.5" y="409.5" text-anchor="middle" font-size="10.5" fill="#333333">EstadoRegistrado · EstadoEnTramite</text>
+<text x="427.5" y="423.5" text-anchor="middle" font-size="10.5" fill="#333333">EstadoObservado · EstadoResuelto</text>
+<rect x="570" y="372" width="255" height="64" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.4"/>
+<text x="697.5" y="393.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«pattern Strategy» IReglaDerivacion</text>
+<text x="697.5" y="409.5" text-anchor="middle" font-size="10.5" fill="#333333">ReglaPorPrioridad · ReglaPorTipo</text>
+<text x="697.5" y="423.5" text-anchor="middle" font-size="10.5" fill="#333333">SelectorEstrategiaDerivacion</text>
+<rect x="845" y="372" width="245" height="64" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.4"/>
+<text x="967.5" y="393.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«pattern Observer» ISujetoDerivacion</text>
+<text x="967.5" y="409.5" text-anchor="middle" font-size="10.5" fill="#333333">PublicadorEventosDerivacion</text>
+<text x="967.5" y="423.5" text-anchor="middle" font-size="10.5" fill="#333333">IObservadorDerivacion · Evento</text>
+<rect x="50" y="450" width="240" height="58" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.4"/>
+<text x="170.0" y="476.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«interface» IExpedienteRepository</text>
+<text x="170.0" y="492.0" text-anchor="middle" font-size="10.5" fill="#333333">Puerto de persistencia</text>
+<rect x="320" y="450" width="230" height="58" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.4"/>
+<text x="435.0" y="476.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«interface» IBitacora</text>
+<text x="435.0" y="492.0" text-anchor="middle" font-size="10.5" fill="#333333">Puerto de auditoría (RNF02)</text>
+<rect x="580" y="450" width="245" height="58" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.4"/>
+<text x="702.5" y="476.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«interface» INotificador</text>
+<text x="702.5" y="492.0" text-anchor="middle" font-size="10.5" fill="#333333">Puerto de notificación (RNF06)</text>
+<rect x="855" y="450" width="235" height="58" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.4"/>
+<text x="972.5" y="476.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«interface» IPlataformaEstadoStub</text>
+<text x="972.5" y="492.0" text-anchor="middle" font-size="10.5" fill="#333333">Puerto de interoperabilidad (RNF10)</text>
+<rect x="25" y="575" width="185" height="24" fill="#f8cecc" stroke="#b85450" stroke-width="1.3"/>
+<rect x="25" y="599" width="1090" height="121" fill="#f8cecc" stroke="#b85450" stroke-width="1.3"/>
+<text x="35" y="591" font-size="11.5" font-weight="700" fill="#1a1a1a">«layer» Infraestructura</text>
+<rect x="50" y="618" width="240" height="82" rx="4" fill="#ffffff" stroke="#b85450" stroke-width="1.4"/>
+<text x="170.0" y="648.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">ExpedienteRepositoryImpl</text>
+<text x="170.0" y="664.5" text-anchor="middle" font-size="10.5" fill="#333333">Adaptador JPA (H2 / PostgreSQL 15)</text>
+<text x="170.0" y="678.5" text-anchor="middle" font-size="10.5" fill="#333333">DatosSemillaInicializador</text>
+<rect x="320" y="618" width="230" height="82" rx="4" fill="#ffffff" stroke="#b85450" stroke-width="1.4"/>
+<text x="435.0" y="648.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">BitacoraAuditoria</text>
+<text x="435.0" y="664.5" text-anchor="middle" font-size="10.5" fill="#333333">Registro inmutable append-only</text>
+<text x="435.0" y="678.5" text-anchor="middle" font-size="10.5" fill="#333333">+ BitacoraAuditoriaObserver</text>
+<rect x="575" y="608" width="215" height="20" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.3"/>
+<rect x="575" y="628" width="260" height="80" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.3"/>
+<text x="585" y="624" font-size="11.5" font-weight="700" fill="#1a1a1a">«package» Servicio Notificaciones</text>
+<rect x="588" y="636" width="234" height="62" rx="4" fill="#ffffff" stroke="#9673a6" stroke-width="1.4"/>
+<text x="705.0" y="664.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">NotificadorAsincrono + Bandeja</text>
+<text x="705.0" y="680.0" text-anchor="middle" font-size="9.5" fill="#333333">Cola reintentos (3) + NotificadorObserver</text>
+<rect x="855" y="618" width="235" height="82" rx="4" fill="#ffffff" stroke="#b85450" stroke-width="1.4"/>
+<text x="972.5" y="648.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">«simulado» PlataformasEstadoStub</text>
+<text x="972.5" y="664.5" text-anchor="middle" font-size="10.5" fill="#333333">PIDE · MESA DIGITAL PERÚ</text>
+<text x="972.5" y="678.5" text-anchor="middle" font-size="10.5" fill="#333333">CASILLA ÚNICA · SGD PERÚ (RNF10)</text>
+<path d="M 570,140 L 570,178" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<rect x="552.7" y="148" width="34.6" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="570" y="159" text-anchor="middle" font-size="9.5"  fill="#222222">«use»</text>
+<path d="M 570,298 L 570,336" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-open)"/>
+<rect x="478.22" y="306" width="183.56" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="570" y="317" text-anchor="middle" font-size="9.5"  fill="#222222">«use» (hacia puertos y entidades)</text>
+<path d="M 170,618 L 170,508" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-tri)"/>
+<rect x="142.06" y="545" width="55.88" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="170" y="556" text-anchor="middle" font-size="9.5"  fill="#222222">«realize»</text>
+<path d="M 435,618 L 435,508" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-tri)"/>
+<rect x="407.06" y="545" width="55.88" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="435" y="556" text-anchor="middle" font-size="9.5"  fill="#222222">«realize»</text>
+<path d="M 702,608 L 702,508" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-tri)"/>
+<rect x="674.06" y="545" width="55.88" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="702" y="556" text-anchor="middle" font-size="9.5"  fill="#222222">«realize»</text>
+<path d="M 972,618 L 972,508" fill="none" stroke="#222222" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-tri)"/>
+<rect x="944.06" y="545" width="55.88" height="15" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="972" y="556" text-anchor="middle" font-size="9.5"  fill="#222222">«realize»</text>
+</svg>
