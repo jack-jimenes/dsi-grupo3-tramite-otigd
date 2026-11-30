@@ -11,7 +11,9 @@ import {
   formatoFecha, formatoFechaHora, formatoHora, formatoFechaActual
 } from './ui.js';
 import { sesionActual, ROLES, marcarErrorCampo, limpiarErrorCampo, ocupado } from './auth.js';
-import { responsableActual, responsableVisible, NOMBRE_PRIORIDAD, textoDias } from './etiquetas.js';
+import {
+  responsableActual, responsableVisible, textoDias, cargarCatalogo, etiquetaPrioridad
+} from './etiquetas.js';
 
 // Límites del contrato (docs/API_V2.md, sección 4.3).
 const MAX_TRAMITE = 150;
@@ -22,23 +24,6 @@ const LIMITE_SONDEO_MS = 10000;
 /** Regla del contrato (sección 6.1): Seguridad de la Información solo se deriva a INFRA_SEG o a Jefatura. */
 const TIPO_SEGURIDAD = 'SEGURIDAD_INFO';
 const EQUIPO_SEGURIDAD = 'INFRA_SEG';
-
-let catalogoPromesa = null;
-
-function cargarCatalogo() {
-  if (!catalogoPromesa) {
-    catalogoPromesa = api.catalogos().then((r) => r.datos).catch((error) => {
-      catalogoPromesa = null;
-      throw error;
-    });
-  }
-  return catalogoPromesa;
-}
-
-/** Olvida el catálogo en memoria (al cerrar sesión). */
-export function olvidarCatalogo() {
-  catalogoPromesa = null;
-}
 
 /* ===================================================== proveído y sello */
 
@@ -56,7 +41,7 @@ export function hojaProveido(datos, { compacto = false, sello = null } = {}) {
     campo('De', datos.origen),
     campo('Para', datos.destino),
     campo('Trámite', datos.tramite),
-    campo('Prioridad', NOMBRE_PRIORIDAD[datos.prioridad] || datos.prioridad),
+    campo('Prioridad', etiquetaPrioridad(datos.prioridad)),
     campo('Plazo', textoDias(datos.plazoDias)),
     datos.vence !== undefined ? campo('Vence', datos.vence ? formatoFecha(datos.vence) : 'Se calcula al emitir') : null
   );
@@ -347,7 +332,7 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
         anunciar(`Plazo ajustado a ${textoDias(f.plazoDias)}.`);
       });
       return el('div', {}, input, el('label', { clase: 'opcion-tarjeta', attrs: { for: input.id } },
-        el('span', { clase: 'font-semibold', texto: NOMBRE_PRIORIDAD[p.codigo] || p.codigo }),
+        el('span', { clase: 'font-semibold', texto: etiquetaPrioridad(p.codigo, { corta: true }) }),
         el('span', { clase: 'text-xs text-tinta-2', texto: `Máximo: ${textoDias(p.plazoMaximoDias).toLowerCase()}` })));
     });
 

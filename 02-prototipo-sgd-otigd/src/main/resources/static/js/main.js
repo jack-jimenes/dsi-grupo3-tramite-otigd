@@ -8,7 +8,7 @@ import {
 } from './auth.js';
 import { $, hidratarIconos, mostrarBannerRed, ocultarBannerRed, vaciar, estadoVacio, aviso, el } from './ui.js';
 import { vistaExpedientes } from './expedientes.js';
-import { olvidarCatalogo } from './derivacion.js';
+import { cargarCatalogo, olvidarCatalogo } from './etiquetas.js';
 import { vistaNotificaciones, actualizarCampana, limpiarCampana } from './notificaciones.js';
 import { vistaBitacora } from './bitacora.js';
 import { iniciarDemo, detenerDemo } from './demo.js';
@@ -128,6 +128,8 @@ function entrarApp(sesion) {
   $('#app').hidden = false;
   iniciarSesionUI(sesion, { alSalir: salirApp });
   iniciarDemo();
+  // Las etiquetas de prioridad salen del catálogo; si falla, se usan los nombres de respaldo.
+  cargarCatalogo().catch(() => {});
   enrutador.iniciar();
 }
 

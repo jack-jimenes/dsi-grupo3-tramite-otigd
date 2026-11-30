@@ -9,7 +9,7 @@ import { api, ErrorApi, mensajeDeError } from './api.js';
 import {
   $, el, icono, vaciar, aviso, toast, esqueleto, cargando, estadoVacio, formatoFecha, formatoFechaHora, plural
 } from './ui.js';
-import { textoPrioridad, textoDias } from './etiquetas.js';
+import { textoPrioridad, textoDias, textoLegible, cargarCatalogo } from './etiquetas.js';
 
 const estado = {
   filtro: 'NO_LEIDAS',
@@ -104,7 +104,10 @@ async function cargar() {
       esqueleto('h-4 w-40'), esqueleto('h-4 w-full'), esqueleto('h-3 w-1/2')))));
 
   try {
-    const { datos } = await api.misNotificaciones(estado.filtro === 'NO_LEIDAS');
+    const [{ datos }] = await Promise.all([
+      api.misNotificaciones(estado.filtro === 'NO_LEIDAS'),
+      cargarCatalogo().catch(() => null)
+    ]);
     if (ctrl.signal.aborted || !estado.nodos) return;
     pintar(datos);
   } catch (error) {
@@ -155,7 +158,7 @@ function tarjeta(x) {
           el('span', { texto: `De ${x.origen}` })),
         el('p', { clase: 'mt-2 text-sm text-tinta' },
           el('a', { clase: 'enlace codigo', texto: x.idExpediente, attrs: { href: `#/expedientes/${encodeURIComponent(x.idExpediente)}` } }),
-          ' — ', x.mensaje),
+          ' — ', textoLegible(x.mensaje)),
         el('dl', { clase: 'mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-tinta-2' },
           parDato('Para', x.destino),
           parDato('Prioridad', textoPrioridad(x.prioridad)),

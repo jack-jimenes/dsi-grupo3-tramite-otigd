@@ -2,7 +2,8 @@
  * Vocabulario de negocio del expediente: insignias de estado, plazo y prioridad.
  * Cada insignia combina icono y texto; el color nunca es la única señal.
  */
-import { el, icono, formatoFecha } from './ui.js';
+import { api } from './api.js';
+import { el, icono, formatoFecha, formatoFechaHora } from './ui.js';
 
 // Nombres de clase completos (Tailwind conserva solo las clases escritas literalmente).
 const ESTADOS = {
@@ -32,11 +33,64 @@ export const NOMBRE_PLAZO = {
   SIN_PLAZO: 'Sin plazo'
 };
 
+// Respaldo mientras el catálogo no ha cargado; coincide con las etiquetas de GET /api/catalogos.
 export const NOMBRE_PRIORIDAD = {
   MUY_URGENTE: 'Muy urgente',
   URGENTE: 'Urgente',
   NORMAL: 'Normal'
 };
+
+/* ------------------------------------------------------------- catálogo */
+
+let catalogoPromesa = null;
+let catalogoCargado = null;
+
+/** Catálogo de destinatarios, equipos y prioridades (una consulta por sesión). */
+export function cargarCatalogo() {
+  if (!catalogoPromesa) {
+    catalogoPromesa = api.catalogos().then((r) => {
+      catalogoCargado = r.datos;
+      return r.datos;
+    }).catch((error) => {
+      catalogoPromesa = null;
+      throw error;
+    });
+  }
+  return catalogoPromesa;
+}
+
+/** Olvida el catálogo en memoria (al cerrar sesión). */
+export function olvidarCatalogo() {
+  catalogoPromesa = null;
+  catalogoCargado = null;
+}
+
+/**
+ * Etiqueta de prioridad del catálogo: "Muy urgente (en el día)".
+ * corta: solo el nombre, sin la aclaración del plazo ("Muy urgente").
+ */
+export function etiquetaPrioridad(codigo, { corta = false } = {}) {
+  const p = catalogoCargado?.prioridades?.find((x) => x.codigo === codigo);
+  const etiqueta = p ? p.etiqueta : NOMBRE_PRIORIDAD[codigo];
+  if (!etiqueta) return codigo || '—';
+  return corta ? etiqueta.replace(/\s*\(.*\)\s*$/, '') : etiqueta;
+}
+
+/**
+ * Vuelve legible un texto redactado por el servidor (historial, bitácora, notificaciones):
+ * códigos de prioridad → etiqueta del catálogo; fechas ISO → formato es-PE en hora de Lima.
+ * Devuelve texto plano: se sigue insertando con textContent.
+ */
+export function textoLegible(texto) {
+  if (!texto) return texto;
+  return String(texto)
+    .replace(/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?/g, (m) => formatoFechaHora(m))
+    .replace(/\b\d{4}-\d{2}-\d{2}\b/g, (m) => formatoFecha(m))
+    .replace(/\b(MUY_URGENTE|URGENTE|NORMAL)\b/g, (codigo) => {
+      const etiqueta = etiquetaPrioridad(codigo);
+      return etiqueta.charAt(0).toLowerCase() + etiqueta.slice(1);
+    });
+}
 
 export function insigniaEstado(codigo, nombre) {
   const e = ESTADOS[codigo] || ESTADOS.REGISTRADO;
@@ -52,7 +106,7 @@ export function insigniaPlazo(indicador) {
 
 /** Prioridad como texto; "Muy urgente" se resalta con peso y un icono. */
 export function textoPrioridad(codigo) {
-  const nombre = NOMBRE_PRIORIDAD[codigo] || codigo || '—';
+  const nombre = etiquetaPrioridad(codigo, { corta: true });
   if (codigo === 'MUY_URGENTE') {
     return el('span', { clase: 'inline-flex items-center gap-1 font-semibold text-error' }, icono('alerta', 'h-3.5 w-3.5'), nombre);
   }

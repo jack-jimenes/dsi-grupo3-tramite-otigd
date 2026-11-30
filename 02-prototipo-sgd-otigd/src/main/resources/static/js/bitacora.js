@@ -6,6 +6,7 @@
 import { api, ErrorApi, mensajeDeError } from './api.js';
 import { el, icono, vaciar, aviso, esqueleto, cargando, estadoVacio, formatoFechaHora } from './ui.js';
 import { esJefatura } from './auth.js';
+import { textoLegible, cargarCatalogo } from './etiquetas.js';
 
 const TAMANO_PAGINA = 20;
 
@@ -52,7 +53,7 @@ export const vistaBitacora = {
     });
     inputUsuario.value = estado.filtros.usuario;
     const sugerencias = el('datalist', { attrs: { id: 'bit-usuarios' } });
-    api.catalogos().then(({ datos }) => {
+    cargarCatalogo().then((datos) => {
       datos.destinatarios.forEach((d) => sugerencias.append(el('option', { attrs: { value: d.username } })));
     }).catch(() => { /* las sugerencias son opcionales */ });
 
@@ -132,7 +133,10 @@ async function cargar() {
     ...Array.from({ length: 6 }, () => el('div', { clase: 'flex gap-4' }, esqueleto('h-4 w-32'), esqueleto('h-4 w-24'), esqueleto('h-4 flex-1'))))));
 
   try {
-    const { datos } = await api.bitacora({ ...estado.filtros, page: estado.pagina, size: TAMANO_PAGINA }, { senal: ctrl.signal });
+    const [{ datos }] = await Promise.all([
+      api.bitacora({ ...estado.filtros, page: estado.pagina, size: TAMANO_PAGINA }, { senal: ctrl.signal }),
+      cargarCatalogo().catch(() => null)
+    ]);
     if (ctrl.signal.aborted || !estado.nodos) return;
     pintar(datos);
   } catch (error) {
@@ -176,7 +180,7 @@ function pintar(pagina) {
       celda('Expediente', r.idExpediente && r.idExpediente !== '-'
         ? el('a', { clase: 'enlace codigo whitespace-nowrap', texto: r.idExpediente, attrs: { href: `#/expedientes/${encodeURIComponent(r.idExpediente)}` } })
         : el('span', { clase: 'text-tinta-2', texto: '—' })),
-      celda('Detalle', el('span', { clase: 'break-words', texto: r.detalle })),
+      celda('Detalle', el('span', { clase: 'break-words', texto: textoLegible(r.detalle) })),
       celda('Origen', el('span', { clase: 'codigo text-xs text-tinta-2', texto: r.direccionRed })));
   });
 

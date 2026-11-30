@@ -11,7 +11,7 @@ import {
 } from './ui.js';
 import {
   insigniaEstado, insigniaPlazo, textoPrioridad, responsableVisible, textoVencimiento, textoDias,
-  NOMBRE_ESTADO, NOMBRE_PRIORIDAD, NOMBRE_PLAZO
+  NOMBRE_ESTADO, NOMBRE_PRIORIDAD, NOMBRE_PLAZO, textoLegible, cargarCatalogo
 } from './etiquetas.js';
 import { abrirDerivacion, hojaProveido } from './derivacion.js';
 
@@ -343,7 +343,11 @@ async function cargarDetalle(id, { silencioso = false, enfocar = false } = {}) {
   }
 
   try {
-    const { datos } = await api.expediente(id, { senal: ctrl.signal });
+    // El catálogo aporta las etiquetas de prioridad que se muestran en el historial.
+    const [{ datos }] = await Promise.all([
+      api.expediente(id, { senal: ctrl.signal }),
+      cargarCatalogo().catch(() => null)
+    ]);
     if (ctrl.signal.aborted || estado.seleccionado !== id) return null;
     estado.detalle = datos;
     pintarDetalle(datos);
@@ -473,7 +477,7 @@ function hojaDeRuta(actuaciones) {
       el('p', { clase: 'text-xs text-tinta-2' },
         el('time', { texto: formatoFechaHora(a.fechaHora), attrs: { datetime: a.fechaHora } }),
         i === ordenadas.length - 1 ? el('span', { clase: 'ml-2 font-semibold text-azul-700', texto: 'Último movimiento' }) : null),
-      el('p', { clase: 'mt-0.5 text-sm font-semibold text-tinta', texto: a.descripcionAccion }),
+      el('p', { clase: 'mt-0.5 text-sm font-semibold text-tinta', texto: textoLegible(a.descripcionAccion) }),
       el('p', { clase: 'mt-1 flex flex-wrap items-center gap-2 text-xs text-tinta-2' },
         el('span', { texto: a.usuarioResponsable }),
         el('span', { attrs: { 'aria-hidden': 'true' }, texto: '·' }),
