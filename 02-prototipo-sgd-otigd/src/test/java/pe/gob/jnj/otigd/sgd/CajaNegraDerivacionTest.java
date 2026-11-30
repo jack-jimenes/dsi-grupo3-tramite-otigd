@@ -48,7 +48,7 @@ class CajaNegraDerivacionTest {
     private String login(String username) throws Exception {
         MvcResult res = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"" + username + "\",\"clave\":\"otigd2026\"}"))
+                        .content("{\"username\":\"" + username + "\",\"clave\":\"" + UsuariosDemo.clave(username) + "\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode json = objectMapper.readTree(res.getResponse().getContentAsString());

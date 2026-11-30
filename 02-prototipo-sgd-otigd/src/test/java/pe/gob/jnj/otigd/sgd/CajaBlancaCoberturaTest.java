@@ -33,9 +33,11 @@ import pe.gob.jnj.otigd.sgd.dominio.reglas.ReglaPorTipo;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.SelectorEstrategiaDerivacion;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.BandejaDestinatario;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.NotificadorAsincrono;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -70,6 +72,35 @@ class CajaBlancaCoberturaTest {
     private final Usuario actor = new Usuario("mesa.partes", "Lucía Mendoza", "mesa@jnj.gob.pe", Rol.OPERADOR_MESA_PARTES, null);
     private final Usuario destSis = new Usuario("esp.sistemas", "Valeria Torres", "vtorres@jnj.gob.pe", Rol.EQUIPO_OTIGD, eqSis);
     private final Usuario destSeg = new Usuario("esp.seguridad", "Diego Salazar", "dsalazar@jnj.gob.pe", Rol.EQUIPO_OTIGD, eqSeg);
+
+    private static final BCryptPasswordEncoder ENCODER = new BCryptPasswordEncoder(4);
+
+    private static AuthService nuevoAuthService(IExpedienteRepository repo, IBitacora bitacora, Clock clock) {
+        return new AuthService(repo, bitacora, clock, ENCODER, 15, 5, 10);
+    }
+
+    /** Reloj de prueba que avanza bajo control del test (reemplaza al antiguo hook setUltimaActividadParaPrueba). */
+    static final class RelojAjustable extends Clock {
+        private Instant instante;
+        private final ZoneId zona;
+
+        RelojAjustable(Instant inicio) {
+            this(inicio, ZoneId.of("America/Lima"));
+        }
+
+        private RelojAjustable(Instant inicio, ZoneId zona) {
+            this.instante = inicio;
+            this.zona = zona;
+        }
+
+        void avanzar(Duration d) {
+            instante = instante.plus(d);
+        }
+
+        @Override public ZoneId getZone() { return zona; }
+        @Override public Clock withZone(ZoneId z) { return new RelojAjustable(instante, z); }
+        @Override public Instant instant() { return instante; }
+    }
 
     private Expediente nuevoExp(String codigoTipo, String codigoEstado) {
         return new Expediente(
@@ -191,7 +222,7 @@ class CajaBlancaCoberturaTest {
     void cb05_falloPersistenciaNoDisparaObserver() {
         IExpedienteRepository repo = mock(IExpedienteRepository.class);
         IBitacora bitacora = mock(IBitacora.class);
-        AuthService authService = new AuthService(repo, bitacora, Clock.systemDefaultZone());
+        AuthService authService = nuevoAuthService(repo, bitacora, RELOJ_FIJO);
         SelectorEstrategiaDerivacion selector = new SelectorEstrategiaDerivacion(List.of(new ReglaPorTipo(), new ReglaPorPrioridad()));
         PublicadorEventosDerivacion publicador = mock(PublicadorEventosDerivacion.class);
 
@@ -200,7 +231,7 @@ class CajaBlancaCoberturaTest {
         when(repo.buscarUsuarioPorUsername("esp.sistemas")).thenReturn(Optional.of(destSis));
         when(repo.guardar(any())).thenThrow(new RuntimeException("Error simulado de base de datos"));
 
-        DerivacionService service = new DerivacionService(repo, authService, selector, publicador, Clock.systemDefaultZone());
+        DerivacionService service = new DerivacionService(repo, authService, selector, publicador, RELOJ_FIJO);
         DerivacionService.SolicitudDerivacionCommand cmd = new DerivacionService.SolicitudDerivacionCommand(
                 "USUARIO", "esp.sistemas", "Evaluación", Prioridad.NORMAL, "Indicaciones", 2, true
         );
@@ -218,14 +249,18 @@ class CajaBlancaCoberturaTest {
         IExpedienteRepository repo = mock(IExpedienteRepository.class);
         IBitacora bitacora = mock(IBitacora.class);
         when(repo.buscarUsuarioPorUsername("mesa.partes")).thenReturn(Optional.of(actor));
+        when(repo.obtenerHashClave("mesa.partes")).thenReturn(Optional.of(ENCODER.encode("Clave#Prueba1")));
 
-        Clock clock = Clock.fixed(Instant.parse("2026-11-26T15:00:00Z"), ZoneId.of("UTC"));
-        AuthService authService = new AuthService(repo, bitacora, clock);
-        AuthService.SesionActiva sesion = authService.autenticar("mesa.partes", "otigd2026", "127.0.0.1");
+        RelojAjustable reloj = new RelojAjustable(Instant.parse("2026-11-26T15:00:00Z"));
+        AuthService authService = nuevoAuthService(repo, bitacora, reloj);
+        AuthService.SesionActiva sesion = authService.autenticar("mesa.partes", "Clave#Prueba1", "127.0.0.1");
 
-        // Simular última actividad 16 minutos atrás
-        sesion.setUltimaActividadParaPrueba(LocalDateTime.now(clock).minusMinutes(16));
+        // A los 14 min sigue vigente; la validación renueva la actividad
+        reloj.avanzar(Duration.ofMinutes(14));
+        assertThat(authService.validarSesion(sesion.getToken(), "127.0.0.1")).isSameAs(actor);
 
+        // 15 min sin actividad desde la última validación: expira
+        reloj.avanzar(Duration.ofMinutes(15));
         assertThatThrownBy(() -> authService.validarSesion(sesion.getToken(), "127.0.0.1"))
                 .isInstanceOf(SesionInvalidaException.class)
                 .hasMessageContaining("15 minutos");

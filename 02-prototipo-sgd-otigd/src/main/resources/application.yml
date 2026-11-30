@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: sgd-otigd-api
+  profiles:
+    # Sin perfil explícito (mvn spring-boot:run, pruebas) se activa "demo". Docker usa SPRING_PROFILES_ACTIVE=postgres.
+    default: demo
   datasource:
     url: jdbc:h2:mem:sgd_otigd;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
     driver-class-name: org.h2.Driver
@@ -18,13 +21,16 @@ spring:
         format_sql: true
   h2:
     console:
-      enabled: true
-      path: /h2-console
+      enabled: false
 
 sgd:
   zona-horaria: America/Lima
   sesion:
     minutos-inactividad: 15
+    purga-ms: 60000
+  auth:
+    max-intentos-fallidos: 5
+    minutos-bloqueo: 10
   notificacion:
     max-reintentos: 3
   concurrencia:

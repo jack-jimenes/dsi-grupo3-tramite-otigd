@@ -1,5 +1,6 @@
 package pe.gob.jnj.otigd.sgd.infraestructura.persistencia;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -16,6 +17,9 @@ public class UsuarioEntity {
     private String username;
     private String nombreCompleto;
     private String correoInstitucional;
+
+    @Column(name = "clave_hash", length = 60)
+    private String claveHash;
 
     @Enumerated(EnumType.STRING)
     private Rol rol;
@@ -39,4 +43,6 @@ public class UsuarioEntity {
     public String getCorreoInstitucional() { return correoInstitucional; }
     public Rol getRol() { return rol; }
     public EquipoEntity getEquipo() { return equipo; }
+    public String getClaveHash() { return claveHash; }
+    public void setClaveHash(String claveHash) { this.claveHash = claveHash; }
 }

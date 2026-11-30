@@ -10,4 +10,9 @@ public interface IBitacora {
     List<RegistroAuditoria> listarRecientes();
 
     List<RegistroAuditoria> listarPorExpediente(String idExpediente);
+
+    /**
+     * Consulta paginada para Jefatura OTIGD; accion y usuario son filtros opcionales (null = sin filtro).
+     */
+    Pagina<RegistroAuditoria> listarPagina(int pagina, int tamano, String accion, String usuario);
 }

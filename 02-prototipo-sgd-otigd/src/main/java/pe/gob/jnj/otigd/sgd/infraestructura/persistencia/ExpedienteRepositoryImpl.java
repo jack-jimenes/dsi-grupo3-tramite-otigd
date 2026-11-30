@@ -60,6 +60,11 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
     }
 
     @Override
+    public Optional<String> obtenerHashClave(String username) {
+        return usuarioJpa.findById(username).map(UsuarioEntity::getClaveHash);
+    }
+
+    @Override
     public Optional<Equipo> buscarEquipoPorCodigo(String codigo) {
         return equipoJpa.findById(codigo).map(this::toDomainEquipo);
     }

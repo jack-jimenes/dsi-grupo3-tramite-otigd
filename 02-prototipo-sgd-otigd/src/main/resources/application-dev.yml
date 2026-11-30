@@ -1,0 +1,6 @@
+# Perfil de desarrollo: herramientas de inspección local. Uso: mvn spring-boot:run -Dspring-boot.run.profiles=demo,dev
+spring:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console

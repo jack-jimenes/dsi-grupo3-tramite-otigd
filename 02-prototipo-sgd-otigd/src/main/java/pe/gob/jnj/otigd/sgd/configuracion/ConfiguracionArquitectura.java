@@ -1,8 +1,22 @@
 package pe.gob.jnj.otigd.sgd.configuracion;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.MDC;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import pe.gob.jnj.otigd.sgd.dominio.eventos.ISujetoDerivacion;
 import pe.gob.jnj.otigd.sgd.dominio.eventos.PublicadorEventosDerivacion;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.IReglaDerivacion;
@@ -11,19 +25,35 @@ import pe.gob.jnj.otigd.sgd.dominio.reglas.ReglaPorTipo;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.SelectorEstrategiaDerivacion;
 import pe.gob.jnj.otigd.sgd.infraestructura.auditoria.BitacoraAuditoriaObserver;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.NotificadorBandejaObserver;
+import pe.gob.jnj.otigd.sgd.presentacion.InterceptorSesion;
 
+import java.io.IOException;
 import java.time.Clock;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 /**
- * Módulo de configuración que compone los puertos, estrategias (Strategy), observadores (Observer) y concurrencia (RNF08).
+ * Módulo de configuración que compone los puertos, estrategias (Strategy), observadores (Observer),
+ * concurrencia (RNF08) y la protección transversal de la API (RNF01).
  */
 @Configuration
-public class ConfiguracionArquitectura {
+@EnableScheduling
+public class ConfiguracionArquitectura implements WebMvcConfigurer {
+
+    public static final String ATRIBUTO_CORRELACION = "correlationId";
+    public static final String CABECERA_CORRELACION = "X-Correlation-Id";
+    private static final Pattern CORRELACION_VALIDA = Pattern.compile("[A-Za-z0-9-]{1,64}");
+
+    private final ObjectProvider<InterceptorSesion> interceptorSesion;
+
+    public ConfiguracionArquitectura(ObjectProvider<InterceptorSesion> interceptorSesion) {
+        this.interceptorSesion = interceptorSesion;
+    }
 
     /**
      * Reloj único del sistema (B10): todas las fechas de negocio se calculan en hora de Lima.
@@ -31,6 +61,58 @@ public class ConfiguracionArquitectura {
     @Bean
     public Clock clock(@Value("${sgd.zona-horaria:America/Lima}") String zonaHoraria) {
         return Clock.system(ZoneId.of(zonaHoraria));
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(10);
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(interceptorSesion.getObject())
+                .addPathPatterns("/api/**")
+                .excludePathPatterns("/api/auth/login");
+    }
+
+    /**
+     * Cabeceras de seguridad (B17) e identificador de correlación para trazar errores (ProblemDetail).
+     */
+    @Bean
+    public FilterRegistrationBean<OncePerRequestFilter> filtroCabecerasSeguridad() {
+        OncePerRequestFilter filtro = new OncePerRequestFilter() {
+            @Override
+            protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                    throws ServletException, IOException {
+                String recibido = request.getHeader(CABECERA_CORRELACION);
+                String correlacion = recibido != null && CORRELACION_VALIDA.matcher(recibido).matches()
+                        ? recibido : UUID.randomUUID().toString();
+                request.setAttribute(ATRIBUTO_CORRELACION, correlacion);
+                response.setHeader(CABECERA_CORRELACION, correlacion);
+
+                String ruta = request.getRequestURI();
+                boolean herramientaDev = ruta.startsWith("/h2-console") || ruta.startsWith("/swagger-ui") || ruta.startsWith("/v3/api-docs");
+                if (!herramientaDev) {
+                    response.setHeader("Content-Security-Policy",
+                            "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; "
+                                    + "frame-ancestors 'none'; form-action 'self'; img-src 'self' data:");
+                    response.setHeader("X-Frame-Options", "DENY");
+                }
+                response.setHeader("X-Content-Type-Options", "nosniff");
+                response.setHeader("Referrer-Policy", "same-origin");
+
+                MDC.put(ATRIBUTO_CORRELACION, correlacion);
+                try {
+                    chain.doFilter(request, response);
+                } finally {
+                    MDC.remove(ATRIBUTO_CORRELACION);
+                }
+            }
+        };
+        FilterRegistrationBean<OncePerRequestFilter> registro = new FilterRegistrationBean<>(filtro);
+        registro.setOrder(Ordered.HIGHEST_PRECEDENCE);
+        registro.addUrlPatterns("/*");
+        return registro;
     }
 
     @Bean(name = "notificacionExecutor", destroyMethod = "shutdown")

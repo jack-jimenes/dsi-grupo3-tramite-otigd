@@ -16,6 +16,11 @@ public interface IExpedienteRepository {
 
     Optional<Usuario> buscarUsuarioPorUsername(String username);
 
+    /**
+     * Hash BCrypt de la clave del usuario (CU11). Nunca se expone fuera de la capa de aplicación.
+     */
+    Optional<String> obtenerHashClave(String username);
+
     Optional<Equipo> buscarEquipoPorCodigo(String codigo);
 
     List<Usuario> listarUsuarios();

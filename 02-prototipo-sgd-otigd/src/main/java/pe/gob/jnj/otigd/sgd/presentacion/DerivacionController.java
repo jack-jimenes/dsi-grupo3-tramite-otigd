@@ -2,14 +2,18 @@ package pe.gob.jnj.otigd.sgd.presentacion;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import pe.gob.jnj.otigd.sgd.aplicacion.AuthService;
 import pe.gob.jnj.otigd.sgd.aplicacion.DerivacionService;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
@@ -27,25 +31,25 @@ public class DerivacionController {
     private final DerivacionService derivacionService;
     private final AuthService authService;
     private final INotificador notificador;
+    private final Environment environment;
 
     public DerivacionController(
             DerivacionService derivacionService,
             AuthService authService,
-            INotificador notificador) {
+            INotificador notificador,
+            Environment environment) {
         this.derivacionService = derivacionService;
         this.authService = authService;
         this.notificador = notificador;
+        this.environment = environment;
     }
 
     @PostMapping("/expedientes/{id}/derivar")
     public ResponseEntity<DerivacionResponseDTO> derivar(
             @PathVariable("id") String idExpediente,
             @Valid @RequestBody ProveidoDTO dto,
-            @RequestHeader(value = "X-Session-Token", required = false) String token,
+            @RequestAttribute(InterceptorSesion.ATRIBUTO_USUARIO) Usuario actor,
             HttpServletRequest request) {
-
-        String ip = request.getRemoteAddr();
-        Usuario actor = authService.validarSesion(token, ip);
 
         DerivacionService.SolicitudDerivacionCommand comando = new DerivacionService.SolicitudDerivacionCommand(
                 dto.getTipoDestino(),
@@ -58,7 +62,7 @@ public class DerivacionController {
         );
 
         DerivacionService.ResultadoDerivacion resultado = derivacionService.derivarExpediente(
-                idExpediente, comando, actor, ip
+                idExpediente, comando, actor, request.getRemoteAddr()
         );
 
         return ResponseEntity.ok(new DerivacionResponseDTO(
@@ -74,14 +78,19 @@ public class DerivacionController {
         ));
     }
 
-    @PostMapping("/notificaciones/simular-fallo")
-    public ResponseEntity<Map<String, Object>> configurarFalloNotificador(@RequestParam("activo") boolean activo) {
+    /**
+     * Activa o desactiva el fallo simulado del notificador (flujo 7a). Solo existe con el perfil demo y para Jefatura OTIGD.
+     */
+    @PostMapping("/demo/simular-fallo")
+    public ResponseEntity<Map<String, Object>> configurarFalloNotificador(
+            @RequestParam("activo") boolean activo,
+            @RequestAttribute(InterceptorSesion.ATRIBUTO_USUARIO) Usuario actor,
+            HttpServletRequest request) {
+        if (!environment.acceptsProfiles(Profiles.of("demo"))) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recurso no disponible fuera del perfil demo.");
+        }
+        authService.autorizar(actor, "SIMULAR_FALLO", null, request.getRemoteAddr());
         notificador.setSimularFallo(activo);
-        return ResponseEntity.ok(Map.of(
-                "simularFallo", notificador.isSimularFallo(),
-                "mensaje", activo
-                        ? "Modo de fallo simulado ACTIVADO (demostración flujo excepción 7a)."
-                        : "Modo de fallo simulado DESACTIVADO (entrega normal)."
-        ));
+        return ResponseEntity.ok(Map.of("activo", notificador.isSimularFallo()));
     }
 }

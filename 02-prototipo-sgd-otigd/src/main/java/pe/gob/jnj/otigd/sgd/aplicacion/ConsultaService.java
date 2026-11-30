@@ -10,6 +10,7 @@ import pe.gob.jnj.otigd.sgd.dominio.puertos.IBitacora;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.IExpedienteRepository;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.INotificador;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.IPlataformaEstadoStub;
+import pe.gob.jnj.otigd.sgd.dominio.puertos.Pagina;
 
 import java.util.List;
 import java.util.Map;
@@ -64,8 +65,8 @@ public class ConsultaService {
         return notificador.obtenerColaReintentos();
     }
 
-    public List<RegistroAuditoria> listarBitacora() {
-        return bitacora.listarRecientes();
+    public Pagina<RegistroAuditoria> listarBitacora(int pagina, int tamano, String accion, String usuario) {
+        return bitacora.listarPagina(pagina, tamano, accion, usuario);
     }
 
     public List<Map<String, Object>> consultarPlataformasStub() {
