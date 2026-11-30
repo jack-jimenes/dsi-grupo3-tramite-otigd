@@ -120,7 +120,7 @@ public class AuthService {
         LocalDateTime ahora = LocalDateTime.now(clock);
         if (estaVencida(sesion, ahora)) {
             cerrarSesion(token, sesion.usuario.getUsername(), direccionRed,
-                    "Sesión cerrada por inactividad >= " + minutosInactividad + " min (RNF01)");
+                    "Sesión cerrada por inactividad de " + minutosInactividad + " minutos");
             throw new SesionInvalidaException("Su sesión expiró por inactividad (" + minutosInactividad + " minutos).");
         }
         sesion.ultimaActividad = ahora;
@@ -178,7 +178,7 @@ public class AuthService {
             if (estaVencida(e.getValue(), ahora) && sesiones.remove(e.getKey(), e.getValue())) {
                 purgadas++;
                 bitacora.registrar(new RegistroAuditoria(null, e.getValue().usuario.getUsername(), ahora, "-",
-                        "SESION_CERRADA", "-", "Sesión purgada por inactividad >= " + minutosInactividad + " min (RNF01)"));
+                        "SESION_CERRADA", "-", "Sesión purgada por inactividad de " + minutosInactividad + " minutos"));
             }
         }
         intentos.entrySet().removeIf(e -> e.getValue().bloqueoExpirado(ahora));

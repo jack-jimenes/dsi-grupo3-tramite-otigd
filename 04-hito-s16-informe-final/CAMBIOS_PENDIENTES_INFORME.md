@@ -21,6 +21,8 @@ Los cambios del frontend (Tailwind, Figuras 20–22) los agrega el trabajo del f
 | 8 | Tabla 9 de trazabilidad con las clases nuevas | Trazabilidad 1:1 |
 | 9 | Despliegue y comandos del anexo | B18–B20 |
 | 10 | Verificación de las citas contra el `.docx` | — |
+| 11 | Textos del prototipo sin referencias a requisitos ni clases de diseño | F9 |
+| 12 | Frontend: tecnología, Figuras 20–22, interfaz y modo demostración | C8, C9, F2–F13 |
 
 ---
 
@@ -182,24 +184,24 @@ laborables que el Ejecutivo decrete para el sector público no se incluyen: se a
 
 ## 6. Totales de pruebas y cobertura (T1–T3)
 
-**Medición:** `mvn -B clean verify` con Temurin 17 (`evidencias/cobertura_fase3.txt`). 79 pruebas, 0 fallos.
+**Medición:** `mvn -B clean verify` con Temurin 17 (`evidencias/cobertura_frontend.txt`, medición final de la rama del frontend). 85 pruebas, 0 fallos.
 
 | Contador | Antes | Ahora |
 |---|---|---|
-| Pruebas | 27 (14 CN + 13 CB) | 79 (14 CN + 13 CB + 52 complementarias) |
-| Instrucciones | 84.76 % (4187/4940) | 95.61 % (7754/8110) |
-| Líneas | 87.84 % (1069/1217) | 96.06 % (1656/1724) |
-| Ramas | 65.94 % (151/229) | 72.30 % (321/444) |
+| Pruebas | 27 (14 CN + 13 CB) | 85 (14 CN + 13 CB + 58 complementarias) |
+| Instrucciones | 84.76 % (4187/4940) | 95.72 % (7763/8110) |
+| Líneas | 87.84 % (1069/1217) | 96.17 % (1658/1724) |
+| Ramas | 65.94 % (151/229) | 72.97 % (324/444) |
 
 ### 6.1 Resumen (párrafo 3)
 
 - Texto actual (fragmento): `La suite de verificación (14 pruebas de Caja Negra y 13 de Caja Blanca medidas con JaCoCo 0.8.13) alcanzó 27/27 casos aprobados y 84.76 % de cobertura total de instrucciones tras corregir dos defectos reales en la bitácora de auditoría (rollback transaccional y pérdida del registro cuando la bandeja fallaba en todos los reintentos).`
-- Texto propuesto (fragmento): `La suite de verificación (14 pruebas de Caja Negra, 13 de Caja Blanca y 52 complementarias de seguridad, concurrencia, rendimiento y contrato REST, medidas con JaCoCo 0.8.13) alcanzó 79/79 casos aprobados y 95.61 % de cobertura total de instrucciones tras corregir tres defectos reales: el rollback transaccional de la bitácora, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas.`
+- Texto propuesto (fragmento): `La suite de verificación (14 pruebas de Caja Negra, 13 de Caja Blanca y 58 complementarias de seguridad, concurrencia, rendimiento y contrato REST, medidas con JaCoCo 0.8.13) alcanzó 85/85 casos aprobados y 95.72 % de cobertura total de instrucciones tras corregir tres defectos reales: el rollback transaccional de la bitácora, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas.`
 
 ### 6.2 Figura de JaCoCo (sección 6.3), nota
 
 - Texto actual: `Nota. Elaboración propia. Cobertura total: 84.76 % instrucciones (4187/4940), 87.84 % líneas (1069/1217) y 65.94 % ramas (151/229).`
-- Texto propuesto: `Nota. Elaboración propia. Cobertura total: 95.61 % instrucciones (7754/8110), 96.06 % líneas (1656/1724) y 72.30 % ramas (321/444), con 79 pruebas.`
+- Texto propuesto: `Nota. Elaboración propia. Cobertura total: 95.72 % instrucciones (7763/8110), 96.17 % líneas (1658/1724) y 72.97 % ramas (324/444), con 85 pruebas.`
 - La captura `01-diagramas/capturas-prototipo/04_reporte_jacoco_cobertura.png` debe reemplazarse por una del reporte nuevo (`target/site/jacoco/index.html`).
 
 ### 6.3 Tabla nueva después de la Tabla 11: pruebas complementarias
@@ -218,6 +220,8 @@ laborables que el Ejecutivo decrete para el sector público no se incluyen: se a
 | ResilienciaDerivacionTest (RES01–RES03) | 3 | Aislamiento de fallos entre observadores y auditoría de fallos |
 | CalendarioLaboralTest (CAL01–CAL05) | 5 | Días hábiles con feriados |
 | DocumentacionApiTest (DOC01–DOC02) | 2 | OpenAPI solo en el perfil dev |
+| MensajesUsuarioTest (MSG01–MSG03) | 3 | Mensajes de error, historial y bitácora sin referencias a requisitos ni clases de diseño |
+| FrontendEstaticoTest (FE01–FE03) | 3 | El cliente web se sirve completo, sin recursos externos ni HTML, scripts o estilos en línea |
 
 ### 6.4 Sección 6.4, última oración del párrafo del segundo defecto
 
@@ -227,7 +231,7 @@ laborables que el Ejecutivo decrete para el sector público no se incluyen: se a
 ### 6.5 Conclusiones, OE4
 
 - Texto actual: `Sobre OE4 (Pruebas): La verificación automatizada de 27 casos (14 de Caja Negra y 13 de Caja Blanca) con JaCoCo alcanzó 84.76 % de cobertura de instrucciones, permitió detectar y corregir dos defectos reales en la auditoría (el rollback transaccional en BitacoraAuditoria y la pérdida del registro cuando la bandeja fallaba en todos los reintentos) y validó la resiliencia ante fallos del canal de notificaciones (flujo 7a).`
-- Texto propuesto: `Sobre OE4 (Pruebas): La verificación automatizada de 79 casos (14 de Caja Negra, 13 de Caja Blanca y 52 complementarias) con JaCoCo alcanzó 95.61 % de cobertura de instrucciones, permitió detectar y corregir tres defectos reales (el rollback transaccional en BitacoraAuditoria, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas), validó la resiliencia ante fallos del canal de notificaciones (flujo 7a) y midió RNF06 por debajo de 3 s con 50 usuarios simultáneos.`
+- Texto propuesto: `Sobre OE4 (Pruebas): La verificación automatizada de 85 casos (14 de Caja Negra, 13 de Caja Blanca y 58 complementarias) con JaCoCo alcanzó 95.72 % de cobertura de instrucciones, permitió detectar y corregir tres defectos reales (el rollback transaccional en BitacoraAuditoria, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas), validó la resiliencia ante fallos del canal de notificaciones (flujo 7a) y midió RNF06 por debajo de 3 s con 50 usuarios simultáneos.`
 
 ---
 
@@ -305,3 +309,106 @@ Resultado: 17 citas verificadas, 17 encontradas, 0 no encontradas. La comparaci�
 | Encontrada | Guion S15 .md | Mostrar resultado: Estado cambia a En trámite (State), aparece la notificación E… |
 | Encontrada | Informe .docx | \| CN01 \| EXP-2026-0001 (Registrado), USUARIO esp.sistemas, NORMAL, plazo=2 \| … |
 | Encontrada | Entregable S15 .docx | \| CN01 \| EXP-2026-0001 (Registrado), USUARIO esp.sistemas, NORMAL, plazo=2 (lí… |
+
+---
+
+## 11. Textos del prototipo sin referencias a requisitos ni clases de diseño (F9)
+
+**Motivo (hallazgo F9):** algunos textos que ve el usuario citaban artefactos de diseño o códigos internos. Un operador de
+Mesa de Partes no debe leer "RNF01" ni "ReglaPorTipo"; esas referencias quedan solo en el modo demostración, que es la
+vista técnica para la exposición.
+
+### 11.1 Backend (commit `29025`, cambio de texto, sin cambios de lógica)
+
+| Archivo | Texto anterior | Texto nuevo | Dónde lo ve el usuario |
+|---|---|---|---|
+| `AuthService.java` (validación de sesión) | `Sesión cerrada por inactividad >= 15 min (RNF01)` | `Sesión cerrada por inactividad de 15 minutos` | Detalle de la bitácora |
+| `AuthService.java` (purga programada) | `Sesión purgada por inactividad >= 15 min (RNF01)` | `Sesión purgada por inactividad de 15 minutos` | Detalle de la bitácora |
+| `DatosSemillaInicializador.java` (EXP-2026-0003) | `Expediente registrado para evaluación de seguridad (ReglaPorTipo)` | `Expediente registrado para evaluación de seguridad de la información` | Hoja de ruta del expediente |
+| `ReglaPorTipo.java` (error 400 `REGLA_DERIVACION`) | `…deben derivarse al equipo INFRA_SEG o a Jefatura OTIGD.` | `…deben derivarse al equipo de Infraestructura y Seguridad de la Información, a uno de sus integrantes o a Jefatura OTIGD.` | Mensaje de error al derivar |
+| `NotificadorAsincrono.java` (2 excepciones internas) | `(simulación flujo 7a)` | `(fallo simulado)` | Registro del servidor |
+
+- Se actualizó el ejemplo de `docs/API_V2.md` (sección 4.2) con el texto nuevo del historial.
+- **Pruebas:** ninguna prueba existente verificaba esos textos, así que no se modificó ninguna. Se agregó
+  `MensajesUsuarioTest` (MSG01–MSG03): el detalle exacto de la bitácora al cerrar y al purgar sesiones por inactividad,
+  el historial sembrado de EXP-2026-0003 y el mensaje del rechazo por la regla de Seguridad de la Información. Suite:
+  82 pruebas, 0 fallos.
+- Los nombres `ReglaPorPrioridad`/`ReglaPorTipo` se siguen devolviendo en `trazabilidad.estrategiaAplicada`: ese campo
+  alimenta el modo demostración, donde sí corresponde mostrar el patrón.
+
+### 11.2 Frontend (commit `4059c`)
+
+- Las prioridades se muestran con las etiquetas del catálogo (`GET /api/catalogos`): "Muy urgente (en el día)",
+  "Urgente (hasta 1 día hábil)", "Normal (hasta 2 días hábiles)".
+- En los textos que redacta el servidor (actuaciones de la hoja de ruta, detalle de la bitácora y mensaje de las
+  notificaciones), los códigos `MUY_URGENTE`/`URGENTE`/`NORMAL` se reemplazan por esas etiquetas y las fechas ISO
+  (`2026-12-02`) por el formato `es-PE` en hora de Lima (`2 dic. 2026`). El texto se sigue insertando como texto plano.
+  Ejemplo de la hoja de ruta: `Derivado (PROV-2026-0002) hacia … con prioridad muy urgente (en el día) y plazo máximo 30 nov. 2026`.
+
+### 11.3 Informe y exposición
+
+- No hay texto del informe ni del guion que cite estos mensajes, así que no requieren cambios por este punto. Las
+  referencias a RNF01 del informe son trazabilidad de diseño y se mantienen.
+- Los totales de pruebas de la sección 6 se actualizan en la sección 12 (cambios del frontend), con la medición final.
+
+---
+
+## 12. Frontend: tecnología, Figuras 20–22, interfaz y modo demostración (C8, C9, F2–F13)
+
+**Motivo:** el cliente web se rediseñó (rama `bastian/mejoras-frontend`). Ya no carga Tailwind desde el CDN, tiene
+pantalla de inicio de sesión, usa lenguaje de negocio y la jerga técnica quedó en un modo demostración. La guía técnica
+del cliente está en `02-prototipo-sgd-otigd/docs/FRONTEND.md`. Las citas de "texto actual" de esta sección se
+verificaron contra el `.docx` (8 de 8 encontradas).
+
+### 12.1 Tecnología del cliente (sección 5.1)
+
+- **Ubicación:** sección 5.1, primer párrafo.
+- **Texto actual (fragmento):** `Se adoptó una arquitectura web de cliente ligero (HTML5, JavaScript y Tailwind CSS) sobre servidor MVC/API REST en Spring Boot 3.4 con servicios asíncronos internos (Figura 19).`
+- **Texto propuesto (fragmento):** `Se adoptó una arquitectura web de cliente ligero (HTML5, módulos JavaScript ES sin frameworks y Tailwind CSS compilado y servido por la propia aplicación, sin CDN ni recursos externos) sobre servidor MVC/API REST en Spring Boot 3.4 con servicios asíncronos internos (Figura 19). El cliente solo consume la API REST v2 y no contiene reglas de negocio: valida en tiempo real para guiar al usuario (RNF09), pero la autoridad sobre plazos, permisos y estados permanece en el servidor.`
+- **Resumen (párrafo 3):** el fragmento `cliente web ligero HTML5/JS/Tailwind` sigue siendo correcto; si se quiere precisar, cambiarlo por `cliente web ligero HTML5/JS con Tailwind CSS compilado`.
+
+### 12.2 Reemplazo de las Figuras 20, 21 y 22 (sección 5.3)
+
+Las capturas nuevas están en `01-diagramas/capturas-prototipo/v2/` (1440 × 900 px; las de móvil, 720 × 1480 px).
+
+| Figura | Título actual | Archivo nuevo | Título propuesto | Nota propuesta |
+|---|---|---|---|---|
+| 20 | `Prototipo vertical en ejecución: bandeja inicial de expedientes ficticios OTIGD` | `03_bandeja_y_detalle.png` | `Prototipo vertical en ejecución: bandeja de expedientes ficticios con búsqueda, filtros y detalle de EXP-2026-0001` | `Nota. Elaboración propia. Captura real en http://localhost:8080 con la sesión de Mesa de Partes.` |
+| 21 | `Derivación exitosa de EXP-2026-0001 con notificación entregada y bitácora` | `07_proveido_emitido_entregado.png` | `Derivación exitosa de EXP-2026-0003: proveído PROV-2026-0002 emitido y notificación entregada` | `Nota. Elaboración propia. Captura real tras ejecutar CU03; el sello del proveído refleja el estado de la notificación (CU04).` |
+| 22 | `Simulación del flujo de excepción 7a hacia Equipo INFRA_SEG con cola de 3 reintentos` | `14_flujo_7a_en_cola.png` | `Simulación del flujo de excepción 7a: derivación al equipo de Infraestructura y Seguridad con la notificación en cola tras 3 intentos` | `Nota. Elaboración propia. Captura real con fallo simulado del notificador; la derivación se conserva.` |
+
+- Las notas actuales de la Figura 21 (`Nota. Elaboración propia. Captura real tras ejecutar CU03.`) y de la Figura 22
+  (`Nota. Elaboración propia. Captura real con fallo simulado del notificador.`) se reemplazan por las de la tabla.
+- Las capturas antiguas (`01-diagramas/capturas-prototipo/01_*.png` a `03_*.png`) quedan como histórico.
+
+### 12.3 Descripción de la interfaz (sección 5.3, párrafo nuevo después de las Figuras 20–22)
+
+- **Texto actual:** `Las Figuras 20, 21 y 22 muestran la interfaz operativa al inicio, tras una derivación exitosa y durante la simulación del flujo de excepción 7a.` (se mantiene).
+- **Texto propuesto (párrafo nuevo):** `La interfaz parte de una pantalla de inicio de sesión (CU11) con bloqueo temporal tras cinco intentos fallidos y un contador de inactividad de 15 minutos que avisa dos minutos antes del cierre. La bandeja permite buscar por número o asunto y filtrar por estado, prioridad y vencimiento; cada expediente muestra su estado y su plazo con icono y texto, y el detalle reúne la hoja de ruta, los proveídos emitidos y los adjuntos con su integridad verificada. La derivación (CU03) se realiza en un panel de dos pasos: el formulario solo ofrece destinatarios y plazos permitidos por las reglas de prioridad y de tipo, y el segundo paso presenta el proveído tal como se emitirá. Tras emitirlo, el sello de recepción del proveído pasa de "Enviando…" a "Entregada" o "En cola de reintento" según el estado real de la notificación (CU04), que el destinatario consulta en "Mis notificaciones". La bitácora de auditoría solo está disponible para Jefatura OTIGD. El cliente cumple WCAG 2.2 AA (contraste, foco visible, navegación por teclado y estados no comunicados solo por color), funciona desde 360 px de ancho y nunca inserta datos del servidor como HTML, lo que impide la ejecución de código inyectado.`
+
+### 12.4 Modo demostración (sección 5.3, párrafo nuevo y figura opcional)
+
+- **Texto propuesto (párrafo nuevo):** `Para la sustentación, un modo demostración que se activa desde el pie de página abre un panel lateral de trazabilidad técnica, separado de la interfaz del operador. El panel muestra, con datos de la última derivación, la estrategia aplicada (Strategy), la transición de estado (State), los observadores ejecutados (Observer), el tiempo medido frente al límite de 3 s de RNF06, el estado de la notificación asíncrona y el de los stubs de las plataformas del Estado (RNF10). Para Jefatura OTIGD incluye además el interruptor que simula el fallo del notificador (flujo de excepción 7a). Así, la terminología de patrones y requisitos queda disponible para la evaluación sin aparecer en la interfaz de los usuarios.`
+- **Figura nueva opcional (después de la Figura 22):** `13_modo_demostracion.png`, título `Modo demostración: trazabilidad de patrones, RNF06 y notificación de la última derivación`, nota `Nota. Elaboración propia. Captura real con la sesión de Jefatura OTIGD.` Si se agrega, hay que renumerar las figuras posteriores y el índice de figuras.
+
+### 12.5 Capturas disponibles para el informe o un anexo
+
+| Archivo | Pantalla o estado |
+|---|---|
+| `01_login.png` | Inicio de sesión con la lista de usuarios de demostración |
+| `02_login_bloqueo.png` | Usuario bloqueado tras 5 intentos, con cuenta regresiva |
+| `03_bandeja_y_detalle.png` | Bandeja con filtros y detalle de un expediente (Figura 20) |
+| `04_derivar_validacion.png` | Panel de derivación con errores por campo |
+| `05_derivar_datos.png` | Paso 1: datos del proveído; destinatarios restringidos para Seguridad de la Información |
+| `06_proveido_revision.png` | Paso 2: revisión del proveído antes de emitirlo |
+| `07_proveido_emitido_entregado.png` | Proveído emitido con el sello "Entregada" (Figura 21) |
+| `08_hoja_de_ruta.png` | Hoja de ruta actualizada tras la derivación |
+| `09_expediente_observado.png` | Expediente observado con la derivación bloqueada y su motivo |
+| `10_bitacora_sin_permiso.png` | Bitácora solicitada por un rol sin permiso |
+| `11_mis_notificaciones.png` | Notificación recibida por el destinatario (CU04) |
+| `12_bitacora.png` | Bitácora de auditoría (Jefatura OTIGD) |
+| `13_modo_demostracion.png` | Modo demostración con la trazabilidad de la última derivación |
+| `14_flujo_7a_en_cola.png` | Flujo de excepción 7a: notificación en cola de reintento (Figura 22) |
+| `15_sesion_por_expirar.png` | Aviso de inactividad a 2 minutos del cierre |
+| `16_inyeccion_como_texto.png` | Un trámite con `<img src=x onerror=alert(1)>` se muestra como texto |
+| `17_movil_login.png` a `20_movil_derivar.png` | Login, bandeja, detalle y derivación en 360 px |

@@ -1,172 +1,193 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-PE">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OTIGD - JNJ | Prototipo Vertical CU03: Derivar Expediente</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sistema de Gestión de Trámite Documentario de la OTIGD (JNJ): bandeja de expedientes, derivación con proveído y notificaciones. Prototipo académico con datos ficticios.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1F3864">
+  <title>Trámite Documentario OTIGD</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/main.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
 
-<header class="bg-[#1F3864] text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+  <!-- ============================================================ CU11: inicio de sesión -->
+  <div id="vista-login" class="grid min-h-screen md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" hidden>
+    <section class="sobre-azul relative flex flex-col bg-azul-900 px-6 pb-6 pt-7 text-white md:px-12 md:py-12" aria-labelledby="login-sistema">
+      <div class="franja absolute inset-x-0 top-0"></div>
+      <div class="flex items-center gap-3">
+        <svg class="h-10 w-10 shrink-0" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="30" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.4"/>
+          <path d="M10 7h8l5 5v13H10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M18 7v5h5M13.5 17h6M13.5 21h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <p class="text-sm leading-5">
+          <span class="block font-semibold">Junta Nacional de Justicia</span>
+          <span class="block text-azul-200">Oficina de Tecnologías de la Información y Gobierno Digital</span>
+        </p>
+      </div>
+
+      <h1 id="login-sistema" class="mt-6 max-w-md font-serif text-2xl font-semibold leading-tight md:mt-auto md:text-[40px] md:leading-[46px]">
+        Sistema de Gestión de Trámite Documentario
+      </h1>
+      <p class="mt-4 hidden max-w-md text-azul-200 md:block">
+        Bandeja, derivación con proveído y seguimiento de plazos de los expedientes de tecnología de la OTIGD.
+      </p>
+
+      <ol class="mt-10 hidden max-w-md md:block" aria-label="Recorrido de un expediente">
+        <li class="ruta-parada">
+          <span class="font-semibold">Mesa de Partes</span>
+          <span class="text-sm text-azul-200">Registra el expediente y lo envía a la OTIGD.</span>
+        </li>
+        <li class="ruta-parada">
+          <span class="font-semibold">Jefatura OTIGD</span>
+          <span class="text-sm text-azul-200">Deriva con un proveído que fija prioridad y plazo.</span>
+        </li>
+        <li class="ruta-parada">
+          <span class="font-semibold">Equipo especialista</span>
+          <span class="text-sm text-azul-200">Recibe la notificación y atiende dentro del plazo.</span>
+        </li>
+      </ol>
+
+      <p class="mt-6 text-xs text-azul-200 md:mt-auto md:pt-10">
+        Prototipo académico · UNMSM – FISI · Datos ficticios (Ley N.°&nbsp;29733)
+      </p>
+    </section>
+
+    <section class="flex items-start justify-center px-4 py-8 sm:items-center sm:py-12">
+      <div class="w-full max-w-[400px]">
+        <h2 class="text-2xl font-semibold">Iniciar sesión</h2>
+        <p class="mt-1 text-sm text-tinta-2">Ingrese con su usuario institucional.</p>
+
+        <div id="login-mensaje" class="mt-5 empty:hidden" aria-live="polite"></div>
+
+        <form id="form-login" class="mt-5 space-y-4" novalidate>
+          <div data-campo>
+            <label class="etiqueta" for="login-usuario">Usuario</label>
+            <input class="campo" id="login-usuario" name="username" type="text" autocomplete="username"
+                   autocapitalize="none" spellcheck="false" maxlength="64" required>
+          </div>
+          <div data-campo>
+            <label class="etiqueta" for="login-clave">Clave</label>
+            <div class="relative">
+              <input class="campo pr-11" id="login-clave" name="clave" type="password" autocomplete="current-password" maxlength="128" required>
+              <button id="login-ver-clave" class="btn btn-fantasma absolute right-0.5 top-0.5 h-9 w-10 px-0" type="button"
+                      aria-label="Mostrar clave" aria-pressed="false" aria-controls="login-clave">
+                <span data-icono="ojo" class="h-5 w-5"></span>
+              </button>
+            </div>
+          </div>
+          <button id="login-enviar" class="btn btn-primario w-full" type="submit">Ingresar</button>
+        </form>
+
+        <details class="mt-8 rounded-lg border border-borde bg-papel">
+          <summary class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-azul-900">
+            Usuarios de demostración
+            <span data-icono="chevron-abajo" class="detalle-flecha h-4 w-4"></span>
+          </summary>
+          <div class="border-t border-borde px-4 pb-2 pt-3">
+            <p class="text-xs text-tinta-2">Cuentas ficticias del entorno de prueba. Tras 5 intentos fallidos el usuario se bloquea 10 minutos.</p>
+            <ul id="lista-usuarios-demo" class="mt-1 divide-y divide-borde"></ul>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================ Aplicación -->
+  <div id="app" class="flex min-h-screen flex-col" hidden>
+    <header class="sobre-azul bg-azul-900 text-white">
+      <div class="mx-auto flex max-w-app flex-wrap items-center gap-x-1 px-3 sm:px-4 md:h-16 md:flex-nowrap md:gap-x-2">
+        <a href="#/bandeja" class="order-1 mr-2 flex h-14 items-center gap-3 rounded md:h-auto" aria-label="Trámite Documentario OTIGD, ir a la bandeja">
+          <svg class="h-9 w-9 shrink-0" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <rect x="1" y="1" width="30" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.4"/>
+            <path d="M10 7h8l5 5v13H10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M18 7v5h5M13.5 17h6M13.5 21h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="hidden leading-tight lg:block">
+            <span class="block text-xs font-semibold uppercase tracking-[0.08em] text-azul-200">JNJ · OTIGD</span>
+            <span class="block font-serif text-lg font-semibold">Trámite Documentario</span>
+          </span>
+        </a>
+
+        <nav class="order-6 flex h-11 items-stretch gap-1 md:order-2 md:h-16" aria-label="Principal">
+          <a href="#/bandeja" data-nav="bandeja" class="nav-enlace">Bandeja</a>
+          <a href="#/bitacora" data-nav="bitacora" id="nav-bitacora" class="nav-enlace" hidden>Bitácora</a>
+        </nav>
+
+        <div class="order-2 min-w-0 flex-1 md:order-5 md:flex-none md:pl-2 md:text-right">
+          <p id="usuario-nombre" class="truncate text-sm font-semibold"></p>
+          <p id="usuario-rol" class="truncate text-xs text-azul-200"></p>
+        </div>
+
+        <a href="#/notificaciones" data-nav="notificaciones" id="btn-campana" class="btn btn-icono btn-cabecera relative order-3 md:order-3 md:ml-auto" aria-label="Mis notificaciones">
+          <span data-icono="campana" class="h-5 w-5"></span>
+          <span id="campana-contador" class="contador" hidden></span>
+        </a>
+
+        <div id="reloj-sesion" class="reloj order-7 ml-auto md:order-4 md:ml-0" role="timer" aria-label="Tiempo de sesión restante por inactividad">
+          <span data-icono="reloj" class="h-4 w-4"></span>
+          <span id="reloj-texto" class="codigo">15:00</span>
+        </div>
+
+        <button id="btn-salir" class="btn btn-cabecera btn-sm order-4 md:order-6" type="button">
+          <span data-icono="salir" class="h-4 w-4"></span>
+          <span class="hidden sm:inline">Cerrar sesión</span>
+          <span class="sm:hidden">Salir</span>
+        </button>
+
+        <div class="order-5 basis-full md:hidden" aria-hidden="true"></div>
+      </div>
+      <div class="franja"></div>
+    </header>
+
+    <div id="banner-red" class="border-b border-error/30 bg-error-fondo text-error" role="alert" hidden>
+      <div class="mx-auto flex max-w-app flex-wrap items-center gap-3 px-4 py-2 text-sm">
+        <span data-icono="sin_conexion" class="h-5 w-5"></span>
+        <p class="flex-1"><strong>No se pudo contactar al servidor.</strong> Los datos en pantalla pueden estar desactualizados.</p>
+        <button class="btn btn-peligro btn-sm" type="button" data-reintentar>
+          <span data-icono="recargar" class="h-4 w-4"></span> Reintentar
+        </button>
+      </div>
+    </div>
+
+    <main id="contenido" class="mx-auto w-full max-w-app flex-1 px-4 py-6 sm:py-8" tabindex="-1"></main>
+
+    <footer class="border-t border-borde bg-papel">
+      <div class="mx-auto flex max-w-app flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-tinta-2">
+        <p>Prototipo académico · UNMSM – FISI · Diseño de Sistemas de Información · Datos ficticios (Ley N.°&nbsp;29733)</p>
+        <div id="pie-demo"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Aviso de inactividad -->
+  <dialog id="dialogo-sesion" class="dialogo" role="alertdialog" aria-labelledby="dlg-sesion-titulo" aria-describedby="dlg-sesion-texto">
+    <div class="p-6">
+      <div class="flex items-start gap-3">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-aviso-fondo text-aviso">
+          <span data-icono="reloj" class="h-5 w-5"></span>
+        </span>
         <div>
-            <div class="flex items-center gap-2">
-                <span class="text-xs uppercase tracking-widest bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2 py-0.5 rounded">Escenario Académico Simulado</span>
-                <span class="text-xs text-slate-300">Vertical Slice: CU03 + CU04 + CU11</span>
-            </div>
-            <h1 class="text-lg md:text-xl font-bold mt-1">Sistema de Gestión de Trámite Documentario — OTIGD / JNJ</h1>
+          <h2 id="dlg-sesion-titulo" class="text-lg font-semibold">Su sesión está por cerrarse</h2>
+          <p id="dlg-sesion-texto" class="mt-1 text-sm text-tinta-2">
+            Por inactividad, la sesión se cerrará en <strong id="dlg-sesion-tiempo" class="codigo text-tinta">2:00</strong> minutos.
+            Los datos que no haya enviado se perderán.
+          </p>
         </div>
-        <div class="flex items-center gap-3 bg-white/10 px-3 py-2 rounded-lg border border-white/20">
-            <div class="text-xs">
-                <div class="text-slate-300">Actor autenticado (RNF01 · Sesión 15 min)</div>
-                <div id="sessionUserLabel" class="font-semibold text-white">Sin sesión</div>
-            </div>
-            <select id="userSwitcher" class="bg-slate-900 text-white text-xs rounded px-2 py-1.5 border border-slate-600 focus:outline-none">
-                <option value="mesa.partes">Operador Mesa de Partes</option>
-                <option value="jefatura.otigd">Jefatura OTIGD</option>
-                <option value="esp.sistemas">Equipo Sistemas (OTIGD)</option>
-                <option value="esp.seguridad">Equipo Seguridad (OTIGD)</option>
-                <option value="unidad.solicitante">Unidad Solicitante (Sin permiso)</option>
-            </select>
-            <button id="btnLoginSwitch" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs px-3 py-1.5 rounded transition">
-                Cambiar Rol
-            </button>
-        </div>
+      </div>
     </div>
-</header>
-
-<main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
-
-    <!-- Banner de estado y alertas -->
-    <div id="alertBox" class="hidden rounded-lg px-4 py-3 text-sm font-medium border"></div>
-
-    <!-- Fila superior: Bandeja de expedientes + Formulario Proveído CU03 -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- Lista de expedientes semilla -->
-        <section class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
-                <div>
-                    <h2 class="font-bold text-[#1F3864]">Expedientes OTIGD (Ficticios)</h2>
-                    <p class="text-xs text-slate-500">Seleccione un expediente para ejecutar CU03 o validar reglas de estado (State)</p>
-                </div>
-                <button id="btnReloadAll" class="text-xs text-[#2F5597] hover:underline font-medium">Actualizar</button>
-            </div>
-            <div id="expedientesList" class="space-y-2.5 overflow-y-auto max-h-[540px]"></div>
-        </section>
-
-        <!-- Formulario CU03: Derivar Expediente -->
-        <section class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-4">
-                <div>
-                    <h2 class="font-bold text-[#1F3864] text-lg">CU03: Derivar Expediente (Proveído)</h2>
-                    <p class="text-xs text-slate-500">Patrones activos: <strong>State</strong> (ciclo de vida), <strong>Strategy</strong> (regla y plazo) y <strong>Observer</strong> (notificación + bitácora)</p>
-                </div>
-                <label class="flex items-center gap-2 text-xs bg-rose-50 border border-rose-200 text-rose-800 px-3 py-1.5 rounded-lg cursor-pointer">
-                    <input id="chkSimularFallo" type="checkbox" class="rounded text-rose-600">
-                    <span>Simular fallo Notificador (Flujo 7a)</span>
-                </label>
-            </div>
-
-            <div id="selectedExpSummary" class="mb-4 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs space-y-1">
-                <div class="text-slate-500">Seleccione un expediente en el panel izquierdo.</div>
-            </div>
-
-            <form id="derivarForm" class="space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Destino (Flujo 3a)</label>
-                        <select id="tipoDestino" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                            <option value="USUARIO">Usuario responsable</option>
-                            <option value="EQUIPO">Equipo OTIGD (bandeja de equipo)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Destinatario</label>
-                        <select id="codigoDestino" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Prioridad (Strategy)</label>
-                        <select id="prioridad" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                            <option value="MUY_URGENTE">Muy urgente (máx. 0 días)</option>
-                            <option value="URGENTE">Urgente (máx. 1 día hábil)</option>
-                            <option value="NORMAL" selected>Normal (máx. 2 días hábiles)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Plazo asignado (días hábiles)</label>
-                        <input id="plazoDias" type="number" min="0" max="10" value="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                        <p id="plazoHint" class="text-[11px] text-slate-500 mt-1"></p>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Acción / Trámite del Proveído</label>
-                        <input id="tramite" type="text" value="Evaluación técnica y atención" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Indicaciones del Proveído</label>
-                    <textarea id="indicaciones" rows="2" placeholder="Ingrese instrucciones para el destinatario..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">Evaluar viabilidad técnica, ejecutar atención dentro del plazo y emitir informe.</textarea>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                        <input id="conformidadSimulada" type="checkbox" checked class="rounded text-[#1F3864]">
-                        <span>Conformidad simulada del proveído (sin firma digital PKI real)</span>
-                    </label>
-                    <div id="validationLiveMsg" class="text-xs font-medium text-emerald-700"></div>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-                    <button id="btnDerivar" type="submit" class="bg-[#1F3864] hover:bg-[#16294a] disabled:opacity-50 text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition">
-                        Derivar Expediente y Notificar
-                    </button>
-                </div>
-            </form>
-        </section>
+    <div class="flex flex-wrap justify-end gap-2 border-t border-borde px-6 py-4">
+      <button id="dlg-sesion-salir" class="btn btn-secundario" type="button">Cerrar sesión</button>
+      <button id="dlg-sesion-seguir" class="btn btn-primario" type="button">Seguir conectado</button>
     </div>
+  </dialog>
 
-    <!-- Fila inferior: Verificación en tiempo real (Observer Notificaciones, Historial State, Bitácora RNF02, Stubs RNF10) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        <!-- Bandeja de Notificaciones (Observer) -->
-        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
-                <h3 class="font-bold text-sm text-[#1F3864]">Bandeja de Notificaciones (Observer · CU04)</h3>
-                <span id="notifCount" class="text-xs bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-semibold">0</span>
-            </div>
-            <div id="notificacionesList" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
-        </section>
-
-        <!-- Historial de Actuaciones -->
-        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
-                <h3 class="font-bold text-sm text-[#1F3864]">Historial del Expediente (RF05)</h3>
-                <span id="histExpId" class="text-xs text-slate-500 font-mono">-</span>
-            </div>
-            <div id="actuacionesList" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
-        </section>
-
-        <!-- Bitácora de Auditoría RNF02 + Stubs RNF10 -->
-        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
-                <h3 class="font-bold text-sm text-[#1F3864]">Bitácora de Auditoría Inmutable (RNF02)</h3>
-                <span id="auditCount" class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-semibold">0</span>
-            </div>
-            <div id="bitacoraList" class="space-y-2 max-h-48 overflow-y-auto text-xs mb-3"></div>
-            <div class="border-t border-slate-200 pt-2 mt-auto">
-                <div class="text-[11px] font-bold text-slate-600 mb-1">Plataformas del Estado Simuladas (RNF10 · D.S. 098-2025-PCM)</div>
-                <div id="stubsList" class="flex flex-wrap gap-1.5 text-[10px]"></div>
-            </div>
-        </section>
-
-    </div>
-</main>
-
-<script src="/app.js"></script>
+  <div id="zona-toasts" class="zona-toasts" aria-live="polite" aria-relevant="additions"></div>
+  <div id="anunciador" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>

@@ -81,7 +81,7 @@ public class NotificadorAsincrono implements INotificador {
         for (int intento = 1; intento <= maxReintentos; intento++) {
             try {
                 if (simularFallo) {
-                    throw new IllegalStateException("Servicio de notificaciones temporalmente no disponible (simulación flujo 7a)");
+                    throw new IllegalStateException("Servicio de notificaciones temporalmente no disponible (fallo simulado)");
                 }
                 notif.registrarEntrega(intento);
                 Notificacion entregada = bandeja.recibir(notif);
@@ -156,7 +156,7 @@ public class NotificadorAsincrono implements INotificador {
             int intento = notif.getIntentos() + 1;
             try {
                 if (simularFallo) {
-                    throw new IllegalStateException("Servicio de notificaciones aún no disponible (simulación flujo 7a)");
+                    throw new IllegalStateException("Servicio de notificaciones aún no disponible (fallo simulado)");
                 }
                 notif.registrarEntrega(intento);
                 bandeja.recibir(notif);

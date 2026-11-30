@@ -169,7 +169,7 @@ ETag: "0"
   "adjuntos": [{"nombreArchivo": "auditoria_sgsi_2026.pdf", "tamanoMB": 3.1,
     "codigoIntegridadHash": "0eafd3480ca8f1f8ae009adcabf37a52f6f814f3f2f54ab0ffe260d51806a802", "integridadVerificada": true}],
   "actuaciones": [{"fechaHora": "2026-11-30T01:15:38.901439",
-    "descripcionAccion": "Expediente registrado para evaluación de seguridad (ReglaPorTipo)",
+    "descripcionAccion": "Expediente registrado para evaluación de seguridad de la información",
     "estadoResultante": "Registrado", "usuarioResponsable": "Lucía Mendoza Paredes (Mesa de Partes)"}],
   "derivaciones": []
 }
