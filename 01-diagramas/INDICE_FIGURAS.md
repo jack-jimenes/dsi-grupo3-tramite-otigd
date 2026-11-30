@@ -21,4 +21,5 @@ Todos los diagramas fueron generados en formato vectorial (`svg/`) y renderizado
 | 15 | `png/15_secuencia_cu03_combinados.png` | Diagrama de Secuencia `CU03` con fragmentos combinados (`alt`, `opt`, `loop`) | Nuevo (Unidad IV, Rúbrica 5.4) |
 | 16 | `png/16_componentes_uml251.png` | Diagrama de Componentes UML 2.5.1 (interfaces provistas/requeridas) | Nuevo (Unidad IV) |
 | 17 | `png/17_arquitectura_web_capas_mvc_soa.png` | Arquitectura Web (Cliente ligero + MVC/REST + Servicios) trazada a RNF | Nuevo (Unidad IV, Rúbrica 5.4) |
+| 18 | `png/18_grafo_flujo_procesarConReintentos.png` | Grafo de flujo de `NotificadorAsincrono.procesarConReintentos()` para caja blanca (V(G) = 6) | Nuevo (Unidad IV, auditoría S15) |
 | — | `capturas-prototipo/*.png` | Capturas reales del prototipo ejecutándose y reporte JaCoCo | Evidencias en vivo (Unidad IV) |

@@ -60,7 +60,11 @@ public class NotificadorAsincrono implements INotificador {
                 }
                 if (intento == maxReintentos) {
                     notif.registrarFallo(intento);
-                    bandeja.recibir(notif);
+                    try {
+                        bandeja.recibir(notif);
+                    } catch (RuntimeException bandejaNoDisponible) {
+                        // Si la bandeja sigue caída, la notificación queda solo en la cola; la bitácora se registra igual (7a, RNF02).
+                    }
                     bitacora.registrar(new RegistroAuditoria(
                             null,
                             "sistema.notificaciones",

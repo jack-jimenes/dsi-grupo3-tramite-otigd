@@ -237,7 +237,7 @@ Casos de prueba de Caja Negra sobre CU03 (partición de equivalencia y valores l
 
 Nota. Elaboración propia. Ejecución automatizada mediante CajaNegraDerivacionTest (JUnit 5 + MockMvc).
 
-5.3 Casos de Prueba — Caja Blanca y Cobertura JaCoCo (CB01–CB10)
+5.3 Casos de Prueba — Caja Blanca y Cobertura JaCoCo (CB01–CB13)
 
 Las pruebas de Caja Blanca ejercitaron explícitamente las ramas de decisión en las máquinas de estado (IEstadoExpediente), la selección y cálculo de días hábiles en Strategy (excluyendo sábados y domingos), la reversión atómica sin disparo del Observer ante falla de base de datos (excepción 6a), la expiración de sesión a los 15 minutos (RNF01) y el bucle de reintentos en NotificadorAsincrono.
 
@@ -259,18 +259,23 @@ Casos de prueba de Caja Blanca sobre caminos y ramas críticas
 | CB08 | Plazo + DocumentoAdjunto | Ramas próximo a vencer, vencido y verificación SHA-256 (64 hex) | Pasó |
 | CB09 | PublicadorEventosDerivacion | Ramas suscripción duplicada, nula, notificación y desuscripción | Pasó |
 | CB10 | SelectorEstrategiaDerivacion | Rama sin estrategia aplicable (lanza ReglaDerivacionException) | Pasó |
+| CB11 | NotificadorAsincrono.procesarConReintentos | Camino base P2: maxReintentos = 0, no entra al bucle | Pasó |
+| CB12 | NotificadorAsincrono.procesarConReintentos | Camino base P3: fallo simulado con un solo intento, queda FALLIDA_EN_COLA y en bitácora | Pasó |
+| CB13 | NotificadorAsincrono.procesarConReintentos | Camino base P4: bandeja caída en los 3 intentos (detectó el segundo defecto) | Pasó |
 
 Nota. Elaboración propia. Ejecución automatizada mediante CajaBlancaCoberturaTest (JUnit 5 + Mockito).
 
 Figura 11
 
-Reporte real de cobertura de código generado con JaCoCo 0.8.13 (24/24 pruebas en verde)
+Reporte real de cobertura de código generado con JaCoCo 0.8.13 (27/27 pruebas en verde)
 
-Nota. Elaboración propia. Cobertura total verificada: 84.71 % instrucciones (4183/4938), 87.74 % líneas y 100 % en dominio.eventos y configuracion.
+Nota. Elaboración propia. Cobertura total verificada: 84.76 % instrucciones (4187/4940), 87.84 % líneas (1069/1217), 65.94 % ramas y 100 % en dominio.eventos y configuracion.
 
 5.4 Resultados de Ejecución y Defecto Real Resuelto
 
 En la primera ejecución integral de la suite (24 casos), 23 pruebas pasaron y CN11 falló al verificar la persistencia del registro ACCESO_DENEGADO en bitácora tras un intento no autorizado. El análisis de causa raíz evidenció un defecto arquitectónico real: como DerivacionService.derivarExpediente() está anotado con @Transactional, la excepción AccesoDenegadoException lanzada inmediatamente después de invocar bitacora.registrar() provocaba que Spring revirtiera (rollback) también el registro de auditoría, vulnerando RNF02. El defecto se resolvió anotando BitacoraAuditoria.registrar() con @Transactional(propagation = Propagation.REQUIRES_NEW), tras lo cual la re-ejecución completa alcanzó 24/24 pruebas exitosas (0 fallos, 0 omitidas).
+
+Posteriormente, al completar los caminos base de NotificadorAsincrono.procesarConReintentos() (V(G) = 14 − 10 + 2 = 6), la prueba CB13 detectó un segundo defecto. Si la bandeja de notificaciones fallaba en todos los intentos, el último reintento volvía a invocar bandeja.recibir() dentro del bloque catch, la excepción escapaba y no se registraba el evento NOTIFICACION_EN_COLA en la bitácora, lo que incumplía el flujo 7a y RNF02. CN14 no lo evidenciaba porque solo activa el fallo simulado. Se protegió esa llamada con un bloque try/catch y la suite completa (14 casos de Caja Negra y 13 de Caja Blanca) alcanzó 27/27 casos aprobados, sin fallos ni omisiones.
 
 Referencias
 

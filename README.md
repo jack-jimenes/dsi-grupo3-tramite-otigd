@@ -13,7 +13,7 @@
 |---|---|---|
 | [`00-base-oficial/`](00-base-oficial/) | Guía, Plantilla oficial, Entregable 1 y Entregable 2 originales + extractos `.md` en `texto-referencia/` | Base oficial sin alteraciones y referencia rápida en texto plano. |
 | [`01-diagramas/`](01-diagramas/) | 17 diagramas vectoriales (`svg/`), PNGs (`png/`), índice (`INDICE_FIGURAS.md`) y capturas reales (`capturas-prototipo/`) | Modelos BPMN 2.0 (AS-IS/TO-BE) y UML 2.5.1 corregidos y nuevos (U-III y U-IV). |
-| [`02-prototipo-sgd-otigd/`](02-prototipo-sgd-otigd/) | Código Java 17 / Spring Boot 3.4, Docker Compose, UI HTML5/JS/Tailwind y 24 pruebas JUnit 5 + JaCoCo | *Vertical slice* estricto de `CU03: Derivar expediente` (+ `CU04` y `CU11`). |
+| [`02-prototipo-sgd-otigd/`](02-prototipo-sgd-otigd/) | Código Java 17 / Spring Boot 3.4, Docker Compose, UI HTML5/JS/Tailwind y 27 pruebas JUnit 5 + JaCoCo | *Vertical slice* estricto de `CU03: Derivar expediente` (+ `CU04` y `CU11`). |
 | [`03-hito-s15-exposicion/`](03-hito-s15-exposicion/) | `Entregable_S15_Avance_U3_U4_Grupo3.docx` (+ `.md`), `Presentacion_S15_Grupo3_CasoA.pptx` y `Guion_Exposicion_S15_30min_Grupo3.md` | **Hito A (Semana 15):** Avance obligatorio hasta S14 + sustentación ≤ 30 min. |
 | [`04-hito-s16-informe-final/`](04-hito-s16-informe-final/) | `Informe_Final_DSI_Grupo3_CasoA.docx` (+ `.md`) | **Hito B (Semana 16):** Consolidación final según `Plantilla_Informe_Final_DSI.pdf`. |
 
@@ -41,8 +41,8 @@ docker compose up --build
 cd 02-prototipo-sgd-otigd
 mvn clean test jacoco:report
 ```
-- **Resultado verificado:** `24/24` pruebas aprobadas (`14` Caja Negra `CN01–CN14` + `10` Caja Blanca `CB01–CB10`).
-- **Cobertura medida (JaCoCo 0.8.13):** `84.71 %` instrucciones (`4183/4938`), `87.74 %` líneas (`1066/1215`), `100 %` en `dominio.eventos` y `configuracion`, `94.7 %` en `dominio.estado`.
+- **Resultado verificado:** `27/27` pruebas aprobadas (`14` Caja Negra `CN01–CN14` + `13` Caja Blanca `CB01–CB13`).
+- **Cobertura medida (JaCoCo 0.8.13):** `84.76 %` instrucciones (`4187/4940`), `87.84 %` líneas (`1069/1217`), `65.94 %` ramas (`151/229`), `100 %` en `dominio.eventos` y `configuracion`, `94.7 %` en `dominio.estado`.
 - Reporte HTML: `02-prototipo-sgd-otigd/target/site/jacoco/index.html`.
 
 ---
