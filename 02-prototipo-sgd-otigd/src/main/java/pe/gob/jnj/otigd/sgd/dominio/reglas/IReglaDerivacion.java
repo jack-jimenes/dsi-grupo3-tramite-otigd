@@ -3,7 +3,6 @@ package pe.gob.jnj.otigd.sgd.dominio.reglas;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.DatosProveido;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Expediente;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 
 /**
@@ -19,17 +18,15 @@ public interface IReglaDerivacion {
 
     int calcularPlazoMaximoDias(Expediente exp, DatosProveido proveido);
 
+    /**
+     * Calendario usado para contar días hábiles; por defecto solo descuenta fines de semana (B11).
+     */
+    default CalendarioLaboral getCalendarioLaboral() {
+        return CalendarioLaboral.sinFeriados();
+    }
+
     default LocalDate calcularFechaVencimiento(LocalDate fechaBase, int diasHabiles) {
-        LocalDate fecha = fechaBase;
-        int restantes = Math.max(0, diasHabiles);
-        while (restantes > 0) {
-            fecha = fecha.plusDays(1);
-            DayOfWeek dia = fecha.getDayOfWeek();
-            if (dia != DayOfWeek.SATURDAY && dia != DayOfWeek.SUNDAY) {
-                restantes--;
-            }
-        }
-        return fecha;
+        return getCalendarioLaboral().sumarDiasHabiles(fechaBase, diasHabiles);
     }
 
     default void validarComun(Expediente exp, DatosProveido proveido, int plazoMaximoDias) {

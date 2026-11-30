@@ -7,10 +7,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
+import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,6 +22,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import pe.gob.jnj.otigd.sgd.dominio.eventos.ISujetoDerivacion;
 import pe.gob.jnj.otigd.sgd.dominio.eventos.PublicadorEventosDerivacion;
+import pe.gob.jnj.otigd.sgd.dominio.reglas.CalendarioLaboral;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.IReglaDerivacion;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.ReglaPorPrioridad;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.ReglaPorTipo;
@@ -29,6 +33,7 @@ import pe.gob.jnj.otigd.sgd.presentacion.InterceptorSesion;
 
 import java.io.IOException;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
@@ -133,11 +138,26 @@ public class ConfiguracionArquitectura implements WebMvcConfigurer {
         );
     }
 
+    /**
+     * Calendario laboral con los feriados de sgd.calendario.feriados (fechas ISO-8601) para el cómputo de días hábiles (B11).
+     */
     @Bean
-    public SelectorEstrategiaDerivacion selectorEstrategiaDerivacion() {
+    public CalendarioLaboral calendarioLaboral(Environment environment) {
+        List<LocalDate> feriados = Binder.get(environment)
+                .bind("sgd.calendario.feriados", Bindable.listOf(String.class))
+                .orElse(List.of())
+                .stream()
+                .map(String::trim)
+                .map(LocalDate::parse)
+                .toList();
+        return new CalendarioLaboral(feriados);
+    }
+
+    @Bean
+    public SelectorEstrategiaDerivacion selectorEstrategiaDerivacion(CalendarioLaboral calendarioLaboral) {
         List<IReglaDerivacion> reglas = List.of(
-                new ReglaPorTipo(),
-                new ReglaPorPrioridad()
+                new ReglaPorTipo(calendarioLaboral),
+                new ReglaPorPrioridad(calendarioLaboral)
         );
         return new SelectorEstrategiaDerivacion(reglas);
     }
