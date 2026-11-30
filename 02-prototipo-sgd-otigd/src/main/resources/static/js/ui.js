@@ -164,6 +164,11 @@ export function formatoFechaHora(iso) {
   return f ? fmtFechaHora.format(f) : '—';
 }
 
+/** Fecha de hoy en Lima, p. ej. "30 nov. 2026". */
+export function formatoFechaActual() {
+  return fmtFecha.format(new Date());
+}
+
 export function formatoHora(fecha = new Date()) {
   return fmtHora.format(fecha);
 }
@@ -300,6 +305,11 @@ export function enfocables(contenedor) {
  */
 export function abrirDialogo(dialogo, { alCerrar, foco, cerrarConFondo = false } = {}) {
   const previo = document.activeElement;
+  // Un modal deja inerte el resto de la página: los avisos flotantes se mueven dentro del
+  // diálogo mientras está abierto para que sigan visibles y accesibles.
+  const zonaToasts = document.getElementById('zona-toasts');
+  const padreToasts = zonaToasts ? zonaToasts.parentElement : null;
+  if (zonaToasts) dialogo.append(zonaToasts);
   const atrapar = (ev) => {
     if (ev.key !== 'Tab') return;
     const lista = enfocables(dialogo);
@@ -322,6 +332,7 @@ export function abrirDialogo(dialogo, { alCerrar, foco, cerrarConFondo = false }
   dialogo.addEventListener('close', () => {
     dialogo.removeEventListener('keydown', atrapar);
     dialogo.removeEventListener('click', clicFondo);
+    if (zonaToasts && padreToasts && zonaToasts.parentElement === dialogo) padreToasts.append(zonaToasts);
     if (previo && previo.isConnected && typeof previo.focus === 'function') previo.focus();
     if (alCerrar) alCerrar(dialogo.returnValue);
   }, { once: true });
@@ -361,6 +372,66 @@ export function confirmar({ titulo, mensaje, aceptar = 'Aceptar', cancelar = 'Ca
       }
     });
   });
+}
+
+/* ------------------------------------------------------------ pestañas */
+
+/**
+ * Pestañas accesibles (patrón tablist de WAI-ARIA): flechas, Inicio y Fin cambian de pestaña;
+ * Tab entra al panel. El contenido de cada panel se construye la primera vez que se muestra.
+ * definiciones: [{ id, titulo, cuenta?, contenido: () => Node }]
+ */
+export function pestanas(prefijo, definiciones, inicial, alCambiar = () => {}, etiqueta = 'Secciones del expediente') {
+  const barra = el('div', {
+    clase: 'flex gap-1 overflow-x-auto overflow-y-hidden border-b border-borde px-2 sm:px-4',
+    attrs: { role: 'tablist', 'aria-label': etiqueta }
+  });
+  const paneles = el('div');
+  const items = definiciones.map((def) => {
+    const idTab = `${prefijo}-tab-${def.id}`;
+    const idPanel = `${prefijo}-panel-${def.id}`;
+    const boton = el('button', {
+      clase: 'pestana',
+      attrs: { type: 'button', role: 'tab', id: idTab, 'aria-controls': idPanel, 'aria-selected': 'false', tabindex: '-1' }
+    }, def.titulo, def.cuenta !== undefined ? el('span', { clase: 'pestana-cuenta', texto: def.cuenta }) : null);
+    const panel = el('div', { attrs: { role: 'tabpanel', id: idPanel, 'aria-labelledby': idTab, tabindex: '0', hidden: true } });
+    barra.append(boton);
+    paneles.append(panel);
+    return { def, boton, panel, construido: false };
+  });
+
+  const seleccionar = (id, enfocar = false) => {
+    items.forEach((item) => {
+      const activo = item.def.id === id;
+      item.boton.setAttribute('aria-selected', String(activo));
+      item.boton.tabIndex = activo ? 0 : -1;
+      item.panel.hidden = !activo;
+      if (activo && !item.construido) {
+        item.panel.append(item.def.contenido());
+        item.construido = true;
+      }
+      if (activo && enfocar) item.boton.focus();
+    });
+    alCambiar(id);
+  };
+
+  items.forEach((item) => item.boton.addEventListener('click', () => seleccionar(item.def.id)));
+  barra.addEventListener('keydown', (ev) => {
+    const i = items.findIndex((item) => item.boton === document.activeElement);
+    if (i < 0) return;
+    let destino = null;
+    if (ev.key === 'ArrowRight') destino = (i + 1) % items.length;
+    else if (ev.key === 'ArrowLeft') destino = (i - 1 + items.length) % items.length;
+    else if (ev.key === 'Home') destino = 0;
+    else if (ev.key === 'End') destino = items.length - 1;
+    if (destino === null) return;
+    ev.preventDefault();
+    seleccionar(items[destino].def.id, true);
+  });
+
+  const existe = items.some((item) => item.def.id === inicial);
+  seleccionar(existe ? inicial : items[0].def.id);
+  return el('div', {}, barra, paneles);
 }
 
 /* ---------------------------------------------------- estados de carga */

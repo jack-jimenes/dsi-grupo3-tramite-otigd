@@ -190,8 +190,8 @@ export const api = {
   sesion: () => solicitar('/api/auth/session'),
   logout: () => solicitar('/api/auth/logout', { metodo: 'POST' }),
 
-  expedientes: (filtros) => solicitar(`/api/expedientes${consulta(filtros)}`),
-  expediente: (id) => solicitar(`/api/expedientes/${encodeURIComponent(id)}`),
+  expedientes: (filtros, opciones) => solicitar(`/api/expedientes${consulta(filtros)}`, opciones),
+  expediente: (id, opciones) => solicitar(`/api/expedientes/${encodeURIComponent(id)}`, opciones),
   derivar: (id, version, cuerpo) =>
     solicitar(`/api/expedientes/${encodeURIComponent(id)}/derivar`, {
       metodo: 'POST',
@@ -204,7 +204,7 @@ export const api = {
   misNotificaciones: (soloNoLeidas) => solicitar(`/api/notificaciones/mias${consulta({ soloNoLeidas })}`),
   marcarLeida: (id) => solicitar(`/api/notificaciones/${encodeURIComponent(id)}/leida`, { metodo: 'PATCH' }),
 
-  bitacora: (filtros) => solicitar(`/api/bitacora${consulta(filtros)}`),
+  bitacora: (filtros, opciones) => solicitar(`/api/bitacora${consulta(filtros)}`, opciones),
   catalogos: () => solicitar('/api/catalogos'),
   plataformas: () => solicitar('/api/stubs/plataformas'),
   simularFallo: (activo) => solicitar(`/api/demo/simular-fallo${consulta({ activo })}`, { metodo: 'POST' })

@@ -301,6 +301,145 @@
     @apply border-error/30 bg-error-fondo text-error;
   }
 
+  /* Bandeja */
+  .fila-expediente {
+    @apply block px-4 py-3.5 transition-colors;
+  }
+  .fila-expediente:hover {
+    @apply bg-fondo;
+  }
+  .fila-expediente:focus-visible {
+    outline-offset: -2px;
+  }
+  .fila-expediente[aria-current='true'] {
+    @apply bg-azul-50;
+    box-shadow: inset 3px 0 0 rgb(var(--c-azul-900));
+  }
+
+  /* Pestañas */
+  .pestana {
+    @apply -mb-px inline-flex h-12 shrink-0 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-semibold text-tinta-2 transition-colors;
+  }
+  .pestana:hover {
+    @apply text-tinta;
+  }
+  .pestana[aria-selected='true'] {
+    @apply border-azul-900 text-azul-900;
+  }
+  .pestana:focus-visible {
+    outline-offset: -2px;
+  }
+  .pestana-cuenta {
+    @apply rounded-full bg-fondo px-1.5 text-xs font-semibold text-tinta-2;
+    font-variant-numeric: tabular-nums;
+  }
+  [role='tabpanel']:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Hoja de ruta: una línea vertical une los movimientos en orden cronológico */
+  .hito {
+    @apply relative pb-6 pl-7;
+  }
+  .hito::before {
+    content: '';
+    @apply absolute left-0 top-1 h-3 w-3 rounded-full border-2 border-azul-700 bg-papel;
+  }
+  .hito::after {
+    content: '';
+    @apply absolute bottom-0 left-[5px] top-5 w-0.5 bg-borde;
+  }
+  .hito:last-child {
+    @apply pb-0;
+  }
+  .hito:last-child::after {
+    @apply hidden;
+  }
+  .hito-ultimo::before {
+    @apply bg-azul-700;
+    box-shadow: 0 0 0 4px rgb(var(--c-azul-100));
+  }
+
+  /* Proveído: se presenta como el documento que se emite */
+  .hoja-proveido {
+    @apply relative rounded border border-borde bg-papel p-5 shadow-1 sm:p-7;
+    border-top: 4px solid rgb(var(--c-azul-900));
+  }
+  .hoja-compacta {
+    @apply p-4 shadow-none sm:p-5;
+  }
+  .hoja-membrete {
+    @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-tinta-2;
+  }
+  .hoja-campos {
+    @apply mt-4 grid grid-cols-1 gap-x-6 border-y border-borde py-3;
+  }
+  .hoja-compacta .hoja-campos {
+    @apply sm:grid-cols-2;
+  }
+  .hoja-fila {
+    @apply grid grid-cols-[88px_minmax(0,1fr)] items-baseline gap-2 py-1;
+  }
+  .hoja-etiqueta {
+    @apply text-xs font-semibold uppercase tracking-[0.06em] text-tinta-2;
+  }
+  .hoja-sello {
+    @apply mt-6 flex min-h-[84px] justify-end;
+  }
+
+  /* Sello de recepción: refleja el estado real de la notificación */
+  .sello {
+    @apply inline-flex flex-col items-center justify-center rounded px-4 py-2 text-center;
+    border: 3px double currentColor;
+    transform: rotate(-3deg);
+    animation: estampar 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .sello-titulo {
+    @apply text-sm font-extrabold uppercase tracking-[0.14em];
+  }
+  .sello-detalle {
+    @apply mt-0.5 text-[11px] font-semibold;
+  }
+  .sello-entregado {
+    @apply text-azul-700;
+  }
+  .sello-cola {
+    @apply text-aviso;
+  }
+  .sello-enviando {
+    @apply text-tinta-2;
+    border-style: dashed;
+    border-width: 2px;
+    transform: none;
+    animation: latido 1.4s ease-in-out infinite;
+  }
+
+  /* Opciones del formulario de derivación */
+  .opcion-segmento {
+    @apply flex h-10 cursor-pointer items-center justify-center gap-2 rounded border border-borde-fuerte bg-papel px-3 text-sm font-semibold text-tinta-2 transition-colors;
+  }
+  .opcion-tarjeta {
+    @apply flex h-full cursor-pointer flex-col gap-0.5 rounded border border-borde-fuerte bg-papel px-3 py-2.5 text-sm text-tinta transition-colors;
+  }
+  .opcion-segmento:hover,
+  .opcion-tarjeta:hover {
+    @apply bg-fondo;
+  }
+  .peer:checked + .opcion-segmento,
+  .peer:checked + .opcion-tarjeta {
+    @apply border-azul-900 bg-azul-50 text-azul-900;
+    box-shadow: inset 0 0 0 1px rgb(var(--c-azul-900));
+  }
+  .peer:focus-visible + .opcion-segmento,
+  .peer:focus-visible + .opcion-tarjeta {
+    outline: 2px solid rgb(var(--c-azul-700));
+    outline-offset: 2px;
+  }
+  .peer[aria-invalid='true'] + .opcion-segmento,
+  .peer[aria-invalid='true'] + .opcion-tarjeta {
+    @apply border-error;
+  }
+
   /* Esqueletos de carga */
   .esqueleto {
     @apply rounded-sm bg-azul-100;
@@ -310,6 +449,17 @@
   /* Notificaciones flotantes */
   .zona-toasts {
     @apply pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(400px,calc(100vw-32px))] flex-col gap-2;
+  }
+  /* Dentro del panel lateral, los avisos no tapan los botones del pie */
+  .panel-lateral .zona-toasts {
+    bottom: 88px;
+  }
+  @screen sm {
+    /* En pantallas anchas el aviso se muestra a la izquierda del panel y no tapa el proveído */
+    .panel-lateral .zona-toasts {
+      right: 536px;
+      bottom: 16px;
+    }
   }
   .toast {
     @apply pointer-events-auto flex items-start gap-3 rounded-lg border border-borde bg-papel p-4 text-sm shadow-2;
@@ -352,6 +502,17 @@
   }
   50% {
     opacity: 0.45;
+  }
+}
+
+@keyframes estampar {
+  from {
+    opacity: 0;
+    transform: rotate(-3deg) scale(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
   }
 }
 
