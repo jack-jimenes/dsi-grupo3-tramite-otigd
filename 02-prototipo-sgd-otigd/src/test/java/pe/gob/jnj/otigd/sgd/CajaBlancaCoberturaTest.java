@@ -34,6 +34,7 @@ import pe.gob.jnj.otigd.sgd.dominio.reglas.SelectorEstrategiaDerivacion;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.BandejaDestinatario;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.NotificadorAsincrono;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -269,10 +270,23 @@ class CajaBlancaCoberturaTest {
         assertThat(porVencer.estaVencido(hoy)).isFalse();
         assertThat(vencido.estaVencido(hoy)).isTrue();
 
-        DocumentoAdjunto valido = new DocumentoAdjunto("a.pdf", 1.2, "f".repeat(64));
-        DocumentoAdjunto invalido = new DocumentoAdjunto("b.pdf", 1.2, "corto");
+        // Vector de prueba FIPS 180-2: SHA-256("abc")
+        String sha256Abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        byte[] abc = "abc".getBytes(StandardCharsets.UTF_8);
+        assertThat(DocumentoAdjunto.calcularHash(abc)).isEqualTo(sha256Abc);
+
+        DocumentoAdjunto valido = new DocumentoAdjunto("a.pdf", 1.2, sha256Abc, abc);
+        DocumentoAdjunto validoMayusculas = new DocumentoAdjunto("a.pdf", 1.2, sha256Abc.toUpperCase(), abc);
+        DocumentoAdjunto alterado = new DocumentoAdjunto("a.pdf", 1.2, sha256Abc, "abd".getBytes(StandardCharsets.UTF_8));
+        DocumentoAdjunto hashMalFormado = new DocumentoAdjunto("b.pdf", 1.2, "corto", abc);
+        DocumentoAdjunto sinContenido = new DocumentoAdjunto("c.pdf", 1.2, sha256Abc);
         assertThat(valido.verificarIntegridad()).isTrue();
-        assertThat(invalido.verificarIntegridad()).isFalse();
+        assertThat(validoMayusculas.verificarIntegridad()).isTrue();
+        assertThat(alterado.verificarIntegridad()).isFalse();
+        assertThat(hashMalFormado.verificarIntegridad()).isFalse();
+        assertThat(sinContenido.verificarIntegridad()).isFalse();
+        assertThat(DocumentoAdjunto.desdeContenido("d.pdf", 0.1, abc).verificarIntegridad()).isTrue();
+        assertThatThrownBy(() -> DocumentoAdjunto.calcularHash((byte[]) null)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

@@ -1,5 +1,6 @@
 package pe.gob.jnj.otigd.sgd.infraestructura.persistencia;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -19,6 +20,9 @@ public class DocumentoAdjuntoEntity {
     private double tamanoMB;
     private String codigoIntegridadHash;
 
+    @Column(length = 4096)
+    private byte[] contenidoSimulado;
+
     @ManyToOne
     @JoinColumn(name = "expediente_id")
     private ExpedienteEntity expediente;
@@ -30,6 +34,8 @@ public class DocumentoAdjuntoEntity {
     public void setTamanoMB(double tamanoMB) { this.tamanoMB = tamanoMB; }
     public String getCodigoIntegridadHash() { return codigoIntegridadHash; }
     public void setCodigoIntegridadHash(String codigoIntegridadHash) { this.codigoIntegridadHash = codigoIntegridadHash; }
+    public byte[] getContenidoSimulado() { return contenidoSimulado; }
+    public void setContenidoSimulado(byte[] contenidoSimulado) { this.contenidoSimulado = contenidoSimulado; }
     public ExpedienteEntity getExpediente() { return expediente; }
     public void setExpediente(ExpedienteEntity expediente) { this.expediente = expediente; }
 }

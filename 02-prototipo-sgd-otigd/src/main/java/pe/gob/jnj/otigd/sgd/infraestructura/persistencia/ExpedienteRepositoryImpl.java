@@ -101,7 +101,7 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
                 : null;
 
         List<DocumentoAdjunto> adjuntos = e.getAdjuntos().stream()
-                .map(a -> new DocumentoAdjunto(a.getNombreArchivo(), a.getTamanoMB(), a.getCodigoIntegridadHash()))
+                .map(a -> new DocumentoAdjunto(a.getNombreArchivo(), a.getTamanoMB(), a.getCodigoIntegridadHash(), a.getContenidoSimulado()))
                 .toList();
 
         List<Actuacion> actuaciones = e.getActuaciones().stream()
@@ -179,6 +179,7 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
             ae.setNombreArchivo(adj.getNombreArchivo());
             ae.setTamanoMB(adj.getTamanoMB());
             ae.setCodigoIntegridadHash(adj.getCodigoIntegridadHash());
+            ae.setContenidoSimulado(adj.getContenidoSimulado());
             ae.setExpediente(entity);
             entity.getAdjuntos().add(ae);
         }

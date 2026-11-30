@@ -20,6 +20,7 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.UnidadSolicitante;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.IExpedienteRepository;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -79,7 +80,6 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 "unidad.solicitante", "Dirección de Selección y Nombramiento (Solicitante)",
                 "dsn.solicitudes@jnj-simulado.gob.pe", Rol.UNIDAD_SOLICITANTE, null));
 
-        String hashDemo = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
         LocalDate hoy = LocalDate.now(clock);
 
         Usuario jefeDom = toUsuario(jefeOtigd);
@@ -100,7 +100,7 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 null,
                 null,
-                List.of(new DocumentoAdjunto("informe_tecnico_001.pdf", 1.8, hashDemo)),
+                List.of(adjunto("informe_tecnico_001.pdf", 1.8)),
                 List.of(new Actuacion(LocalDateTime.now(clock).minusDays(1), "Expediente registrado y clasificado en Mesa de Partes", "Registrado", opMesa.getNombreCompleto())),
                 List.of()
         );
@@ -118,7 +118,7 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 new Plazo(hoy.plusDays(1), 1),
                 null,
                 null,
-                List.of(new DocumentoAdjunto("requerimiento_storage.pdf", 2.4, hashDemo)),
+                List.of(adjunto("requerimiento_storage.pdf", 2.4)),
                 List.of(
                         new Actuacion(LocalDateTime.now(clock).minusDays(2), "Expediente registrado en Mesa de Partes", "Registrado", opMesa.getNombreCompleto()),
                         new Actuacion(LocalDateTime.now(clock).minusDays(1), "Derivado (PROV-2026-0001) a Valeria Torres Vega", "En trámite", jefeDom.getNombreCompleto())
@@ -150,7 +150,7 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 null,
                 null,
-                List.of(new DocumentoAdjunto("auditoria_sgsi_2026.pdf", 3.1, hashDemo)),
+                List.of(adjunto("auditoria_sgsi_2026.pdf", 3.1)),
                 List.of(new Actuacion(LocalDateTime.now(clock).minusHours(3), "Expediente registrado para evaluación de seguridad (ReglaPorTipo)", "Registrado", opMesa.getNombreCompleto())),
                 List.of()
         );
@@ -168,7 +168,7 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 "Falta adjuntar memorando visado por la Dirección General.",
                 null,
-                List.of(new DocumentoAdjunto("solicitud_incompleta.pdf", 0.6, hashDemo)),
+                List.of(adjunto("solicitud_incompleta.pdf", 0.6)),
                 List.of(
                         new Actuacion(LocalDateTime.now(clock).minusDays(3), "Expediente registrado", "Registrado", opMesa.getNombreCompleto()),
                         new Actuacion(LocalDateTime.now(clock).minusDays(2), "Observado: Falta adjuntar memorando visado", "Observado", opMesa.getNombreCompleto())
@@ -189,7 +189,7 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 new Plazo(hoy.minusDays(4), 1),
                 null,
                 "Certificados renovados y validados en ambiente de pruebas.",
-                List.of(new DocumentoAdjunto("acta_conformidad_cert.pdf", 1.1, hashDemo)),
+                List.of(adjunto("acta_conformidad_cert.pdf", 1.1)),
                 List.of(
                         new Actuacion(LocalDateTime.now(clock).minusDays(5), "Expediente registrado", "Registrado", opMesa.getNombreCompleto()),
                         new Actuacion(LocalDateTime.now(clock).minusDays(4), "Resuelto: Certificados renovados", "Resuelto", segDom.getNombreCompleto())
@@ -202,6 +202,12 @@ public class DatosSemillaInicializador implements ApplicationRunner {
         repositorio.guardar(exp3);
         repositorio.guardar(exp4);
         repositorio.guardar(exp5);
+    }
+
+    private static DocumentoAdjunto adjunto(String nombre, double tamanoMB) {
+        byte[] contenido = ("Contenido simulado del documento ficticio " + nombre + " (escenario académico OTIGD-JNJ)")
+                .getBytes(StandardCharsets.UTF_8);
+        return DocumentoAdjunto.desdeContenido(nombre, tamanoMB, contenido);
     }
 
     private Equipo toEquipo(EquipoEntity e) {

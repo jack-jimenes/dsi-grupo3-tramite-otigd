@@ -50,7 +50,12 @@ public class ExpedienteConsultaController {
         detalle.put("tipoPlazoBaseDias", exp.getTipoSolicitud().getPlazoBaseDias());
         detalle.put("motivoObservacion", exp.getMotivoObservacion());
         detalle.put("resultadoAtencion", exp.getResultadoAtencion());
-        detalle.put("adjuntos", exp.getAdjuntos());
+        detalle.put("adjuntos", exp.getAdjuntos().stream().map(a -> Map.of(
+                "nombreArchivo", a.getNombreArchivo(),
+                "tamanoMB", a.getTamanoMB(),
+                "codigoIntegridadHash", a.getCodigoIntegridadHash(),
+                "integridadVerificada", a.verificarIntegridad()
+        )).toList());
         detalle.put("actuaciones", exp.getActuaciones());
         detalle.put("derivaciones", exp.getDerivaciones().stream().map(d -> Map.of(
                 "numeroProveido", d.getNumeroProveido(),
