@@ -45,9 +45,11 @@ if [[ "${1:-}" == "--watch" ]]; then
 fi
 
 "$bin" -c tailwind.config.js -i "$ENTRADA" -o "$SALIDA" --minify
-# Aviso de licencia (MIT) sin direcciones web: static/ no debe contener URL externas.
-{
-  printf '/*! Generado con Tailwind CSS v%s (licencia MIT). Preflight basado en modern-normalize (licencia MIT). */\n' "$VERSION"
-  cat "$SALIDA"
-} > "$SALIDA.tmp" && mv "$SALIDA.tmp" "$SALIDA"
+# Se conserva el aviso de licencia (MIT) que inserta Tailwind, sin su dirección web:
+# static/ no debe contener URL externas (lo verifica FrontendEstaticoTest).
+sed -i.bak -E 's#\| MIT License \| https?://[^*]*\*/#| MIT License */#' "$SALIDA" && rm -f "$SALIDA.bak"
+if grep -Eq 'https?://' "$SALIDA"; then
+  echo "El CSS generado contiene una URL externa; revise $ENTRADA." >&2
+  exit 1
+fi
 echo "Generado $SALIDA ($(wc -c < "$SALIDA") bytes)"
