@@ -92,7 +92,8 @@ class CajaNegraDerivacionTest {
         esperarNotificaciones(1);
         assertThat(notificador.listarBandeja("esp.sistemas")).hasSize(1);
         assertThat(notificador.listarBandeja("esp.sistemas").get(0).getEstadoEntrega()).isEqualTo("ENTREGADA");
-        assertThat(bitacora.listarPorExpediente("EXP-2026-0001")).isNotEmpty();
+        assertThat(bitacora.listarPorExpediente("EXP-2026-0001"))
+                .anyMatch(r -> "DERIVACION_EXITOSA".equals(r.getAccion()) && r.getDetalle().contains("Valeria Torres"));
     }
 
     @Test

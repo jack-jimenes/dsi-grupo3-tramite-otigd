@@ -233,7 +233,7 @@ class CajaBlancaCoberturaTest {
         when(repo.guardar(any())).thenThrow(new RuntimeException("Error simulado de base de datos"));
 
         DerivacionService service = new DerivacionService(repo, authService, selector, publicador, RELOJ_FIJO,
-                TransactionOperations.withoutTransaction());
+                TransactionOperations.withoutTransaction(), bitacora);
         DerivacionService.SolicitudDerivacionCommand cmd = new DerivacionService.SolicitudDerivacionCommand(
                 "USUARIO", "esp.sistemas", "Evaluación", Prioridad.NORMAL, "Indicaciones", 2, true
         );
@@ -243,6 +243,8 @@ class CajaBlancaCoberturaTest {
                 .hasMessageContaining("Error simulado");
 
         verify(publicador, never()).notificarObservadores(any(EventoExpedienteDerivado.class));
+        verify(bitacora).registrar(org.mockito.ArgumentMatchers.argThat((RegistroAuditoria r) ->
+                "DERIVACION_FALLIDA".equals(r.getAccion()) && r.getDetalle().contains("Error simulado")));
     }
 
     @Test

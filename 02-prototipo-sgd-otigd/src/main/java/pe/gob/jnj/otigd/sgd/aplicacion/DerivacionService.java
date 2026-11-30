@@ -10,15 +10,19 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.Equipo;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Expediente;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Plazo;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Prioridad;
+import pe.gob.jnj.otigd.sgd.dominio.modelo.RegistroAuditoria;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
+import pe.gob.jnj.otigd.sgd.dominio.puertos.IBitacora;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.IExpedienteRepository;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.IReglaDerivacion;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.ReglaDerivacionException;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.SelectorEstrategiaDerivacion;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -31,12 +35,16 @@ import java.util.Objects;
 @Service
 public class DerivacionService {
 
+    private static final System.Logger LOG = System.getLogger(DerivacionService.class.getName());
+    private static final int MAX_DETALLE = 500;
+
     private final IExpedienteRepository repositorio;
     private final AuthService authService;
     private final SelectorEstrategiaDerivacion selectorEstrategia;
     private final ISujetoDerivacion publicadorEventos;
     private final Clock clock;
     private final TransactionOperations transaccion;
+    private final IBitacora bitacora;
 
     public DerivacionService(
             IExpedienteRepository repositorio,
@@ -44,13 +52,15 @@ public class DerivacionService {
             SelectorEstrategiaDerivacion selectorEstrategia,
             ISujetoDerivacion publicadorEventos,
             Clock clock,
-            TransactionOperations transaccion) {
+            TransactionOperations transaccion,
+            IBitacora bitacora) {
         this.repositorio = repositorio;
         this.authService = authService;
         this.selectorEstrategia = selectorEstrategia;
         this.publicadorEventos = publicadorEventos;
         this.clock = clock;
         this.transaccion = transaccion;
+        this.bitacora = bitacora;
     }
 
     public ResultadoDerivacion derivarExpediente(
@@ -59,23 +69,65 @@ public class DerivacionService {
             Usuario actor,
             String direccionRed) {
 
+        long inicio = System.nanoTime();
         authService.autorizar(actor, "DERIVAR", idExpediente, direccionRed);
 
-        ResultadoDerivacion resultado = transaccion.execute(estado -> derivarEnTransaccion(idExpediente, comando, actor));
+        ResultadoTransaccion confirmado;
+        try {
+            confirmado = transaccion.execute(estado -> derivarEnTransaccion(idExpediente, comando, actor));
+        } catch (RuntimeException ex) {
+            auditarSinPropagar(actor, direccionRed, "DERIVACION_FALLIDA", idExpediente,
+                    "Derivación no realizada: " + motivo(ex));
+            throw ex;
+        }
 
-        publicadorEventos.notificarObservadores(new EventoExpedienteDerivado(
-                resultado.expediente(),
-                resultado.derivacion(),
+        EventoExpedienteDerivado evento = new EventoExpedienteDerivado(
+                confirmado.expediente(),
+                confirmado.derivacion(),
                 actor,
                 direccionRed,
                 LocalDateTime.now(clock)
-        ));
-        return resultado;
+        );
+        publicadorEventos.notificarObservadores(evento);
+        evento.getObservadoresFallidos().forEach((observador, error) ->
+                auditarSinPropagar(actor, direccionRed, "OBSERVADOR_FALLIDO", idExpediente,
+                        "Proveído " + confirmado.derivacion().getNumeroProveido() + ": " + observador + " falló (" + error + ")"));
+
+        return new ResultadoDerivacion(
+                confirmado.expediente(),
+                confirmado.derivacion(),
+                confirmado.estrategiaAplicada(),
+                confirmado.estadoAnterior(),
+                evento.getObservadoresEjecutados(),
+                List.copyOf(evento.getObservadoresFallidos().keySet()),
+                Duration.ofNanos(System.nanoTime() - inicio).toMillis()
+        );
     }
 
-    private ResultadoDerivacion derivarEnTransaccion(String idExpediente, SolicitudDerivacionCommand comando, Usuario actor) {
+    /**
+     * La bitácora es un efecto secundario: si no está disponible, no debe ocultar el resultado ni la excepción original.
+     */
+    private void auditarSinPropagar(Usuario actor, String direccionRed, String accion, String idExpediente, String detalle) {
+        try {
+            bitacora.registrar(new RegistroAuditoria(null, actor.getUsername(), LocalDateTime.now(clock), direccionRed,
+                    accion, idExpediente != null ? idExpediente : "-", recortar(detalle)));
+        } catch (RuntimeException ignorada) {
+            LOG.log(System.Logger.Level.WARNING, "No se pudo registrar " + accion + " en la bitácora", ignorada);
+        }
+    }
+
+    private static String motivo(RuntimeException ex) {
+        return ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
+    }
+
+    private static String recortar(String texto) {
+        return texto.length() <= MAX_DETALLE ? texto : texto.substring(0, MAX_DETALLE - 1) + "…";
+    }
+
+    private ResultadoTransaccion derivarEnTransaccion(String idExpediente, SolicitudDerivacionCommand comando, Usuario actor) {
         Expediente expediente = repositorio.buscarPorId(idExpediente)
                 .orElseThrow(() -> new ExpedienteNoEncontradoException("No existe el expediente con identificador: " + idExpediente));
+        String estadoAnterior = expediente.getNombreEstado();
 
         if (comando != null && comando.versionEsperada() != null
                 && !Objects.equals(comando.versionEsperada(), expediente.getVersion())) {
@@ -96,7 +148,11 @@ public class DerivacionService {
         Derivacion derivacion = expediente.derivar(proveido, plazoCalculado, actor, numeroProveido, ahora);
 
         Expediente guardado = repositorio.guardar(expediente);
-        return new ResultadoDerivacion(guardado, derivacion, estrategia.getNombreEstrategia());
+        return new ResultadoTransaccion(guardado, derivacion, estrategia.getNombreEstrategia(), estadoAnterior);
+    }
+
+    private record ResultadoTransaccion(Expediente expediente, Derivacion derivacion, String estrategiaAplicada,
+                                        String estadoAnterior) {
     }
 
     private DatosProveido construirProveido(SolicitudDerivacionCommand comando) {
@@ -154,10 +210,17 @@ public class DerivacionService {
         }
     }
 
+    /**
+     * Resultado de CU03 con los datos de trazabilidad de la operación (patrones aplicados y tiempo medido).
+     */
     public record ResultadoDerivacion(
             Expediente expediente,
             Derivacion derivacion,
-            String estrategiaAplicada
+            String estrategiaAplicada,
+            String estadoAnterior,
+            List<String> observadoresEjecutados,
+            List<String> observadoresFallidos,
+            long duracionMs
     ) {
     }
 }

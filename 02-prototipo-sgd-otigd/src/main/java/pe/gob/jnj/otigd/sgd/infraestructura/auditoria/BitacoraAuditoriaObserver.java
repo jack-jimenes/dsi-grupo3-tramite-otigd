@@ -27,7 +27,7 @@ public class BitacoraAuditoriaObserver implements IObservadorDerivacion {
                 evento.getActor().getUsername(),
                 evento.getFechaEvento(),
                 evento.getDireccionRed(),
-                "DERIVAR_EXPEDIENTE",
+                "DERIVACION_EXITOSA",
                 evento.getExpediente().getIdentificador(),
                 "Proveído " + der.getNumeroProveido() + " hacia " + der.getNombreDestino()
                         + " | Prioridad: " + der.getPrioridad().name()
