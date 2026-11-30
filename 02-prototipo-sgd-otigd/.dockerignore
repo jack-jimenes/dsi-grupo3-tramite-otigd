@@ -1,0 +1,5 @@
+target/
+evidencias/
+docs/
+.env
+*.md

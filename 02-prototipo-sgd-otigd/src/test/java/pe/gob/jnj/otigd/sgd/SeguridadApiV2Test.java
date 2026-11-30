@@ -347,6 +347,18 @@ class SeguridadApiV2Test {
     }
 
     @Test
+    @DisplayName("SEG16: el actuator solo expone /actuator/health, sin sesión y sin detalles internos (B18)")
+    void actuatorSoloHealth() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.components").doesNotExist());
+        for (String ruta : new String[]{"/actuator/env", "/actuator/beans", "/actuator/configprops", "/actuator/metrics"}) {
+            mockMvc.perform(get(ruta)).andExpect(status().isNotFound());
+        }
+    }
+
+    @Test
     @DisplayName("SEG13: la purga programada elimina sesiones inactivas y la audita")
     void purgaDeSesionesVencidas() {
         IExpedienteRepository repo = mock(IExpedienteRepository.class);

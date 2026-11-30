@@ -30,6 +30,16 @@ springdoc:
   swagger-ui:
     enabled: false
 
+management:
+  # Solo se expone /actuator/health (HEALTHCHECK del contenedor), sin detalles internos.
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
 sgd:
   zona-horaria: America/Lima
   sesion:
