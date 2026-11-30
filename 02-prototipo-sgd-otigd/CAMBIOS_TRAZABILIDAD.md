@@ -111,3 +111,18 @@ Dónde sigue apareciendo el nombre antiguo (fuera del prototipo; los cambios pro
 | `03-hito-s15-exposicion/Presentacion_S15_Grupo3_CasoA.pptx` | Diapositiva 23 (misma captura, `ppt/media/image15.png`) | Visible en la imagen |
 | Informe, Tabla 10, fila CN01; Entregable S15, sección 5.2, fila CN01 | Columna "Resultado obtenido" | No nombra la acción ("bitácora OK" / "bitácora registrada"); conviene precisarla |
 | `AUDITORIA_PROTOTIPO_SGD_OTIGD.md`, hallazgo B6 | Descripción del hallazgo | Es el registro histórico de la auditoría; no se modifica |
+
+## 8. Fase 3 (evidencia y DevOps)
+
+No hay clases de producción nuevas. Cambios que afectan a los diagramas:
+
+| Elemento | Cambio | Hallazgo | Diagramas |
+|---|---|---|---|
+| `Dockerfile` | Dos etapas (Maven/JDK 17 → JRE 17 Alpine), usuario sin privilegios, `TZ=America/Lima`, `HEALTHCHECK` sobre `/actuator/health` | B18 | 08 (vista física) |
+| `spring-boot-starter-actuator` | Solo expone `/actuator/health`, sin detalles | B18 | 08, 16 |
+| `docker-compose.yml`, `application-postgres.yml` | Credenciales desde `.env` (plantilla `.env.example`), sin valores por defecto | B18 | 08 |
+| `pom.xml` | `maven-enforcer-plugin` con `requireJavaVersion [17,22)` | B19 | — |
+| `.github/workflows/ci.yml` | `mvn -B verify` con Temurin 17 y reporte JaCoCo como artefacto | B20 | — |
+
+Pruebas nuevas (no forman parte del diagrama de clases): `RendimientoDerivacionTest` (RNF06), y Awaitility en lugar de
+esperas fijas en `CajaNegraDerivacionTest`, `DerivacionContratoTest` y `NotificacionesMiasTest`.
