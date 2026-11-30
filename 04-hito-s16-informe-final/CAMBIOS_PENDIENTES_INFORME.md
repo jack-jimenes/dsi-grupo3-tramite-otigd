@@ -22,6 +22,7 @@ Los cambios del frontend (Tailwind, Figuras 20–22) los agrega el trabajo del f
 | 9 | Despliegue y comandos del anexo | B18–B20 |
 | 10 | Verificación de las citas contra el `.docx` | — |
 | 11 | Textos del prototipo sin referencias a requisitos ni clases de diseño | F9 |
+| 12 | Frontend: tecnología, Figuras 20–22, interfaz y modo demostración | C8, C9, F2–F13 |
 
 ---
 
@@ -347,3 +348,65 @@ vista técnica para la exposición.
 - No hay texto del informe ni del guion que cite estos mensajes, así que no requieren cambios por este punto. Las
   referencias a RNF01 del informe son trazabilidad de diseño y se mantienen.
 - Los totales de pruebas de la sección 6 se actualizan en la sección 12 (cambios del frontend), con la medición final.
+
+---
+
+## 12. Frontend: tecnología, Figuras 20–22, interfaz y modo demostración (C8, C9, F2–F13)
+
+**Motivo:** el cliente web se rediseñó (rama `bastian/mejoras-frontend`). Ya no carga Tailwind desde el CDN, tiene
+pantalla de inicio de sesión, usa lenguaje de negocio y la jerga técnica quedó en un modo demostración. La guía técnica
+del cliente está en `02-prototipo-sgd-otigd/docs/FRONTEND.md`. Las citas de "texto actual" de esta sección se
+verificaron contra el `.docx` (8 de 8 encontradas).
+
+### 12.1 Tecnología del cliente (sección 5.1)
+
+- **Ubicación:** sección 5.1, primer párrafo.
+- **Texto actual (fragmento):** `Se adoptó una arquitectura web de cliente ligero (HTML5, JavaScript y Tailwind CSS) sobre servidor MVC/API REST en Spring Boot 3.4 con servicios asíncronos internos (Figura 19).`
+- **Texto propuesto (fragmento):** `Se adoptó una arquitectura web de cliente ligero (HTML5, módulos JavaScript ES sin frameworks y Tailwind CSS compilado y servido por la propia aplicación, sin CDN ni recursos externos) sobre servidor MVC/API REST en Spring Boot 3.4 con servicios asíncronos internos (Figura 19). El cliente solo consume la API REST v2 y no contiene reglas de negocio: valida en tiempo real para guiar al usuario (RNF09), pero la autoridad sobre plazos, permisos y estados permanece en el servidor.`
+- **Resumen (párrafo 3):** el fragmento `cliente web ligero HTML5/JS/Tailwind` sigue siendo correcto; si se quiere precisar, cambiarlo por `cliente web ligero HTML5/JS con Tailwind CSS compilado`.
+
+### 12.2 Reemplazo de las Figuras 20, 21 y 22 (sección 5.3)
+
+Las capturas nuevas están en `01-diagramas/capturas-prototipo/v2/` (1440 × 900 px; las de móvil, 720 × 1480 px).
+
+| Figura | Título actual | Archivo nuevo | Título propuesto | Nota propuesta |
+|---|---|---|---|---|
+| 20 | `Prototipo vertical en ejecución: bandeja inicial de expedientes ficticios OTIGD` | `03_bandeja_y_detalle.png` | `Prototipo vertical en ejecución: bandeja de expedientes ficticios con búsqueda, filtros y detalle de EXP-2026-0001` | `Nota. Elaboración propia. Captura real en http://localhost:8080 con la sesión de Mesa de Partes.` |
+| 21 | `Derivación exitosa de EXP-2026-0001 con notificación entregada y bitácora` | `07_proveido_emitido_entregado.png` | `Derivación exitosa de EXP-2026-0003: proveído PROV-2026-0002 emitido y notificación entregada` | `Nota. Elaboración propia. Captura real tras ejecutar CU03; el sello del proveído refleja el estado de la notificación (CU04).` |
+| 22 | `Simulación del flujo de excepción 7a hacia Equipo INFRA_SEG con cola de 3 reintentos` | `14_flujo_7a_en_cola.png` | `Simulación del flujo de excepción 7a: derivación al equipo de Infraestructura y Seguridad con la notificación en cola tras 3 intentos` | `Nota. Elaboración propia. Captura real con fallo simulado del notificador; la derivación se conserva.` |
+
+- Las notas actuales de la Figura 21 (`Nota. Elaboración propia. Captura real tras ejecutar CU03.`) y de la Figura 22
+  (`Nota. Elaboración propia. Captura real con fallo simulado del notificador.`) se reemplazan por las de la tabla.
+- Las capturas antiguas (`01-diagramas/capturas-prototipo/01_*.png` a `03_*.png`) quedan como histórico.
+
+### 12.3 Descripción de la interfaz (sección 5.3, párrafo nuevo después de las Figuras 20–22)
+
+- **Texto actual:** `Las Figuras 20, 21 y 22 muestran la interfaz operativa al inicio, tras una derivación exitosa y durante la simulación del flujo de excepción 7a.` (se mantiene).
+- **Texto propuesto (párrafo nuevo):** `La interfaz parte de una pantalla de inicio de sesión (CU11) con bloqueo temporal tras cinco intentos fallidos y un contador de inactividad de 15 minutos que avisa dos minutos antes del cierre. La bandeja permite buscar por número o asunto y filtrar por estado, prioridad y vencimiento; cada expediente muestra su estado y su plazo con icono y texto, y el detalle reúne la hoja de ruta, los proveídos emitidos y los adjuntos con su integridad verificada. La derivación (CU03) se realiza en un panel de dos pasos: el formulario solo ofrece destinatarios y plazos permitidos por las reglas de prioridad y de tipo, y el segundo paso presenta el proveído tal como se emitirá. Tras emitirlo, el sello de recepción del proveído pasa de "Enviando…" a "Entregada" o "En cola de reintento" según el estado real de la notificación (CU04), que el destinatario consulta en "Mis notificaciones". La bitácora de auditoría solo está disponible para Jefatura OTIGD. El cliente cumple WCAG 2.2 AA (contraste, foco visible, navegación por teclado y estados no comunicados solo por color), funciona desde 360 px de ancho y nunca inserta datos del servidor como HTML, lo que impide la ejecución de código inyectado.`
+
+### 12.4 Modo demostración (sección 5.3, párrafo nuevo y figura opcional)
+
+- **Texto propuesto (párrafo nuevo):** `Para la sustentación, un modo demostración que se activa desde el pie de página abre un panel lateral de trazabilidad técnica, separado de la interfaz del operador. El panel muestra, con datos de la última derivación, la estrategia aplicada (Strategy), la transición de estado (State), los observadores ejecutados (Observer), el tiempo medido frente al límite de 3 s de RNF06, el estado de la notificación asíncrona y el de los stubs de las plataformas del Estado (RNF10). Para Jefatura OTIGD incluye además el interruptor que simula el fallo del notificador (flujo de excepción 7a). Así, la terminología de patrones y requisitos queda disponible para la evaluación sin aparecer en la interfaz de los usuarios.`
+- **Figura nueva opcional (después de la Figura 22):** `13_modo_demostracion.png`, título `Modo demostración: trazabilidad de patrones, RNF06 y notificación de la última derivación`, nota `Nota. Elaboración propia. Captura real con la sesión de Jefatura OTIGD.` Si se agrega, hay que renumerar las figuras posteriores y el índice de figuras.
+
+### 12.5 Capturas disponibles para el informe o un anexo
+
+| Archivo | Pantalla o estado |
+|---|---|
+| `01_login.png` | Inicio de sesión con la lista de usuarios de demostración |
+| `02_login_bloqueo.png` | Usuario bloqueado tras 5 intentos, con cuenta regresiva |
+| `03_bandeja_y_detalle.png` | Bandeja con filtros y detalle de un expediente (Figura 20) |
+| `04_derivar_validacion.png` | Panel de derivación con errores por campo |
+| `05_derivar_datos.png` | Paso 1: datos del proveído; destinatarios restringidos para Seguridad de la Información |
+| `06_proveido_revision.png` | Paso 2: revisión del proveído antes de emitirlo |
+| `07_proveido_emitido_entregado.png` | Proveído emitido con el sello "Entregada" (Figura 21) |
+| `08_hoja_de_ruta.png` | Hoja de ruta actualizada tras la derivación |
+| `09_expediente_observado.png` | Expediente observado con la derivación bloqueada y su motivo |
+| `10_bitacora_sin_permiso.png` | Bitácora solicitada por un rol sin permiso |
+| `11_mis_notificaciones.png` | Notificación recibida por el destinatario (CU04) |
+| `12_bitacora.png` | Bitácora de auditoría (Jefatura OTIGD) |
+| `13_modo_demostracion.png` | Modo demostración con la trazabilidad de la última derivación |
+| `14_flujo_7a_en_cola.png` | Flujo de excepción 7a: notificación en cola de reintento (Figura 22) |
+| `15_sesion_por_expirar.png` | Aviso de inactividad a 2 minutos del cierre |
+| `16_inyeccion_como_texto.png` | Un trámite con `<img src=x onerror=alert(1)>` se muestra como texto |
+| `17_movil_login.png` a `20_movil_derivar.png` | Login, bandeja, detalle y derivación en 360 px |

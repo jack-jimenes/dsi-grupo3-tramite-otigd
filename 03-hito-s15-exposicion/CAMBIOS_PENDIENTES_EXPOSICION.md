@@ -108,3 +108,54 @@ los pasos que mencionan la interfaz no se pueden seguir tal como están. Lo que 
 
 - La pregunta 1 (arquitectura en capas y 50 usuarios) y la pregunta 8 (particiones y valores límite de `CN01–CN14`) siguen siendo correctas.
 - El bloque 6 de la tabla de tiempos puede mantenerse; solo cambian las cifras de las diapositivas 25 y 28.
+
+---
+
+## 3. Frontend nuevo: pantallas y orden de la demo
+
+El frontend ya está terminado (rama `bastian/mejoras-frontend`; guía en `02-prototipo-sgd-otigd/docs/FRONTEND.md`).
+Esta sección reemplaza las indicaciones provisionales de la sección 2.1. La demo ya no usa el combo "Cambiar Rol": cada
+actor inicia sesión con su usuario (claves en el README del prototipo o en el bloque "Usuarios de demostración" del
+login). Las capturas de referencia están en `01-diagramas/capturas-prototipo/v2/`.
+
+### 3.1 Presentación (`Presentacion_S15_Grupo3_CasoA.pptx`)
+
+| Diapositiva | Cambio |
+|---|---|
+| 21–22 (arquitectura web y trazabilidad) | Donde se mencione "Tailwind", precisar "Tailwind CSS compilado, sin CDN". Agregar, si hay espacio, que la interfaz solo consume la API REST v2 y no contiene reglas de negocio. |
+| 23 (demo) | Reemplazar la captura antigua por `07_proveido_emitido_entregado.png` (proveído emitido con el sello "Entregada"). Si se usa una segunda imagen, `13_modo_demostracion.png` muestra en una sola vista State, Strategy, Observer y RNF06. |
+| 23, nota del orador | Agregar: "La interfaz del operador usa lenguaje de negocio; los patrones y requisitos se ven en el modo demostración, que activamos solo para esta exposición." |
+| Respaldo (opcional) | Una diapositiva con `01_login.png` y `18_movil_bandeja.png` por si el docente pregunta por CU11, accesibilidad o la vista móvil. Si la demo en vivo falla, mostrar en orden 03, 06, 07, 13, 14 y 09. |
+
+### 3.2 Guion, "Preparación previa" (líneas 26–33)
+
+- **Paso 2, texto actual:** `Verificar http://localhost:8080 abierto en el navegador (con datos semilla cargados automáticamente en H2: EXP-2026-0001 a EXP-2026-0005).`
+- **Texto propuesto:** `Abrir http://localhost:8080 (datos semilla en H2: EXP-2026-0001 a EXP-2026-0005; reiniciar la aplicación si ya se derivó algún expediente). Iniciar sesión con mesa.partes / MesaPartes#2026 y activar el interruptor "Modo demostración" del pie de página: el panel de trazabilidad queda abierto a la derecha durante toda la demo.`
+
+### 3.3 Guion, "Secuencia exacta de clics en vivo" (líneas 34–51): texto propuesto completo
+
+1. **Escenario 1 — Validación en tiempo real (RNF09) y Strategy (`EXP-2026-0001`, `Registrado`), como Mesa de Partes:**
+   - Abrir `EXP-2026-0001` en la bandeja y pulsar **Derivar**.
+   - Pulsar **Revisar proveído** sin datos: cada campo muestra su error (RNF09).
+   - Elegir prioridad **Muy urgente**: el plazo se ajusta solo a "En el día"; volver a **Normal** (máximo 2 días hábiles, `ReglaPorPrioridad`). El combo de plazo solo ofrece valores permitidos, por lo que un plazo de 3 días ya no se puede ingresar.
+   - Destinatario **Valeria Torres Vega (Esp. Sistemas)**, trámite e indicaciones, conformidad y **Revisar proveído**: se ve el proveído tal como se emitirá.
+   - **Emitir proveído.** **Mostrar resultado:** el sello pasa a **ENTREGADA** (Observer + CU04) y el panel de trazabilidad muestra `ReglaPorPrioridad`, la transición `Registrado → En trámite` (State), los dos observadores y el tiempo medido frente a 3 s (RNF06).
+2. **Escenario 2 — `ReglaPorTipo`, destino Equipo y flujo de excepción 7a (`EXP-2026-0003`, `SEGURIDAD_INFO`), como Jefatura OTIGD:**
+   - **Cerrar sesión** e ingresar con `jefatura.otigd` / `Jefatura#2026`. En el panel de trazabilidad, activar **Simular fallo del notificador**.
+   - Abrir `EXP-2026-0003` → **Derivar**. Señalar que el combo solo ofrece el equipo de Infraestructura y Seguridad, sus integrantes y Jefatura, y que el plazo queda topado en 1 día hábil aunque se elija Normal (`ReglaPorTipo`).
+   - **Derivar a: Un equipo** → Infraestructura y Seguridad de la Información (flujo alterno 3a) → revisar y emitir.
+   - **Mostrar resultado:** la derivación **se conserva** (`En trámite`) y el sello pasa a **EN COLA DE REINTENTO** tras 3 intentos; el panel muestra `ReglaPorTipo` y la notificación en cola (flujo 7a).
+   - Abrir **Bitácora**: aparecen `Derivación registrada` (`DERIVACION_EXITOSA`) y `Notificación en cola` (`NOTIFICACION_EN_COLA`).
+   - *(Desactivar el interruptor al terminar; la cola se reenvía en el siguiente reproceso, cada 30 s.)*
+3. **Escenario 3 — Bloqueo por State (`EXP-2026-0004`, `Observado`) y RBAC (RNF01):**
+   - Abrir `EXP-2026-0004`: el botón **Derivar** está deshabilitado y muestra el motivo ("El expediente está observado…"), que viene del estado del expediente (`EstadoObservado`). La prueba CN09 verifica el 409 del servidor si se intentara igual.
+   - **Cerrar sesión** e ingresar con `unidad.solicitante` / `Solicitante#2026`: "Derivar" aparece deshabilitado con "Su rol no tiene permiso para derivar expedientes" y la opción **Bitácora** no existe; si se escribe `#/bitacora` en la dirección, se muestra el aviso de acceso restringido. El 403 con registro `ACCESO_DENEGADO` lo verifica CN11.
+4. **Cierre rápido de alcance (Guía, sección 6):**
+   - En el panel de trazabilidad, señalar **Plataformas del Estado (RNF10)**: PIDE, MESA DIGITAL PERÚ, CASILLA ÚNICA PERÚ y SGD PERÚ figuran como "Simulada" (stubs), confirmando que no hay sobre-alcance.
+
+**Tiempo estimado:** 3 minutos efectivos, igual que antes; el escenario 2 incluye un cambio de sesión (unos 15 s).
+
+### 3.4 Guion, banco de preguntas
+
+- **Pregunta nueva sugerida — "¿Por qué la interfaz no muestra los patrones?"** Respuesta: "Porque la interfaz es para el operador de Mesa de Partes y los especialistas, que trabajan con expedientes, proveídos y plazos. Los patrones y requisitos se muestran en el modo demostración, que lee el campo `trazabilidad` que devuelve el servidor en cada derivación, así que lo que vemos es lo que realmente se ejecutó."
+- **Pregunta nueva sugerida — "¿Cómo evitan el XSS?"** Respuesta: "El cliente nunca inserta datos del servidor como HTML: todo se pinta con `textContent`, y la CSP del servidor prohíbe scripts en línea. Si alguien escribe una etiqueta en el trámite, se ve como texto (captura `16_inyeccion_como_texto.png`)."
