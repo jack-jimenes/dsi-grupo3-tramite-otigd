@@ -324,29 +324,11 @@ class SeguridadApiV2Test {
     }
 
     @Test
-    @DisplayName("SEG14: cada usuario ve solo su bandeja o la de su equipo; las ajenas y la cola son de Jefatura")
-    void bandejaRestringidaYEnDTO() throws Exception {
-        String tokenSis = login("esp.sistemas");
-        mockMvc.perform(get("/api/bandeja/esp.sistemas").header("X-Session-Token", tokenSis))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.notificaciones").isArray())
-                .andExpect(jsonPath("$.colaReintentos").doesNotExist())
-                .andExpect(jsonPath("$.simularFallo").doesNotExist());
-        mockMvc.perform(get("/api/bandeja/SISTEMAS").header("X-Session-Token", tokenSis))
-                .andExpect(status().isOk());
-        mockMvc.perform(get("/api/bandeja/esp.seguridad").header("X-Session-Token", tokenSis))
-                .andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/bandeja/TODOS").header("X-Session-Token", tokenSis))
-                .andExpect(status().isForbidden());
-        assertThat(bitacora.listarPagina(0, 50, "ACCESO_DENEGADO", "esp.sistemas").contenido())
-                .anyMatch(r -> r.getDetalle().contains("VER_BANDEJA_AJENA"));
-
+    @DisplayName("SEG14: la bandeja por código ya no existe (la reemplaza /notificaciones/mias) y las actuaciones salen como DTO")
+    void bandejaRetiradaYActuacionesEnDTO() throws Exception {
         String tokenJefe = login("jefatura.otigd");
         mockMvc.perform(get("/api/bandeja/TODOS").header("X-Session-Token", tokenJefe))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.colaReintentos").isArray())
-                .andExpect(jsonPath("$.simularFallo").value(false));
-
+                .andExpect(status().isNotFound());
         mockMvc.perform(get("/api/expedientes/EXP-2026-0002").header("X-Session-Token", tokenJefe))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.actuaciones[0].descripcionAccion").value(notNullValue()))

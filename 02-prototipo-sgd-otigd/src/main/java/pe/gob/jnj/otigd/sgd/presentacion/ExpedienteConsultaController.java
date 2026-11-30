@@ -6,12 +6,15 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import pe.gob.jnj.otigd.sgd.aplicacion.AuthService;
 import pe.gob.jnj.otigd.sgd.aplicacion.ConsultaService;
 import pe.gob.jnj.otigd.sgd.dominio.estado.FabricaEstadoExpediente;
@@ -25,14 +28,12 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.Prioridad;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.RegistroAuditoria;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Rol;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
-import pe.gob.jnj.otigd.sgd.dominio.puertos.INotificador;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.Pagina;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.ResumenExpediente;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -41,12 +42,10 @@ import java.util.Map;
 public class ExpedienteConsultaController {
 
     private final ConsultaService consultaService;
-    private final INotificador notificador;
     private final AuthService authService;
 
-    public ExpedienteConsultaController(ConsultaService consultaService, INotificador notificador, AuthService authService) {
+    public ExpedienteConsultaController(ConsultaService consultaService, AuthService authService) {
         this.consultaService = consultaService;
-        this.notificador = notificador;
         this.authService = authService;
     }
 
@@ -86,26 +85,32 @@ public class ExpedienteConsultaController {
     }
 
     /**
-     * Bandeja de notificaciones (CU04). Cada usuario ve la suya y la de su equipo; las bandejas ajenas,
-     * la vista TODOS y la cola de reintentos son solo para Jefatura OTIGD.
+     * Mi bandeja (CU04): notificaciones dirigidas al usuario autenticado o a su equipo, la más reciente primero.
      */
-    @GetMapping("/bandeja/{codigoDestino}")
-    public ResponseEntity<Map<String, Object>> bandeja(
-            @PathVariable("codigoDestino") String codigoDestino,
+    @GetMapping("/notificaciones/mias")
+    public ResponseEntity<List<NotificacionDTO>> misNotificaciones(
+            @RequestParam(value = "soloNoLeidas", defaultValue = "false") boolean soloNoLeidas,
+            @RequestAttribute(InterceptorSesion.ATRIBUTO_USUARIO) Usuario actor) {
+        return ResponseEntity.ok(consultaService.notificacionesDe(actor, soloNoLeidas).stream()
+                .map(NotificacionDTO::desde).toList());
+    }
+
+    /**
+     * Marca como leída una notificación propia o del equipo; la de otro destinatario responde 403 y se audita.
+     */
+    @PatchMapping("/notificaciones/{id}/leida")
+    public ResponseEntity<Void> marcarLeida(
+            @PathVariable("id") Long id,
             @RequestAttribute(InterceptorSesion.ATRIBUTO_USUARIO) Usuario actor,
             HttpServletRequest request) {
-        boolean propia = codigoDestino.equalsIgnoreCase(actor.getUsername())
-                || (actor.getEquipo() != null && codigoDestino.equalsIgnoreCase(actor.getEquipo().getCodigo()));
-        if (!propia) {
-            authService.autorizar(actor, "VER_BANDEJA_AJENA", null, request.getRemoteAddr());
+        Notificacion notificacion = consultaService.notificacion(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe la notificación " + id + "."));
+        if (!ConsultaService.destinosDe(actor).contains(notificacion.getCodigoDestino())) {
+            throw authService.denegar(actor, "MARCAR_NOTIFICACION_AJENA", notificacion.getIdExpediente(),
+                    request.getRemoteAddr(), "La notificación no está dirigida a usted ni a su equipo.");
         }
-        Map<String, Object> salida = new LinkedHashMap<>();
-        salida.put("notificaciones", consultaService.listarBandeja(codigoDestino).stream().map(NotificacionDTO::desde).toList());
-        if (actor.tienePermiso("VER_BANDEJA_AJENA")) {
-            salida.put("colaReintentos", consultaService.listarColaReintentos().stream().map(NotificacionDTO::desde).toList());
-            salida.put("simularFallo", notificador.isSimularFallo());
-        }
-        return ResponseEntity.ok(salida);
+        consultaService.marcarLeida(id);
+        return ResponseEntity.noContent().build();
     }
 
     /**

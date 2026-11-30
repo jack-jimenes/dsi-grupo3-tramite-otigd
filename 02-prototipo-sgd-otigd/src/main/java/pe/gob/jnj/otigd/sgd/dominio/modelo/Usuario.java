@@ -16,7 +16,7 @@ public class Usuario {
     }
 
     /**
-     * RBAC del prototipo (RNF01): derivar según rol; bitácora, bandejas ajenas y simulación de fallos solo para Jefatura OTIGD.
+     * RBAC del prototipo (RNF01): derivar según rol; bitácora y simulación de fallos solo para Jefatura OTIGD.
      */
     public boolean tienePermiso(String accion) {
         if (rol == null || accion == null) {
@@ -24,7 +24,7 @@ public class Usuario {
         }
         return switch (accion.toUpperCase()) {
             case "DERIVAR" -> rol.puedeDerivar();
-            case "CONSULTAR_BITACORA", "SIMULAR_FALLO", "VER_BANDEJA_AJENA" -> rol == Rol.JEFATURA_OTIGD;
+            case "CONSULTAR_BITACORA", "SIMULAR_FALLO" -> rol == Rol.JEFATURA_OTIGD;
             default -> true;
         };
     }

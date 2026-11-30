@@ -138,15 +138,23 @@ public class AuthService {
 
     public void autorizar(Usuario actor, String accion, String idExpediente, String direccionRed) {
         if (actor == null || !actor.tienePermiso(accion)) {
-            String usuario = actor != null ? actor.getUsername() : "anonimo";
-            bitacora.registrar(new RegistroAuditoria(
-                    null, usuario, LocalDateTime.now(clock), direccionRed,
-                    "ACCESO_DENEGADO", idExpediente != null ? idExpediente : "-",
-                    "Intento no autorizado para acción " + accion
-            ));
-            throw new AccesoDenegadoException("El rol " + (actor != null ? actor.getRol().name() : "N/A")
-                    + " no tiene permiso para ejecutar " + accion + ".");
+            throw denegar(actor, accion, idExpediente, direccionRed,
+                    "El rol " + (actor != null ? actor.getRol().name() : "N/A") + " no tiene permiso para ejecutar " + accion + ".");
         }
+    }
+
+    /**
+     * Registra en la bitácora un intento no autorizado (RNF02) y devuelve la excepción 403 para lanzarla.
+     * Se usa también para reglas de propiedad (por ejemplo, una notificación de otro destinatario).
+     */
+    public AccesoDenegadoException denegar(Usuario actor, String accion, String recurso, String direccionRed, String mensaje) {
+        String usuario = actor != null ? actor.getUsername() : "anonimo";
+        bitacora.registrar(new RegistroAuditoria(
+                null, usuario, LocalDateTime.now(clock), direccionRed,
+                "ACCESO_DENEGADO", recurso != null ? recurso : "-",
+                "Intento no autorizado para acción " + accion
+        ));
+        return new AccesoDenegadoException(mensaje);
     }
 
     public void cerrarSesion(String token, String username, String direccionRed, String motivo) {

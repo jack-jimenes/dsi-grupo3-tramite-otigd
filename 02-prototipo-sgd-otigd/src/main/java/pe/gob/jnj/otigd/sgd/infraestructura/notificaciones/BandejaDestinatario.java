@@ -1,10 +1,12 @@
 package pe.gob.jnj.otigd.sgd.infraestructura.notificaciones;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Notificacion;
 import pe.gob.jnj.otigd.sgd.infraestructura.persistencia.NotificacionEntity;
 import pe.gob.jnj.otigd.sgd.infraestructura.persistencia.NotificacionJpaRepository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,6 +54,22 @@ public class BandejaDestinatario {
 
     public Optional<Notificacion> buscarPorNumeroProveido(String numeroProveido) {
         return jpa.findFirstByNumeroProveidoOrderByIdDesc(numeroProveido).map(this::toDomain);
+    }
+
+    public List<Notificacion> listarParaDestinos(Collection<String> codigosDestino, boolean soloNoLeidas) {
+        List<NotificacionEntity> filas = soloNoLeidas
+                ? jpa.findByCodigoDestinoInAndLeidoFalseOrderByIdDesc(codigosDestino)
+                : jpa.findByCodigoDestinoInOrderByIdDesc(codigosDestino);
+        return filas.stream().map(this::toDomain).toList();
+    }
+
+    public Optional<Notificacion> buscarPorId(Long id) {
+        return jpa.findById(id).map(this::toDomain);
+    }
+
+    @Transactional
+    public void marcarLeida(Long id) {
+        jpa.findById(id).ifPresent(e -> e.setLeido(true));
     }
 
     public List<Notificacion> listarTodas() {

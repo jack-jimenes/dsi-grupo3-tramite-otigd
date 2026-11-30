@@ -13,6 +13,7 @@ import pe.gob.jnj.otigd.sgd.dominio.puertos.INotificador;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
@@ -191,6 +192,21 @@ public class NotificadorAsincrono implements INotificador {
     @Override
     public List<Notificacion> listarTodas() {
         return bandeja.listarTodas();
+    }
+
+    @Override
+    public List<Notificacion> listarParaDestinos(Collection<String> codigosDestino, boolean soloNoLeidas) {
+        return bandeja.listarParaDestinos(codigosDestino, soloNoLeidas);
+    }
+
+    @Override
+    public Optional<Notificacion> buscarPorId(Long id) {
+        return bandeja.buscarPorId(id);
+    }
+
+    @Override
+    public void marcarLeida(Long id) {
+        bandeja.marcarLeida(id);
     }
 
     @Override

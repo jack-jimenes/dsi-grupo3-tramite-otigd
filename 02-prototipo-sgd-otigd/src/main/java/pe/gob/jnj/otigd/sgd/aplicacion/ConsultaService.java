@@ -19,9 +19,11 @@ import pe.gob.jnj.otigd.sgd.dominio.puertos.ResumenExpediente;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Servicio de lectura para soportar la verificación end-to-end de CU03 (bandeja, historial y bitácora).
@@ -102,15 +104,32 @@ public class ConsultaService {
         return repositorio.listarEquipos();
     }
 
-    public List<Notificacion> listarBandeja(String codigoDestino) {
-        if ("TODOS".equalsIgnoreCase(codigoDestino)) {
-            return notificador.listarTodas();
+    /**
+     * Códigos de destino que corresponden al usuario: su username y, si pertenece a uno, el código de su equipo.
+     */
+    public static Set<String> destinosDe(Usuario actor) {
+        Set<String> destinos = new LinkedHashSet<>();
+        destinos.add(actor.getUsername());
+        if (actor.getEquipo() != null) {
+            destinos.add(actor.getEquipo().getCodigo());
         }
-        return notificador.listarBandeja(codigoDestino);
+        return destinos;
     }
 
-    public List<Notificacion> listarColaReintentos() {
-        return notificador.obtenerColaReintentos();
+    public List<Notificacion> notificacionesDe(Usuario actor, boolean soloNoLeidas) {
+        return notificador.listarParaDestinos(destinosDe(actor), soloNoLeidas);
+    }
+
+    public Optional<Notificacion> notificacion(Long id) {
+        return notificador.buscarPorId(id);
+    }
+
+    /**
+     * Única escritura del servicio de consulta: marcar una notificación como leída (CU04).
+     */
+    @Transactional
+    public void marcarLeida(Long id) {
+        notificador.marcarLeida(id);
     }
 
     public Pagina<RegistroAuditoria> listarBitacora(int pagina, int tamano, String accion, String usuario) {
