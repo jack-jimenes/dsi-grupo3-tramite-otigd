@@ -13,6 +13,7 @@ import pe.gob.jnj.otigd.sgd.infraestructura.auditoria.BitacoraAuditoriaObserver;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.NotificadorBandejaObserver;
 
 import java.time.Clock;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -24,9 +25,12 @@ import java.util.concurrent.TimeUnit;
 @Configuration
 public class ConfiguracionArquitectura {
 
+    /**
+     * Reloj único del sistema (B10): todas las fechas de negocio se calculan en hora de Lima.
+     */
     @Bean
-    public Clock clock() {
-        return Clock.systemDefaultZone();
+    public Clock clock(@Value("${sgd.zona-horaria:America/Lima}") String zonaHoraria) {
+        return Clock.system(ZoneId.of(zonaHoraria));
     }
 
     @Bean(name = "notificacionExecutor", destroyMethod = "shutdown")

@@ -61,6 +61,9 @@ import static org.mockito.Mockito.when;
  */
 class CajaBlancaCoberturaTest {
 
+    private static final LocalDateTime MOMENTO = LocalDateTime.of(2026, 11, 20, 9, 0);
+    private static final Clock RELOJ_FIJO = Clock.fixed(Instant.parse("2026-11-26T15:00:00Z"), ZoneId.of("America/Lima"));
+
     private final Equipo eqSis = new Equipo("SISTEMAS", "Sistemas", "SIS");
     private final Equipo eqSeg = new Equipo("INFRA_SEG", "Infraestructura y Seguridad", "ISI");
     private final Usuario actor = new Usuario("mesa.partes", "Lucía Mendoza", "mesa@jnj.gob.pe", Rol.OPERADOR_MESA_PARTES, null);
@@ -94,47 +97,47 @@ class CajaBlancaCoberturaTest {
         DatosProveido prov = new DatosProveido(destSis, null, "Evaluación", Prioridad.NORMAL, "Revisar", 2, true);
         Plazo plazo = new Plazo(LocalDate.of(2026, 11, 24), 2);
 
-        assertThatThrownBy(() -> exp.resolver("No aplica", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.subsanar(actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.resolver("No aplica", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.subsanar(actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
 
-        exp.derivar(prov, plazo, actor, "PROV-1");
+        exp.derivar(prov, plazo, actor, "PROV-1", MOMENTO);
         assertThat(exp.getEstadoActual()).isInstanceOf(EstadoEnTramite.class);
 
         // Reasignación dentro de En trámite
         DatosProveido reasignacion = new DatosProveido(destSeg, null, "Apoyo", Prioridad.URGENTE, "Reasignar", 1, true);
-        exp.derivar(reasignacion, plazo, actor, "PROV-2");
+        exp.derivar(reasignacion, plazo, actor, "PROV-2", MOMENTO);
         assertThat(exp.getCodigoEstado()).isEqualTo("EN_TRAMITE");
 
         // En trámite -> Observado -> Registrado
-        assertThatThrownBy(() -> exp.subsanar(actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        exp.observar("Falta firma", actor);
+        assertThatThrownBy(() -> exp.subsanar(actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        exp.observar("Falta firma", actor, MOMENTO);
         assertThat(exp.getEstadoActual()).isInstanceOf(EstadoObservado.class);
-        assertThatThrownBy(() -> exp.derivar(prov, plazo, actor, "PROV-3")).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.observar("Otra", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.resolver("Cerrar", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.derivar(prov, plazo, actor, "PROV-3", MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.observar("Otra", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.resolver("Cerrar", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
 
-        exp.subsanar(actor);
+        exp.subsanar(actor, MOMENTO);
         assertThat(exp.getEstadoActual()).isInstanceOf(EstadoRegistrado.class);
 
         // Registrado -> En trámite -> Resuelto (estado final)
-        exp.derivar(prov, plazo, actor, "PROV-4");
-        exp.resolver("Atendido satisfactoriamente", actor);
+        exp.derivar(prov, plazo, actor, "PROV-4", MOMENTO);
+        exp.resolver("Atendido satisfactoriamente", actor, MOMENTO);
         assertThat(exp.getEstadoActual()).isInstanceOf(EstadoResuelto.class);
-        assertThatThrownBy(() -> exp.derivar(prov, plazo, actor, "PROV-5")).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.observar("Obs", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.resolver("Dup", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.subsanar(actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.derivar(prov, plazo, actor, "PROV-5", MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.observar("Obs", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.resolver("Dup", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.subsanar(actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
     }
 
     @Test
     @DisplayName("CB02: Cobertura de ramas inválidas en observación/resolución vacía y FabricaEstadoExpediente")
     void cb02_ramasValidacionMotivosYFabrica() {
         Expediente expReg = nuevoExp("CAMBIO_SOFTWARE", "REGISTRADO");
-        assertThatThrownBy(() -> expReg.observar("  ", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> expReg.observar("  ", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
 
         Expediente expTra = nuevoExp("CAMBIO_SOFTWARE", "EN_TRAMITE");
-        assertThatThrownBy(() -> expTra.observar("", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> expTra.resolver(" ", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> expTra.observar("", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> expTra.resolver(" ", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
 
         assertThatThrownBy(() -> FabricaEstadoExpediente.desdeCodigo(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> FabricaEstadoExpediente.desdeCodigo("OTRO")).isInstanceOf(IllegalArgumentException.class);
@@ -243,7 +246,7 @@ class CajaBlancaCoberturaTest {
             return inv.getArgument(0);
         });
 
-        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 3);
+        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 3, RELOJ_FIJO);
         Notificacion notif = new Notificacion(
                 null, "EXP-1", "Mesa", "Sistemas", "SISTEMAS",
                 Prioridad.NORMAL, 2, LocalDate.now(), "Msg", LocalDateTime.now(), false, "EN_PROCESO", 0

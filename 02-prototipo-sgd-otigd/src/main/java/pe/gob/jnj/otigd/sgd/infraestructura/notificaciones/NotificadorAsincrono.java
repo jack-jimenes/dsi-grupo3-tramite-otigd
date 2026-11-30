@@ -8,6 +8,7 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.RegistroAuditoria;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.IBitacora;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.INotificador;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ public class NotificadorAsincrono implements INotificador {
     private final IBitacora bitacora;
     private final ThreadPoolExecutor executor;
     private final int maxReintentos;
+    private final Clock clock;
     private final Queue<Notificacion> colaReintentos = new ConcurrentLinkedQueue<>();
     private volatile boolean simularFallo = false;
 
@@ -33,11 +35,13 @@ public class NotificadorAsincrono implements INotificador {
             BandejaDestinatario bandeja,
             IBitacora bitacora,
             @Qualifier("notificacionExecutor") ThreadPoolExecutor executor,
-            @Value("${sgd.notificacion.max-reintentos:3}") int maxReintentos) {
+            @Value("${sgd.notificacion.max-reintentos:3}") int maxReintentos,
+            Clock clock) {
         this.bandeja = bandeja;
         this.bitacora = bitacora;
         this.executor = executor;
         this.maxReintentos = maxReintentos;
+        this.clock = clock;
     }
 
     @Override
@@ -68,7 +72,7 @@ public class NotificadorAsincrono implements INotificador {
                     bitacora.registrar(new RegistroAuditoria(
                             null,
                             "sistema.notificaciones",
-                            LocalDateTime.now(),
+                            LocalDateTime.now(clock),
                             "127.0.0.1",
                             "NOTIFICACION_EN_COLA",
                             notif.getIdExpediente(),

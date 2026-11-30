@@ -20,6 +20,7 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.UnidadSolicitante;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.IExpedienteRepository;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -34,16 +35,19 @@ public class DatosSemillaInicializador implements ApplicationRunner {
     private final UsuarioJpaRepository usuarioJpa;
     private final ExpedienteJpaRepository expedienteJpa;
     private final IExpedienteRepository repositorio;
+    private final Clock clock;
 
     public DatosSemillaInicializador(
             EquipoJpaRepository equipoJpa,
             UsuarioJpaRepository usuarioJpa,
             ExpedienteJpaRepository expedienteJpa,
-            IExpedienteRepository repositorio) {
+            IExpedienteRepository repositorio,
+            Clock clock) {
         this.equipoJpa = equipoJpa;
         this.usuarioJpa = usuarioJpa;
         this.expedienteJpa = expedienteJpa;
         this.repositorio = repositorio;
+        this.clock = clock;
     }
 
     @Override
@@ -76,7 +80,7 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 "dsn.solicitudes@jnj-simulado.gob.pe", Rol.UNIDAD_SOLICITANTE, null));
 
         String hashDemo = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
-        LocalDate hoy = LocalDate.now();
+        LocalDate hoy = LocalDate.now(clock);
 
         Usuario jefeDom = toUsuario(jefeOtigd);
         Usuario sisDom = toUsuario(espSistemas);
@@ -97,7 +101,7 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 null,
                 List.of(new DocumentoAdjunto("informe_tecnico_001.pdf", 1.8, hashDemo)),
-                List.of(new Actuacion(LocalDateTime.now().minusDays(1), "Expediente registrado y clasificado en Mesa de Partes", "Registrado", opMesa.getNombreCompleto())),
+                List.of(new Actuacion(LocalDateTime.now(clock).minusDays(1), "Expediente registrado y clasificado en Mesa de Partes", "Registrado", opMesa.getNombreCompleto())),
                 List.of()
         );
 
@@ -116,12 +120,12 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 List.of(new DocumentoAdjunto("requerimiento_storage.pdf", 2.4, hashDemo)),
                 List.of(
-                        new Actuacion(LocalDateTime.now().minusDays(2), "Expediente registrado en Mesa de Partes", "Registrado", opMesa.getNombreCompleto()),
-                        new Actuacion(LocalDateTime.now().minusDays(1), "Derivado (PROV-2026-0001) a Valeria Torres Vega", "En trámite", jefeDom.getNombreCompleto())
+                        new Actuacion(LocalDateTime.now(clock).minusDays(2), "Expediente registrado en Mesa de Partes", "Registrado", opMesa.getNombreCompleto()),
+                        new Actuacion(LocalDateTime.now(clock).minusDays(1), "Derivado (PROV-2026-0001) a Valeria Torres Vega", "En trámite", jefeDom.getNombreCompleto())
                 ),
                 List.of(new Derivacion(
                         "PROV-2026-0001",
-                        LocalDateTime.now().minusDays(1),
+                        LocalDateTime.now(clock).minusDays(1),
                         "Evaluación técnica de infraestructura",
                         "Revisar compatibilidad con servidor de respaldos",
                         1,
@@ -147,7 +151,7 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 null,
                 List.of(new DocumentoAdjunto("auditoria_sgsi_2026.pdf", 3.1, hashDemo)),
-                List.of(new Actuacion(LocalDateTime.now().minusHours(3), "Expediente registrado para evaluación de seguridad (ReglaPorTipo)", "Registrado", opMesa.getNombreCompleto())),
+                List.of(new Actuacion(LocalDateTime.now(clock).minusHours(3), "Expediente registrado para evaluación de seguridad (ReglaPorTipo)", "Registrado", opMesa.getNombreCompleto())),
                 List.of()
         );
 
@@ -166,8 +170,8 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 List.of(new DocumentoAdjunto("solicitud_incompleta.pdf", 0.6, hashDemo)),
                 List.of(
-                        new Actuacion(LocalDateTime.now().minusDays(3), "Expediente registrado", "Registrado", opMesa.getNombreCompleto()),
-                        new Actuacion(LocalDateTime.now().minusDays(2), "Observado: Falta adjuntar memorando visado", "Observado", opMesa.getNombreCompleto())
+                        new Actuacion(LocalDateTime.now(clock).minusDays(3), "Expediente registrado", "Registrado", opMesa.getNombreCompleto()),
+                        new Actuacion(LocalDateTime.now(clock).minusDays(2), "Observado: Falta adjuntar memorando visado", "Observado", opMesa.getNombreCompleto())
                 ),
                 List.of()
         );
@@ -187,8 +191,8 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 "Certificados renovados y validados en ambiente de pruebas.",
                 List.of(new DocumentoAdjunto("acta_conformidad_cert.pdf", 1.1, hashDemo)),
                 List.of(
-                        new Actuacion(LocalDateTime.now().minusDays(5), "Expediente registrado", "Registrado", opMesa.getNombreCompleto()),
-                        new Actuacion(LocalDateTime.now().minusDays(4), "Resuelto: Certificados renovados", "Resuelto", segDom.getNombreCompleto())
+                        new Actuacion(LocalDateTime.now(clock).minusDays(5), "Expediente registrado", "Registrado", opMesa.getNombreCompleto()),
+                        new Actuacion(LocalDateTime.now(clock).minusDays(4), "Resuelto: Certificados renovados", "Resuelto", segDom.getNombreCompleto())
                 ),
                 List.of()
         );

@@ -11,6 +11,7 @@ import pe.gob.jnj.otigd.sgd.dominio.puertos.IBitacora;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.BandejaDestinatario;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.NotificadorAsincrono;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -53,7 +54,7 @@ class CajaBlancaCaminosBaseTest {
     @DisplayName("CB11 (P2: 1-9-10): con maxReintentos = 0 no entra al bucle y no toca bandeja ni bitácora")
     void cb11_sinReintentosConfigurados() {
         // Arrange
-        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 0);
+        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 0, Clock.systemUTC());
         // Act
         Notificacion res = notificador.notificar(nuevaNotificacion()).join();
         // Assert
@@ -65,7 +66,7 @@ class CajaBlancaCaminosBaseTest {
     @DisplayName("CB12 (P3: 1-2-4-5-6-7-10): fallo simulado con maxReintentos = 1 queda FALLIDA_EN_COLA y en bitácora")
     void cb12_falloSimuladoUnSoloIntento() {
         // Arrange
-        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 1);
+        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 1, Clock.systemUTC());
         notificador.setSimularFallo(true);
         // Act
         Notificacion res = notificador.notificar(nuevaNotificacion()).join();
@@ -81,7 +82,7 @@ class CajaBlancaCaminosBaseTest {
     void cb13_bandejaCaidaEnTodosLosIntentos() {
         // Arrange
         when(bandeja.recibir(any(Notificacion.class))).thenThrow(new RuntimeException("Bandeja no disponible"));
-        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 3);
+        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 3, Clock.systemUTC());
         // Act
         Notificacion res = notificador.notificar(nuevaNotificacion()).join();
         // Assert

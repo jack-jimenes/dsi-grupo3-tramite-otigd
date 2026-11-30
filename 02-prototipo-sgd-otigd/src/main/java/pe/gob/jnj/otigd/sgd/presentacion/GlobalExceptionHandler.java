@@ -12,11 +12,18 @@ import pe.gob.jnj.otigd.sgd.aplicacion.SesionInvalidaException;
 import pe.gob.jnj.otigd.sgd.dominio.estado.TransicionEstadoInvalidaException;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.ReglaDerivacionException;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private final Clock clock;
+
+    public GlobalExceptionHandler(Clock clock) {
+        this.clock = clock;
+    }
 
     @ExceptionHandler(SesionInvalidaException.class)
     public ResponseEntity<Map<String, Object>> handleSesion(SesionInvalidaException ex) {
@@ -59,7 +66,7 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<Map<String, Object>> build(HttpStatus status, String codigo, String mensaje) {
         return ResponseEntity.status(status).body(Map.of(
-                "timestamp", LocalDateTime.now().toString(),
+                "timestamp", LocalDateTime.now(clock).toString(),
                 "status", status.value(),
                 "codigo", codigo,
                 "mensaje", mensaje

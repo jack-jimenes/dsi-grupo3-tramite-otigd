@@ -21,10 +21,10 @@ public class EstadoEnTramite implements IEstadoExpediente {
     }
 
     @Override
-    public Derivacion derivar(Expediente exp, DatosProveido proveido, Plazo plazo, Usuario actor, String numeroProveido) {
+    public Derivacion derivar(Expediente exp, DatosProveido proveido, Plazo plazo, Usuario actor, String numeroProveido, LocalDateTime momento) {
         Derivacion derivacion = new Derivacion(
                 numeroProveido,
-                LocalDateTime.now(),
+                momento,
                 proveido.getTramite(),
                 proveido.getIndicaciones(),
                 proveido.getPlazoDias(),
@@ -40,33 +40,33 @@ public class EstadoEnTramite implements IEstadoExpediente {
                 "Reasignado (" + numeroProveido + ") hacia " + proveido.getNombreDestino()
                         + " con prioridad " + proveido.getPrioridad().name()
                         + " y plazo máximo " + plazo.getFechaVencimiento(),
-                actor
+                actor, momento
         );
         return derivacion;
     }
 
     @Override
-    public void observar(Expediente exp, String motivo, Usuario actor) {
+    public void observar(Expediente exp, String motivo, Usuario actor, LocalDateTime momento) {
         if (motivo == null || motivo.isBlank()) {
             throw new TransicionEstadoInvalidaException("Debe registrar el motivo de la observación.");
         }
         exp.setMotivoObservacion(motivo.trim());
         exp.cambiarEstado(new EstadoObservado());
-        exp.agregarActuacion("Observado durante el trámite: " + motivo.trim(), actor);
+        exp.agregarActuacion("Observado durante el trámite: " + motivo.trim(), actor, momento);
     }
 
     @Override
-    public void resolver(Expediente exp, String resultado, Usuario actor) {
+    public void resolver(Expediente exp, String resultado, Usuario actor, LocalDateTime momento) {
         if (resultado == null || resultado.isBlank()) {
             throw new TransicionEstadoInvalidaException("Debe registrar el resultado de la atención.");
         }
         exp.setResultadoAtencion(resultado.trim());
         exp.cambiarEstado(new EstadoResuelto());
-        exp.agregarActuacion("Expediente resuelto: " + resultado.trim(), actor);
+        exp.agregarActuacion("Expediente resuelto: " + resultado.trim(), actor, momento);
     }
 
     @Override
-    public void subsanar(Expediente exp, Usuario actor) {
+    public void subsanar(Expediente exp, Usuario actor, LocalDateTime momento) {
         throw new TransicionEstadoInvalidaException("Un expediente En trámite no se encuentra observado para subsanar.");
     }
 }

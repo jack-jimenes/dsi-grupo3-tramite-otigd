@@ -63,12 +63,13 @@ public class DerivacionService {
         IReglaDerivacion estrategia = selectorEstrategia.seleccionar(expediente, proveido);
         estrategia.validar(expediente, proveido);
 
-        LocalDate hoy = LocalDate.now(clock);
+        LocalDateTime ahora = LocalDateTime.now(clock);
+        LocalDate hoy = ahora.toLocalDate();
         LocalDate fechaVencimiento = estrategia.calcularFechaVencimiento(hoy, proveido.getPlazoDias());
         Plazo plazoCalculado = new Plazo(fechaVencimiento, estrategia.calcularPlazoMaximoDias(expediente, proveido));
 
         String numeroProveido = String.format("PROV-2026-%04d", repositorio.contarDerivaciones() + 1);
-        Derivacion derivacion = expediente.derivar(proveido, plazoCalculado, actor, numeroProveido);
+        Derivacion derivacion = expediente.derivar(proveido, plazoCalculado, actor, numeroProveido, ahora);
 
         Expediente guardado = repositorio.guardar(expediente);
 

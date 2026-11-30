@@ -22,6 +22,7 @@ spring:
       path: /h2-console
 
 sgd:
+  zona-horaria: America/Lima
   sesion:
     minutos-inactividad: 15
   notificacion:
