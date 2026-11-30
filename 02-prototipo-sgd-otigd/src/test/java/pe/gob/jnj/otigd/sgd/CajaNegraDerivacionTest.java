@@ -15,7 +15,10 @@ import org.springframework.test.web.servlet.MvcResult;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.IBitacora;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.INotificador;
 
+import java.time.Duration;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -55,13 +58,12 @@ class CajaNegraDerivacionTest {
         return json.get("token").asText();
     }
 
-    private void esperarNotificaciones(int minimo) throws InterruptedException {
-        for (int i = 0; i < 30; i++) {
-            if (notificador.listarTodas().size() >= minimo) {
-                return;
-            }
-            Thread.sleep(50);
-        }
+    /**
+     * Espera a que el despachador asíncrono registre al menos {@code minimo} notificaciones (máx. 3 s, RNF06).
+     */
+    private void esperarNotificaciones(int minimo) {
+        await().atMost(Duration.ofSeconds(3)).pollInterval(Duration.ofMillis(50))
+                .until(() -> notificador.listarTodas().size() >= minimo);
     }
 
     @Test

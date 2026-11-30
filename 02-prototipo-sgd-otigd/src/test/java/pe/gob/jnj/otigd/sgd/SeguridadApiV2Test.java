@@ -336,6 +336,17 @@ class SeguridadApiV2Test {
     }
 
     @Test
+    @DisplayName("SEG15: los stubs de plataformas del Estado se consultan con sesión y siguen siendo simulados (RNF10)")
+    void stubsDePlataformas() throws Exception {
+        mockMvc.perform(get("/api/stubs/plataformas").header("X-Session-Token", login("mesa.partes")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(4)))
+                .andExpect(jsonPath("$[*].plataforma", org.hamcrest.Matchers.containsInAnyOrder(
+                        "PIDE", "MESA DIGITAL PERÚ", "CASILLA ÚNICA PERÚ", "SGD PERÚ")))
+                .andExpect(jsonPath("$[*].estado", everyItem(is("STUB_ACTIVO"))));
+    }
+
+    @Test
     @DisplayName("SEG13: la purga programada elimina sesiones inactivas y la audita")
     void purgaDeSesionesVencidas() {
         IExpedienteRepository repo = mock(IExpedienteRepository.class);

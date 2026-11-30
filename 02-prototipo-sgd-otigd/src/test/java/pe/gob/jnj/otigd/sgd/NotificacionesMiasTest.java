@@ -12,7 +12,10 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.IBitacora;
 
+import java.time.Duration;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -55,21 +58,17 @@ class NotificacionesMiasTest {
                 .andExpect(status().isCreated());
     }
 
-    private JsonNode mias(String token, boolean soloNoLeidas, int esperadas) throws Exception {
-        long limite = System.currentTimeMillis() + 3000;
-        JsonNode lista;
-        do {
+    /**
+     * Consulta "mis notificaciones" hasta tener al menos {@code esperadas} (máx. 3 s; con 0 responde de inmediato).
+     */
+    private JsonNode mias(String token, boolean soloNoLeidas, int esperadas) {
+        return await().atMost(Duration.ofSeconds(3)).pollInterval(Duration.ofMillis(50)).until(() -> {
             String json = mockMvc.perform(get("/api/notificaciones/mias")
                             .param("soloNoLeidas", String.valueOf(soloNoLeidas))
                             .header("X-Session-Token", token))
                     .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-            lista = objectMapper.readTree(json);
-            if (lista.size() >= esperadas) {
-                return lista;
-            }
-            Thread.sleep(50);
-        } while (System.currentTimeMillis() < limite);
-        return lista;
+            return objectMapper.readTree(json);
+        }, lista -> lista.size() >= esperadas);
     }
 
     @Test

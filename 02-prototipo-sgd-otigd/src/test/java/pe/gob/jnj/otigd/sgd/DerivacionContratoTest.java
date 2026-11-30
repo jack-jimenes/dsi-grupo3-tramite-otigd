@@ -14,9 +14,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.INotificador;
 
+import java.time.Duration;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasSize;
@@ -72,19 +74,15 @@ class DerivacionContratoTest {
                 .andReturn();
     }
 
-    private JsonNode esperarEstadoFinal(String token, String numero) throws Exception {
-        long limite = System.currentTimeMillis() + 3000;
-        JsonNode estado;
-        do {
+    /**
+     * Consulta el estado de la notificación hasta que deja de estar EN_PROCESO (máx. 3 s, RNF06).
+     */
+    private JsonNode esperarEstadoFinal(String token, String numero) {
+        return await().atMost(Duration.ofSeconds(3)).pollInterval(Duration.ofMillis(50)).until(() -> {
             String json = mockMvc.perform(get("/api/derivaciones/" + numero + "/notificacion").header("X-Session-Token", token))
                     .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-            estado = objectMapper.readTree(json);
-            if (!"EN_PROCESO".equals(estado.get("estadoEntrega").asText())) {
-                return estado;
-            }
-            Thread.sleep(50);
-        } while (System.currentTimeMillis() < limite);
-        return estado;
+            return objectMapper.readTree(json);
+        }, estado -> !"EN_PROCESO".equals(estado.get("estadoEntrega").asText()));
     }
 
     @Test
