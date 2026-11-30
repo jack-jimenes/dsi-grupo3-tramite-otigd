@@ -1,0 +1,68 @@
+# Cambios de trazabilidad del prototipo (diseño ↔ código)
+
+Registro de clases nuevas y de cambios de firma introducidos por la corrección de hallazgos.
+Sirve para actualizar los diagramas **05** (vista lógica), **07** (vista de desarrollo), **09** (clases de diseño),
+**15** (secuencia CU03), **16** (componentes) y **17** (arquitectura web).
+
+Ninguna clase, interfaz ni paquete del diagrama 09 se renombró ni se eliminó.
+
+## 1. Clases nuevas
+
+| Clase | Paquete | Capa | Motivo | Hallazgo | Diagramas |
+|---|---|---|---|---|---|
+| `InterceptorSesion` | `presentacion` | Presentación | Exige `X-Session-Token` en `/api/**` salvo el login y publica el usuario autenticado como atributo de la petición. | B1 | 09, 16, 17 |
+| `ContadorProveidoEntity` | `infraestructura.persistencia` | Infraestructura | Contador anual de proveídos (`contador_proveido`) bloqueado con `PESSIMISTIC_WRITE`. | B3 | 09, 07 |
+| `ContadorProveidoJpaRepository` | `infraestructura.persistencia` | Infraestructura | Alta idempotente del contador (`ON CONFLICT DO NOTHING`) y lectura con bloqueo. | B3 | 09, 07 |
+| `UsuarioBloqueadoException` | `aplicacion` | Aplicación | Bloqueo temporal tras 5 intentos fallidos (HTTP 423 + `Retry-After`). | B2 | 09 |
+| `ExpedienteModificadoException` | `aplicacion` | Aplicación | La versión enviada en `If-Match` ya no es la vigente (HTTP 409). | B4 | 09 |
+| `Pagina<T>` (record) | `dominio.puertos` | Dominio | Resultado paginado de los puertos sin depender de Spring Data. | B1b | 09 |
+
+Tipos anidados (no son clases de nivel superior, se listan para completar la trazabilidad):
+
+| Tipo | Contenedor | Motivo |
+|---|---|---|
+| `LoginResponse`, `SesionResponse` | `AuthController` | Contrato v2 de login y sesión (`LoginRequest` ya existía; ahora con `@NotBlank`/`@Size`). |
+| `PaginaDTO`, `RegistroBitacoraDTO`, `CatalogosDTO`, `DestinatarioDTO`, `EquipoDTO`, `PrioridadDTO`, `ActuacionDTO`, `NotificacionDTO` | `ExpedienteConsultaController` | Catálogos, bitácora, bandeja y actuaciones del detalle devuelven DTOs, no objetos de dominio (sin correo institucional). |
+| `ControlIntentos` (privado) | `AuthService` | Conteo de intentos fallidos y fin del bloqueo por usuario. |
+| Filtro anónimo `OncePerRequestFilter` | `ConfiguracionArquitectura` | Cabeceras de seguridad y `X-Correlation-Id`; se registró como bean para no crear otra clase. |
+
+## 2. Cambios de firma en clases existentes
+
+| Clase | Antes | Después | Hallazgo |
+|---|---|---|---|
+| `IEstadoExpediente` y sus 4 estados | `derivar(exp, proveido, plazo, actor, numero)`, `observar(exp, motivo, actor)`, `resolver(exp, resultado, actor)`, `subsanar(exp, actor)` | Se agrega el parámetro final `LocalDateTime momento` a los cuatro métodos. | B10 |
+| `Expediente` | `derivar/observar/resolver/subsanar` y `agregarActuacion(desc, actor)` con `LocalDateTime.now()` | Mismo parámetro `momento`; nuevos `getVersion()` / `asignarVersion(Long)`. | B10, B4 |
+| `DocumentoAdjunto` | Verificaba solo la longitud del hash. | `contenidoSimulado`, `desdeContenido(...)`, `calcularHash(...)` con `MessageDigest` SHA-256 y comparación en tiempo constante. | C1 |
+| `Usuario.tienePermiso` | Solo distinguía `DERIVAR`. | Agrega `CONSULTAR_BITACORA`, `SIMULAR_FALLO` y `VER_BANDEJA_AJENA` (solo `JEFATURA_OTIGD`). | B1, B2b |
+| `IExpedienteRepository` | `contarDerivaciones()` | Se elimina; se agregan `siguienteNumeroProveido(int anio)` y `obtenerHashClave(String)`. | B3, B2 |
+| `IBitacora` | — | Se agrega `listarPagina(pagina, tamano, accion, usuario)`. | B1b |
+| `AuthService` | Clave compartida, 15 min fijos, `setUltimaActividadParaPrueba`. | BCrypt (`PasswordEncoder`), minutos y bloqueo desde `.yml`, `validarSesionActiva`, `segundosRestantes`, `purgarSesionesVencidas` (`@Scheduled`); se elimina el hook de prueba. | B2, C4 |
+| `DerivacionService` | `@Transactional` en todo el método; el evento se publicaba dentro de la transacción. | Autoriza fuera de la transacción; numeración, control de versión y persistencia van en `TransactionOperations`; notifica a los observadores **después del commit**. El comando agrega `versionEsperada`. | B3, B4, B5 (adelantado) |
+| `NotificadorAsincrono` | `LocalDateTime.now()` | Recibe el `Clock` por constructor. | B10 |
+| `ConfiguracionArquitectura` | `Clock.systemDefaultZone()` | `Clock` de `America/Lima`, `PasswordEncoder`, `@EnableScheduling`, registro de `InterceptorSesion` (`WebMvcConfigurer`) y filtro de cabeceras. | B10, B1, B17 |
+| `GlobalExceptionHandler` | Mapa `{timestamp, status, codigo, mensaje}` | Extiende `ResponseEntityExceptionHandler` y devuelve `ProblemDetail` (RFC 9457). | API v2 |
+| `ExpedienteRepositoryImpl.guardar` | Borraba y reinsertaba actuaciones y derivaciones. | Solo inserta las nuevas (historial append-only). | B8 (adelantado, necesario para `UNIQUE`) |
+
+## 3. Cambios de esquema
+
+| Tabla | Cambio | Hallazgo |
+|---|---|---|
+| `expedientes` | Columna `version` (`@Version`, bloqueo optimista). | B4 |
+| `derivaciones` | `numero_proveido` `NOT NULL UNIQUE`. | B3 |
+| `contador_proveido` | Tabla nueva (`anio` PK, `ultimo_numero`). | B3 |
+| `usuarios` | Columna `clave_hash` (BCrypt, 60 caracteres). | B2 |
+| `documentos_adjuntos` | Columna `contenido_simulado` (bytes del documento ficticio). | C1 |
+
+## 4. Cambios de ruta
+
+| Antes | Después | Motivo |
+|---|---|---|
+| `POST /api/notificaciones/simular-fallo` (pública) | `POST /api/demo/simular-fallo` (perfil `demo` + Jefatura) | B2b |
+| `/h2-console` siempre activa | Solo con el perfil `dev` | B2b |
+
+## 5. Pendiente de actualizar en los diagramas
+
+- **09 Clases de diseño:** las seis clases nuevas, el parámetro `momento` en `IEstadoExpediente`, `version` en `Expediente` y los métodos nuevos de los puertos.
+- **15 Secuencia CU03:** `autorizar` antes de abrir la transacción; `siguienteNumeroProveido` con bloqueo; `alt` de versión desactualizada (409); publicación a observadores después del commit.
+- **16 Componentes / 17 Arquitectura web:** `InterceptorSesion` y filtro de cabeceras delante de los controladores.
+- **05 / 07:** contador de proveídos y `Pagina<T>` en los puertos.
