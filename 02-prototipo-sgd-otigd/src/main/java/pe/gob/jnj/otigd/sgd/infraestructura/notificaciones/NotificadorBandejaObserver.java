@@ -41,7 +41,7 @@ public class NotificadorBandejaObserver implements IObservadorDerivacion {
                 false,
                 "EN_PROCESO",
                 0
-        );
+        ).asociarProveido(der.getNumeroProveido());
 
         notificador.notificar(notificacion);
     }

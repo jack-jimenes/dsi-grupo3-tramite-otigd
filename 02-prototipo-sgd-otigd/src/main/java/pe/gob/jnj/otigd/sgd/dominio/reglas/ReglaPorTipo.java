@@ -9,6 +9,21 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.Rol;
  */
 public class ReglaPorTipo implements IReglaDerivacion {
 
+    private final CalendarioLaboral calendario;
+
+    public ReglaPorTipo() {
+        this(CalendarioLaboral.sinFeriados());
+    }
+
+    public ReglaPorTipo(CalendarioLaboral calendario) {
+        this.calendario = calendario;
+    }
+
+    @Override
+    public CalendarioLaboral getCalendarioLaboral() {
+        return calendario;
+    }
+
     @Override
     public String getNombreEstrategia() {
         return "ReglaPorTipo";

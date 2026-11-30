@@ -8,6 +8,9 @@ public enum Prioridad {
     URGENTE(1, "Urgente (hasta 1 día hábil)"),
     NORMAL(2, "Normal (hasta 2 días hábiles)");
 
+    /** Mayor plazo admitido por cualquier prioridad; límite de validación del formulario de proveído. */
+    public static final int PLAZO_MAXIMO_GLOBAL_DIAS = 2;
+
     private final int plazoMaximoDias;
     private final String etiqueta;
 

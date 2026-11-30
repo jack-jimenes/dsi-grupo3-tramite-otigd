@@ -1,9 +1,11 @@
+# Perfil de despliegue con PostgreSQL 15 (Docker Compose). Las credenciales no tienen valor por defecto:
+# se leen de variables de entorno (archivo .env, ver .env.example) y la aplicación no arranca si faltan.
 spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:bd_tramite_jnj}
     driver-class-name: org.postgresql.Driver
-    username: ${DB_USER:sgd_otigd}
-    password: ${DB_PASSWORD:sgd_otigd_2026}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update

@@ -33,8 +33,12 @@ import pe.gob.jnj.otigd.sgd.dominio.reglas.ReglaPorTipo;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.SelectorEstrategiaDerivacion;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.BandejaDestinatario;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.NotificadorAsincrono;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.support.TransactionOperations;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -61,11 +65,43 @@ import static org.mockito.Mockito.when;
  */
 class CajaBlancaCoberturaTest {
 
+    private static final LocalDateTime MOMENTO = LocalDateTime.of(2026, 11, 20, 9, 0);
+    private static final Clock RELOJ_FIJO = Clock.fixed(Instant.parse("2026-11-26T15:00:00Z"), ZoneId.of("America/Lima"));
+
     private final Equipo eqSis = new Equipo("SISTEMAS", "Sistemas", "SIS");
     private final Equipo eqSeg = new Equipo("INFRA_SEG", "Infraestructura y Seguridad", "ISI");
     private final Usuario actor = new Usuario("mesa.partes", "Lucía Mendoza", "mesa@jnj.gob.pe", Rol.OPERADOR_MESA_PARTES, null);
     private final Usuario destSis = new Usuario("esp.sistemas", "Valeria Torres", "vtorres@jnj.gob.pe", Rol.EQUIPO_OTIGD, eqSis);
     private final Usuario destSeg = new Usuario("esp.seguridad", "Diego Salazar", "dsalazar@jnj.gob.pe", Rol.EQUIPO_OTIGD, eqSeg);
+
+    private static final BCryptPasswordEncoder ENCODER = new BCryptPasswordEncoder(4);
+
+    private static AuthService nuevoAuthService(IExpedienteRepository repo, IBitacora bitacora, Clock clock) {
+        return new AuthService(repo, bitacora, clock, ENCODER, 15, 5, 10);
+    }
+
+    /** Reloj de prueba que avanza bajo control del test (reemplaza al antiguo hook setUltimaActividadParaPrueba). */
+    static final class RelojAjustable extends Clock {
+        private Instant instante;
+        private final ZoneId zona;
+
+        RelojAjustable(Instant inicio) {
+            this(inicio, ZoneId.of("America/Lima"));
+        }
+
+        private RelojAjustable(Instant inicio, ZoneId zona) {
+            this.instante = inicio;
+            this.zona = zona;
+        }
+
+        void avanzar(Duration d) {
+            instante = instante.plus(d);
+        }
+
+        @Override public ZoneId getZone() { return zona; }
+        @Override public Clock withZone(ZoneId z) { return new RelojAjustable(instante, z); }
+        @Override public Instant instant() { return instante; }
+    }
 
     private Expediente nuevoExp(String codigoTipo, String codigoEstado) {
         return new Expediente(
@@ -94,47 +130,47 @@ class CajaBlancaCoberturaTest {
         DatosProveido prov = new DatosProveido(destSis, null, "Evaluación", Prioridad.NORMAL, "Revisar", 2, true);
         Plazo plazo = new Plazo(LocalDate.of(2026, 11, 24), 2);
 
-        assertThatThrownBy(() -> exp.resolver("No aplica", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.subsanar(actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.resolver("No aplica", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.subsanar(actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
 
-        exp.derivar(prov, plazo, actor, "PROV-1");
+        exp.derivar(prov, plazo, actor, "PROV-1", MOMENTO);
         assertThat(exp.getEstadoActual()).isInstanceOf(EstadoEnTramite.class);
 
         // Reasignación dentro de En trámite
         DatosProveido reasignacion = new DatosProveido(destSeg, null, "Apoyo", Prioridad.URGENTE, "Reasignar", 1, true);
-        exp.derivar(reasignacion, plazo, actor, "PROV-2");
+        exp.derivar(reasignacion, plazo, actor, "PROV-2", MOMENTO);
         assertThat(exp.getCodigoEstado()).isEqualTo("EN_TRAMITE");
 
         // En trámite -> Observado -> Registrado
-        assertThatThrownBy(() -> exp.subsanar(actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        exp.observar("Falta firma", actor);
+        assertThatThrownBy(() -> exp.subsanar(actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        exp.observar("Falta firma", actor, MOMENTO);
         assertThat(exp.getEstadoActual()).isInstanceOf(EstadoObservado.class);
-        assertThatThrownBy(() -> exp.derivar(prov, plazo, actor, "PROV-3")).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.observar("Otra", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.resolver("Cerrar", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.derivar(prov, plazo, actor, "PROV-3", MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.observar("Otra", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.resolver("Cerrar", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
 
-        exp.subsanar(actor);
+        exp.subsanar(actor, MOMENTO);
         assertThat(exp.getEstadoActual()).isInstanceOf(EstadoRegistrado.class);
 
         // Registrado -> En trámite -> Resuelto (estado final)
-        exp.derivar(prov, plazo, actor, "PROV-4");
-        exp.resolver("Atendido satisfactoriamente", actor);
+        exp.derivar(prov, plazo, actor, "PROV-4", MOMENTO);
+        exp.resolver("Atendido satisfactoriamente", actor, MOMENTO);
         assertThat(exp.getEstadoActual()).isInstanceOf(EstadoResuelto.class);
-        assertThatThrownBy(() -> exp.derivar(prov, plazo, actor, "PROV-5")).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.observar("Obs", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.resolver("Dup", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> exp.subsanar(actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.derivar(prov, plazo, actor, "PROV-5", MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.observar("Obs", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.resolver("Dup", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> exp.subsanar(actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
     }
 
     @Test
     @DisplayName("CB02: Cobertura de ramas inválidas en observación/resolución vacía y FabricaEstadoExpediente")
     void cb02_ramasValidacionMotivosYFabrica() {
         Expediente expReg = nuevoExp("CAMBIO_SOFTWARE", "REGISTRADO");
-        assertThatThrownBy(() -> expReg.observar("  ", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> expReg.observar("  ", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
 
         Expediente expTra = nuevoExp("CAMBIO_SOFTWARE", "EN_TRAMITE");
-        assertThatThrownBy(() -> expTra.observar("", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
-        assertThatThrownBy(() -> expTra.resolver(" ", actor)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> expTra.observar("", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
+        assertThatThrownBy(() -> expTra.resolver(" ", actor, MOMENTO)).isInstanceOf(TransicionEstadoInvalidaException.class);
 
         assertThatThrownBy(() -> FabricaEstadoExpediente.desdeCodigo(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> FabricaEstadoExpediente.desdeCodigo("OTRO")).isInstanceOf(IllegalArgumentException.class);
@@ -180,6 +216,9 @@ class CajaBlancaCoberturaTest {
                 .isInstanceOf(ReglaDerivacionException.class);
         assertThatThrownBy(() -> regla.validar(exp, new DatosProveido(destSis, null, "T", Prioridad.NORMAL, "I", 1, false)))
                 .isInstanceOf(ReglaDerivacionException.class);
+        assertThatThrownBy(() -> regla.validar(exp, new DatosProveido(destSis, null, "T", Prioridad.NORMAL, "I", -1, true)))
+                .isInstanceOf(ReglaDerivacionException.class)
+                .hasMessageContaining("negativo");
     }
 
     @Test
@@ -187,7 +226,7 @@ class CajaBlancaCoberturaTest {
     void cb05_falloPersistenciaNoDisparaObserver() {
         IExpedienteRepository repo = mock(IExpedienteRepository.class);
         IBitacora bitacora = mock(IBitacora.class);
-        AuthService authService = new AuthService(repo, bitacora, Clock.systemDefaultZone());
+        AuthService authService = nuevoAuthService(repo, bitacora, RELOJ_FIJO);
         SelectorEstrategiaDerivacion selector = new SelectorEstrategiaDerivacion(List.of(new ReglaPorTipo(), new ReglaPorPrioridad()));
         PublicadorEventosDerivacion publicador = mock(PublicadorEventosDerivacion.class);
 
@@ -196,7 +235,8 @@ class CajaBlancaCoberturaTest {
         when(repo.buscarUsuarioPorUsername("esp.sistemas")).thenReturn(Optional.of(destSis));
         when(repo.guardar(any())).thenThrow(new RuntimeException("Error simulado de base de datos"));
 
-        DerivacionService service = new DerivacionService(repo, authService, selector, publicador, Clock.systemDefaultZone());
+        DerivacionService service = new DerivacionService(repo, authService, selector, publicador, RELOJ_FIJO,
+                TransactionOperations.withoutTransaction(), bitacora);
         DerivacionService.SolicitudDerivacionCommand cmd = new DerivacionService.SolicitudDerivacionCommand(
                 "USUARIO", "esp.sistemas", "Evaluación", Prioridad.NORMAL, "Indicaciones", 2, true
         );
@@ -206,6 +246,8 @@ class CajaBlancaCoberturaTest {
                 .hasMessageContaining("Error simulado");
 
         verify(publicador, never()).notificarObservadores(any(EventoExpedienteDerivado.class));
+        verify(bitacora).registrar(org.mockito.ArgumentMatchers.argThat((RegistroAuditoria r) ->
+                "DERIVACION_FALLIDA".equals(r.getAccion()) && r.getDetalle().contains("Error simulado")));
     }
 
     @Test
@@ -214,14 +256,18 @@ class CajaBlancaCoberturaTest {
         IExpedienteRepository repo = mock(IExpedienteRepository.class);
         IBitacora bitacora = mock(IBitacora.class);
         when(repo.buscarUsuarioPorUsername("mesa.partes")).thenReturn(Optional.of(actor));
+        when(repo.obtenerHashClave("mesa.partes")).thenReturn(Optional.of(ENCODER.encode("Clave#Prueba1")));
 
-        Clock clock = Clock.fixed(Instant.parse("2026-11-26T15:00:00Z"), ZoneId.of("UTC"));
-        AuthService authService = new AuthService(repo, bitacora, clock);
-        AuthService.SesionActiva sesion = authService.autenticar("mesa.partes", "otigd2026", "127.0.0.1");
+        RelojAjustable reloj = new RelojAjustable(Instant.parse("2026-11-26T15:00:00Z"));
+        AuthService authService = nuevoAuthService(repo, bitacora, reloj);
+        AuthService.SesionActiva sesion = authService.autenticar("mesa.partes", "Clave#Prueba1", "127.0.0.1");
 
-        // Simular última actividad 16 minutos atrás
-        sesion.setUltimaActividadParaPrueba(LocalDateTime.now(clock).minusMinutes(16));
+        // A los 14 min sigue vigente; la validación renueva la actividad
+        reloj.avanzar(Duration.ofMinutes(14));
+        assertThat(authService.validarSesion(sesion.getToken(), "127.0.0.1")).isSameAs(actor);
 
+        // 15 min sin actividad desde la última validación: expira
+        reloj.avanzar(Duration.ofMinutes(15));
         assertThatThrownBy(() -> authService.validarSesion(sesion.getToken(), "127.0.0.1"))
                 .isInstanceOf(SesionInvalidaException.class)
                 .hasMessageContaining("15 minutos");
@@ -243,7 +289,7 @@ class CajaBlancaCoberturaTest {
             return inv.getArgument(0);
         });
 
-        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 3);
+        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 3, 0L, 5, 50, RELOJ_FIJO);
         Notificacion notif = new Notificacion(
                 null, "EXP-1", "Mesa", "Sistemas", "SISTEMAS",
                 Prioridad.NORMAL, 2, LocalDate.now(), "Msg", LocalDateTime.now(), false, "EN_PROCESO", 0
@@ -266,10 +312,23 @@ class CajaBlancaCoberturaTest {
         assertThat(porVencer.estaVencido(hoy)).isFalse();
         assertThat(vencido.estaVencido(hoy)).isTrue();
 
-        DocumentoAdjunto valido = new DocumentoAdjunto("a.pdf", 1.2, "f".repeat(64));
-        DocumentoAdjunto invalido = new DocumentoAdjunto("b.pdf", 1.2, "corto");
+        // Vector de prueba FIPS 180-2: SHA-256("abc")
+        String sha256Abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        byte[] abc = "abc".getBytes(StandardCharsets.UTF_8);
+        assertThat(DocumentoAdjunto.calcularHash(abc)).isEqualTo(sha256Abc);
+
+        DocumentoAdjunto valido = new DocumentoAdjunto("a.pdf", 1.2, sha256Abc, abc);
+        DocumentoAdjunto validoMayusculas = new DocumentoAdjunto("a.pdf", 1.2, sha256Abc.toUpperCase(), abc);
+        DocumentoAdjunto alterado = new DocumentoAdjunto("a.pdf", 1.2, sha256Abc, "abd".getBytes(StandardCharsets.UTF_8));
+        DocumentoAdjunto hashMalFormado = new DocumentoAdjunto("b.pdf", 1.2, "corto", abc);
+        DocumentoAdjunto sinContenido = new DocumentoAdjunto("c.pdf", 1.2, sha256Abc);
         assertThat(valido.verificarIntegridad()).isTrue();
-        assertThat(invalido.verificarIntegridad()).isFalse();
+        assertThat(validoMayusculas.verificarIntegridad()).isTrue();
+        assertThat(alterado.verificarIntegridad()).isFalse();
+        assertThat(hashMalFormado.verificarIntegridad()).isFalse();
+        assertThat(sinContenido.verificarIntegridad()).isFalse();
+        assertThat(DocumentoAdjunto.desdeContenido("d.pdf", 0.1, abc).verificarIntegridad()).isTrue();
+        assertThatThrownBy(() -> DocumentoAdjunto.calcularHash((byte[]) null)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

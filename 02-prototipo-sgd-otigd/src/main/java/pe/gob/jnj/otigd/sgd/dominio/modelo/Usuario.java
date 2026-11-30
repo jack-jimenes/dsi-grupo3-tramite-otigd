@@ -15,11 +15,18 @@ public class Usuario {
         this.equipo = equipo;
     }
 
+    /**
+     * RBAC del prototipo (RNF01): derivar según rol; bitácora y simulación de fallos solo para Jefatura OTIGD.
+     */
     public boolean tienePermiso(String accion) {
-        if ("DERIVAR".equalsIgnoreCase(accion)) {
-            return rol != null && rol.puedeDerivar();
+        if (rol == null || accion == null) {
+            return false;
         }
-        return rol != null;
+        return switch (accion.toUpperCase()) {
+            case "DERIVAR" -> rol.puedeDerivar();
+            case "CONSULTAR_BITACORA", "SIMULAR_FALLO" -> rol == Rol.JEFATURA_OTIGD;
+            default -> true;
+        };
     }
 
     public String getUsername() {

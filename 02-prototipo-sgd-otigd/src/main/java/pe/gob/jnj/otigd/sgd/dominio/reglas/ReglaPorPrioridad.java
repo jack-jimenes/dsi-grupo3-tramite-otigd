@@ -8,6 +8,21 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.Expediente;
  */
 public class ReglaPorPrioridad implements IReglaDerivacion {
 
+    private final CalendarioLaboral calendario;
+
+    public ReglaPorPrioridad() {
+        this(CalendarioLaboral.sinFeriados());
+    }
+
+    public ReglaPorPrioridad(CalendarioLaboral calendario) {
+        this.calendario = calendario;
+    }
+
+    @Override
+    public CalendarioLaboral getCalendarioLaboral() {
+        return calendario;
+    }
+
     @Override
     public String getNombreEstrategia() {
         return "ReglaPorPrioridad";

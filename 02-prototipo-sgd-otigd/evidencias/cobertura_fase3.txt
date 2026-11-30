@@ -1,0 +1,35 @@
+Cobertura JaCoCo 0.8.13 - Fase 3 (estado final de la rama, incluye pruebas de rendimiento y actuator)
+========================================================================
+Fecha de ejecución : 2026-11-30 12:21:53 -0500
+Código medido      : commit b0dee (rama bastian/mejoras-backend)
+Comando            : mvn -B clean verify (la misma orden que ejecuta CI)  (Temurin 17.0.21, H2 en memoria)
+Resultado suite    : 79 pruebas, 0 fallos, 0 errores, 0 omitidas
+Fuente             : target/site/jacoco/jacoco.csv (y index.html)
+
+Totales
+-------
+Contador       Cubiertos   Total   Cobertura
+Instrucciones       7754    8110     95.61 %
+Ramas                321     444     72.30 %
+Líneas              1656    1724     96.06 %
+Métodos              589     614     95.93 %
+
+Línea base (informe final y Fase 1, commit d7c14 en main): 84.76 % de instrucciones (4187/4940),
+87.84 % de líneas (1069/1217) y 65.94 % de ramas (151/229), con 27 pruebas.
+
+Por paquete
+-----------
+Paquete                                             Instr.     Ramas    Líneas
+sgd                                                37.50 %       n/a   33.33 %
+sgd.aplicacion                                     94.06 %   69.79 %   96.96 %
+sgd.configuracion                                  98.89 %   78.57 %   98.33 %
+sgd.dominio.estado                                 94.67 %   78.95 %   95.56 %
+sgd.dominio.eventos                                99.41 %   83.33 %  100.00 %
+sgd.dominio.modelo                                 94.36 %   72.00 %   94.14 %
+sgd.dominio.puertos                               100.00 %       n/a  100.00 %
+sgd.dominio.reglas                                 87.28 %   66.13 %   90.59 %
+sgd.infraestructura.auditoria                      93.79 %   75.00 %   97.37 %
+sgd.infraestructura.notificaciones                 96.80 %   89.29 %   94.87 %
+sgd.infraestructura.persistencia                   97.23 %   86.54 %   97.02 %
+sgd.infraestructura.simulados                     100.00 %       n/a  100.00 %
+sgd.presentacion                                   96.18 %   60.98 %   97.74 %

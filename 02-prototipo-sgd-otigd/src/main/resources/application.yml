@@ -4,8 +4,11 @@ server:
 spring:
   application:
     name: sgd-otigd-api
+  profiles:
+    # Sin perfil explícito (mvn spring-boot:run, pruebas) se activa "demo". Docker usa SPRING_PROFILES_ACTIVE=postgres.
+    default: demo
   datasource:
-    url: jdbc:h2:mem:sgd_otigd;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    url: jdbc:h2:mem:sgd_otigd;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;LOCK_TIMEOUT=10000
     driver-class-name: org.h2.Driver
     username: sa
     password:
@@ -18,14 +21,78 @@ spring:
         format_sql: true
   h2:
     console:
-      enabled: true
-      path: /h2-console
+      enabled: false
+
+springdoc:
+  # La documentación OpenAPI solo se publica con el perfil dev.
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  # Solo se expone /actuator/health (HEALTHCHECK del contenedor), sin detalles internos.
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
 
 sgd:
+  zona-horaria: America/Lima
   sesion:
     minutos-inactividad: 15
+    purga-ms: 60000
+  auth:
+    max-intentos-fallidos: 5
+    minutos-bloqueo: 10
   notificacion:
     max-reintentos: 3
+    backoff-inicial-ms: 100   # espera 100, 200, 400 ms entre reintentos
+    reproceso-ms: 30000       # cada cuánto se reprocesa la cola de reintentos
+    max-reprocesos: 5         # reprocesos adicionales antes de descartar y auditar
+    lote-reproceso: 50
   concurrencia:
     core-pool-size: 10
     max-pool-size: 50
+    espera-apagado-s: 10
+  calendario:
+    # Feriados nacionales (D. Leg. 713 y modificatorias; incluye 7 jun, 23 jul, 6 ago y 9 dic).
+    # Los días no laborables que el Ejecutivo decrete para el sector público se agregan aquí.
+    feriados:
+      # 2026
+      - 2026-01-01  # Año Nuevo
+      - 2026-04-02  # Jueves Santo
+      - 2026-04-03  # Viernes Santo
+      - 2026-05-01  # Día del Trabajo
+      - 2026-06-07  # Batalla de Arica y Día de la Bandera
+      - 2026-06-29  # San Pedro y San Pablo
+      - 2026-07-23  # Día de la Fuerza Aérea del Perú
+      - 2026-07-28  # Fiestas Patrias
+      - 2026-07-29  # Fiestas Patrias
+      - 2026-08-06  # Batalla de Junín
+      - 2026-08-30  # Santa Rosa de Lima
+      - 2026-10-08  # Combate de Angamos
+      - 2026-11-01  # Todos los Santos
+      - 2026-12-08  # Inmaculada Concepción
+      - 2026-12-09  # Batalla de Ayacucho
+      - 2026-12-25  # Navidad
+      # 2027
+      - 2027-01-01  # Año Nuevo
+      - 2027-03-25  # Jueves Santo
+      - 2027-03-26  # Viernes Santo
+      - 2027-05-01  # Día del Trabajo
+      - 2027-06-07  # Batalla de Arica y Día de la Bandera
+      - 2027-06-29  # San Pedro y San Pablo
+      - 2027-07-23  # Día de la Fuerza Aérea del Perú
+      - 2027-07-28  # Fiestas Patrias
+      - 2027-07-29  # Fiestas Patrias
+      - 2027-08-06  # Batalla de Junín
+      - 2027-08-30  # Santa Rosa de Lima
+      - 2027-10-08  # Combate de Angamos
+      - 2027-11-01  # Todos los Santos
+      - 2027-12-08  # Inmaculada Concepción
+      - 2027-12-09  # Batalla de Ayacucho
+      - 2027-12-25  # Navidad

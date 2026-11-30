@@ -27,3 +27,6 @@ node_modules/
 .venv/
 __pycache__/
 *.pyc
+
+# Variables de entorno locales con credenciales; solo se versiona .env.example
+.env

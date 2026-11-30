@@ -20,12 +20,15 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.UnidadSolicitante;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.IExpedienteRepository;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 /**
  * Carga inicial de datos ficticios del escenario académico OTIGD - JNJ (Ley 29733: sin datos personales reales).
+ * Las claves de los usuarios demo se guardan solo como hash BCrypt; las claves en claro figuran en el README.
  */
 @Component
 public class DatosSemillaInicializador implements ApplicationRunner {
@@ -34,16 +37,19 @@ public class DatosSemillaInicializador implements ApplicationRunner {
     private final UsuarioJpaRepository usuarioJpa;
     private final ExpedienteJpaRepository expedienteJpa;
     private final IExpedienteRepository repositorio;
+    private final Clock clock;
 
     public DatosSemillaInicializador(
             EquipoJpaRepository equipoJpa,
             UsuarioJpaRepository usuarioJpa,
             ExpedienteJpaRepository expedienteJpa,
-            IExpedienteRepository repositorio) {
+            IExpedienteRepository repositorio,
+            Clock clock) {
         this.equipoJpa = equipoJpa;
         this.usuarioJpa = usuarioJpa;
         this.expedienteJpa = expedienteJpa;
         this.repositorio = repositorio;
+        this.clock = clock;
     }
 
     @Override
@@ -56,27 +62,27 @@ public class DatosSemillaInicializador implements ApplicationRunner {
         EquipoEntity eqInfraSeg = equipoJpa.save(new EquipoEntity("INFRA_SEG", "Infraestructura y Seguridad de la Información", "ISI"));
         EquipoEntity eqSoporte = equipoJpa.save(new EquipoEntity("SOPORTE", "Soporte Técnico", "SOP"));
 
-        UsuarioEntity opMesa = usuarioJpa.save(new UsuarioEntity(
-                "mesa.partes", "Lucía Mendoza Paredes (Mesa de Partes)",
-                "mesa.partes@jnj-simulado.gob.pe", Rol.OPERADOR_MESA_PARTES, null));
-        UsuarioEntity jefeOtigd = usuarioJpa.save(new UsuarioEntity(
-                "jefatura.otigd", "Carlos Huamán Quispe (Jefe OTIGD)",
-                "jefatura.otigd@jnj-simulado.gob.pe", Rol.JEFATURA_OTIGD, null));
-        UsuarioEntity espSistemas = usuarioJpa.save(new UsuarioEntity(
-                "esp.sistemas", "Valeria Torres Vega (Esp. Sistemas)",
-                "vtorres@jnj-simulado.gob.pe", Rol.EQUIPO_OTIGD, eqSistemas));
-        UsuarioEntity espSeguridad = usuarioJpa.save(new UsuarioEntity(
-                "esp.seguridad", "Diego Salazar Rojas (Esp. Seguridad)",
-                "dsalazar@jnj-simulado.gob.pe", Rol.EQUIPO_OTIGD, eqInfraSeg));
-        usuarioJpa.save(new UsuarioEntity(
-                "esp.soporte", "Marco Ríos Cárdenas (Esp. Soporte)",
-                "mrios@jnj-simulado.gob.pe", Rol.EQUIPO_OTIGD, eqSoporte));
-        usuarioJpa.save(new UsuarioEntity(
-                "unidad.solicitante", "Dirección de Selección y Nombramiento (Solicitante)",
-                "dsn.solicitudes@jnj-simulado.gob.pe", Rol.UNIDAD_SOLICITANTE, null));
+        UsuarioEntity opMesa = usuario("mesa.partes", "Lucía Mendoza Paredes (Mesa de Partes)",
+                "mesa.partes@jnj-simulado.gob.pe", Rol.OPERADOR_MESA_PARTES, null,
+                "$2a$10$C11IzryinM4DhJzstyYBwewjdFaTLXqiKqhi2HhvffHtqp74PbP5G");
+        UsuarioEntity jefeOtigd = usuario("jefatura.otigd", "Carlos Huamán Quispe (Jefe OTIGD)",
+                "jefatura.otigd@jnj-simulado.gob.pe", Rol.JEFATURA_OTIGD, null,
+                "$2a$10$6Bacj8dSV0F8/sizgMgNzeOs8bNT2D2Vd/sWY1qaraZBguH24/5Ga");
+        UsuarioEntity espSistemas = usuario("esp.sistemas", "Valeria Torres Vega (Esp. Sistemas)",
+                "vtorres@jnj-simulado.gob.pe", Rol.EQUIPO_OTIGD, eqSistemas,
+                "$2a$10$qbFhYn2Y20B/H7AQJ5zHOOFXJq8kuCDYE9R9zxBjmidxTL0ZY62Yi");
+        UsuarioEntity espSeguridad = usuario("esp.seguridad", "Diego Salazar Rojas (Esp. Seguridad)",
+                "dsalazar@jnj-simulado.gob.pe", Rol.EQUIPO_OTIGD, eqInfraSeg,
+                "$2a$10$mps0CrLC.DId8tHkEO6JLewqzWjqzHwo44f9hTpRij.Opy3vArAMC");
+        usuario("esp.soporte", "Marco Ríos Cárdenas (Esp. Soporte)",
+                "mrios@jnj-simulado.gob.pe", Rol.EQUIPO_OTIGD, eqSoporte,
+                "$2a$10$GbIRJOHeqas4oB7FpEW5HuHkZw6.joCLXpDoc.7IFRPCayQTQr3aW");
+        usuario("unidad.solicitante", "Dirección de Selección y Nombramiento (Solicitante)",
+                "dsn.solicitudes@jnj-simulado.gob.pe", Rol.UNIDAD_SOLICITANTE, null,
+                "$2a$10$Bf2/MWmaRo7acr0y9J0e4Oe.XqKDxhm9vSI4bmw8b1/C/pgVRXzSG");
 
-        String hashDemo = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
-        LocalDate hoy = LocalDate.now();
+        LocalDate hoy = LocalDate.now(clock);
+        LocalDateTime ahora = LocalDateTime.now(clock);
 
         Usuario jefeDom = toUsuario(jefeOtigd);
         Usuario sisDom = toUsuario(espSistemas);
@@ -96,11 +102,12 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 null,
                 null,
-                List.of(new DocumentoAdjunto("informe_tecnico_001.pdf", 1.8, hashDemo)),
-                List.of(new Actuacion(LocalDateTime.now().minusDays(1), "Expediente registrado y clasificado en Mesa de Partes", "Registrado", opMesa.getNombreCompleto())),
+                List.of(adjunto("informe_tecnico_001.pdf", 1.8)),
+                List.of(new Actuacion(ahora.minusDays(1), "Expediente registrado y clasificado en Mesa de Partes", "Registrado", opMesa.getNombreCompleto())),
                 List.of()
         );
 
+        String proveidoSemilla = repositorio.siguienteNumeroProveido(hoy.getYear());
         Expediente exp2 = new Expediente(
                 "EXP-2026-0002",
                 "Evaluación de ampliación de capacidad de almacenamiento de respaldo nocturno",
@@ -114,14 +121,14 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 new Plazo(hoy.plusDays(1), 1),
                 null,
                 null,
-                List.of(new DocumentoAdjunto("requerimiento_storage.pdf", 2.4, hashDemo)),
+                List.of(adjunto("requerimiento_storage.pdf", 2.4)),
                 List.of(
-                        new Actuacion(LocalDateTime.now().minusDays(2), "Expediente registrado en Mesa de Partes", "Registrado", opMesa.getNombreCompleto()),
-                        new Actuacion(LocalDateTime.now().minusDays(1), "Derivado (PROV-2026-0001) a Valeria Torres Vega", "En trámite", jefeDom.getNombreCompleto())
+                        new Actuacion(ahora.minusDays(2), "Expediente registrado en Mesa de Partes", "Registrado", opMesa.getNombreCompleto()),
+                        new Actuacion(ahora.minusDays(1), "Derivado (" + proveidoSemilla + ") a Valeria Torres Vega", "En trámite", jefeDom.getNombreCompleto())
                 ),
                 List.of(new Derivacion(
-                        "PROV-2026-0001",
-                        LocalDateTime.now().minusDays(1),
+                        proveidoSemilla,
+                        ahora.minusDays(1),
                         "Evaluación técnica de infraestructura",
                         "Revisar compatibilidad con servidor de respaldos",
                         1,
@@ -146,8 +153,8 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 null,
                 null,
-                List.of(new DocumentoAdjunto("auditoria_sgsi_2026.pdf", 3.1, hashDemo)),
-                List.of(new Actuacion(LocalDateTime.now().minusHours(3), "Expediente registrado para evaluación de seguridad (ReglaPorTipo)", "Registrado", opMesa.getNombreCompleto())),
+                List.of(adjunto("auditoria_sgsi_2026.pdf", 3.1)),
+                List.of(new Actuacion(ahora.minusHours(3), "Expediente registrado para evaluación de seguridad (ReglaPorTipo)", "Registrado", opMesa.getNombreCompleto())),
                 List.of()
         );
 
@@ -164,10 +171,10 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 "Falta adjuntar memorando visado por la Dirección General.",
                 null,
-                List.of(new DocumentoAdjunto("solicitud_incompleta.pdf", 0.6, hashDemo)),
+                List.of(adjunto("solicitud_incompleta.pdf", 0.6)),
                 List.of(
-                        new Actuacion(LocalDateTime.now().minusDays(3), "Expediente registrado", "Registrado", opMesa.getNombreCompleto()),
-                        new Actuacion(LocalDateTime.now().minusDays(2), "Observado: Falta adjuntar memorando visado", "Observado", opMesa.getNombreCompleto())
+                        new Actuacion(ahora.minusDays(3), "Expediente registrado", "Registrado", opMesa.getNombreCompleto()),
+                        new Actuacion(ahora.minusDays(2), "Observado: Falta adjuntar memorando visado", "Observado", opMesa.getNombreCompleto())
                 ),
                 List.of()
         );
@@ -185,10 +192,10 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 new Plazo(hoy.minusDays(4), 1),
                 null,
                 "Certificados renovados y validados en ambiente de pruebas.",
-                List.of(new DocumentoAdjunto("acta_conformidad_cert.pdf", 1.1, hashDemo)),
+                List.of(adjunto("acta_conformidad_cert.pdf", 1.1)),
                 List.of(
-                        new Actuacion(LocalDateTime.now().minusDays(5), "Expediente registrado", "Registrado", opMesa.getNombreCompleto()),
-                        new Actuacion(LocalDateTime.now().minusDays(4), "Resuelto: Certificados renovados", "Resuelto", segDom.getNombreCompleto())
+                        new Actuacion(ahora.minusDays(5), "Expediente registrado", "Registrado", opMesa.getNombreCompleto()),
+                        new Actuacion(ahora.minusDays(4), "Resuelto: Certificados renovados", "Resuelto", segDom.getNombreCompleto())
                 ),
                 List.of()
         );
@@ -198,6 +205,18 @@ public class DatosSemillaInicializador implements ApplicationRunner {
         repositorio.guardar(exp3);
         repositorio.guardar(exp4);
         repositorio.guardar(exp5);
+    }
+
+    private UsuarioEntity usuario(String username, String nombre, String correo, Rol rol, EquipoEntity equipo, String claveHash) {
+        UsuarioEntity u = new UsuarioEntity(username, nombre, correo, rol, equipo);
+        u.setClaveHash(claveHash);
+        return usuarioJpa.save(u);
+    }
+
+    private static DocumentoAdjunto adjunto(String nombre, double tamanoMB) {
+        byte[] contenido = ("Contenido simulado del documento ficticio " + nombre + " (escenario académico OTIGD-JNJ)")
+                .getBytes(StandardCharsets.UTF_8);
+        return DocumentoAdjunto.desdeContenido(nombre, tamanoMB, contenido);
     }
 
     private Equipo toEquipo(EquipoEntity e) {

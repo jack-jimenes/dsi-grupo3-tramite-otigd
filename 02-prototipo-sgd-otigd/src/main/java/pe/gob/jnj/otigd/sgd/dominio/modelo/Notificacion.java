@@ -20,6 +20,7 @@ public class Notificacion {
     private boolean leido;
     private String estadoEntrega;
     private int intentos;
+    private String numeroProveido;
 
     public Notificacion(
             Long id,
@@ -48,6 +49,18 @@ public class Notificacion {
         this.leido = leido;
         this.estadoEntrega = estadoEntrega;
         this.intentos = intentos;
+    }
+
+    /**
+     * Vincula la notificación con el proveído que la originó (consulta de estado de entrega por número de proveído).
+     */
+    public Notificacion asociarProveido(String numeroProveido) {
+        this.numeroProveido = numeroProveido;
+        return this;
+    }
+
+    public String getNumeroProveido() {
+        return numeroProveido;
     }
 
     public void marcarLeida() {

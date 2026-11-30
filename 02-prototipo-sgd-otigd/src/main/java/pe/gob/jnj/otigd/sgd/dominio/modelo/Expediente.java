@@ -27,6 +27,7 @@ public class Expediente {
     private final List<DocumentoAdjunto> adjuntos;
     private final List<Actuacion> actuaciones;
     private final List<Derivacion> derivaciones;
+    private Long version;
 
     public Expediente(
             String identificador,
@@ -61,20 +62,20 @@ public class Expediente {
         this.derivaciones = new ArrayList<>(derivaciones != null ? derivaciones : List.of());
     }
 
-    public Derivacion derivar(DatosProveido proveido, Plazo plazoCalculado, Usuario actor, String numeroProveido) {
-        return estadoActual.derivar(this, proveido, plazoCalculado, actor, numeroProveido);
+    public Derivacion derivar(DatosProveido proveido, Plazo plazoCalculado, Usuario actor, String numeroProveido, LocalDateTime momento) {
+        return estadoActual.derivar(this, proveido, plazoCalculado, actor, numeroProveido, momento);
     }
 
-    public void observar(String motivo, Usuario actor) {
-        estadoActual.observar(this, motivo, actor);
+    public void observar(String motivo, Usuario actor, LocalDateTime momento) {
+        estadoActual.observar(this, motivo, actor, momento);
     }
 
-    public void resolver(String resultado, Usuario actor) {
-        estadoActual.resolver(this, resultado, actor);
+    public void resolver(String resultado, Usuario actor, LocalDateTime momento) {
+        estadoActual.resolver(this, resultado, actor, momento);
     }
 
-    public void subsanar(Usuario actor) {
-        estadoActual.subsanar(this, actor);
+    public void subsanar(Usuario actor, LocalDateTime momento) {
+        estadoActual.subsanar(this, actor, momento);
     }
 
     public void cambiarEstado(IEstadoExpediente nuevoEstado) {
@@ -94,9 +95,9 @@ public class Expediente {
         this.derivaciones.add(derivacion);
     }
 
-    public Actuacion agregarActuacion(String descripcion, Usuario actor) {
+    public Actuacion agregarActuacion(String descripcion, Usuario actor, LocalDateTime momento) {
         Actuacion act = new Actuacion(
-                LocalDateTime.now(),
+                momento,
                 descripcion,
                 getNombreEstado(),
                 actor != null ? actor.getNombreCompleto() : "Sistema"
@@ -156,4 +157,11 @@ public class Expediente {
     public List<DocumentoAdjunto> getAdjuntos() { return Collections.unmodifiableList(adjuntos); }
     public List<Actuacion> getActuaciones() { return Collections.unmodifiableList(actuaciones); }
     public List<Derivacion> getDerivaciones() { return Collections.unmodifiableList(derivaciones); }
+
+    /**
+     * Versión de concurrencia optimista del agregado (null si aún no se ha persistido).
+     */
+    public Long getVersion() { return version; }
+
+    public void asignarVersion(Long version) { this.version = version; }
 }

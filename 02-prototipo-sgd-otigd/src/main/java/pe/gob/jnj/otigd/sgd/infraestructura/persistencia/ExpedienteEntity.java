@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Prioridad;
 
 import java.time.LocalDate;
@@ -22,6 +23,9 @@ import java.util.List;
 public class ExpedienteEntity {
     @Id
     private String identificador;
+
+    @Version
+    private Long version;
     private String asunto;
     private LocalDate fechaRegistro;
 
@@ -38,11 +42,11 @@ public class ExpedienteEntity {
 
     private String estadoCodigo;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "responsable_usuario")
     private UsuarioEntity responsableUsuario;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "responsable_equipo")
     private EquipoEntity responsableEquipo;
 
@@ -51,17 +55,18 @@ public class ExpedienteEntity {
     private String motivoObservacion;
     private String resultadoAtencion;
 
-    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<DocumentoAdjuntoEntity> adjuntos = new ArrayList<>();
 
-    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("id ASC")
     private List<ActuacionEntity> actuaciones = new ArrayList<>();
 
-    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("id ASC")
     private List<DerivacionEntity> derivaciones = new ArrayList<>();
 
+    public Long getVersion() { return version; }
     public String getIdentificador() { return identificador; }
     public void setIdentificador(String identificador) { this.identificador = identificador; }
     public String getAsunto() { return asunto; }
