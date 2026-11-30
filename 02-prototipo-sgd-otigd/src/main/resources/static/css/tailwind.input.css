@@ -1,0 +1,389 @@
+/*
+ * Fuente de estilos del cliente web SGD-OTIGD.
+ * Se compila con Tailwind CSS v3.4 (standalone CLI) a css/app.css mediante ./build-css.sh.
+ * No edite app.css a mano: cambie este archivo o tailwind.config.js y recompile.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/public-sans-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('../fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+}
+
+/* ---------------------------------------------------------------------------
+ * Variables de diseño (design tokens). Los colores se declaran como canales RGB
+ * para que Tailwind pueda aplicar opacidad (bg-azul-900/80). Contrastes medidos
+ * contra blanco salvo indicación: ver docs/FRONTEND.md.
+ * ------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    /* Azul institucional (informe: #1F3864 / #2F5597) */
+    --c-azul-950: 24 44 79;      /* #182C4F  hover del primario */
+    --c-azul-900: 31 56 100;     /* #1F3864  cabecera, primario (blanco 11,6:1) */
+    --c-azul-700: 47 85 151;     /* #2F5597  enlaces, foco (7,3:1) */
+    --c-azul-200: 158 179 216;   /* #9EB3D8  texto sobre azul-900 (5,5:1) */
+    --c-azul-100: 222 230 243;   /* #DEE6F3  esqueletos, separadores */
+    --c-azul-050: 238 242 249;   /* #EEF2F9  fila seleccionada */
+
+    /* Neutros */
+    --c-tinta: 27 36 51;         /* #1B2433  texto principal (15,6:1) */
+    --c-tinta-2: 78 88 106;      /* #4E586A  texto secundario (7,2:1; 6,5:1 sobre fondo) */
+    --c-tinta-3: 125 135 154;    /* #7D879A  solo bordes de campos e iconos (3,6:1) */
+    --c-borde: 211 217 227;      /* #D3D9E3  separadores */
+    --c-borde-fuerte: 125 135 154; /* #7D879A  borde de campos (≥ 3:1, WCAG 1.4.11) */
+    --c-fondo: 242 244 247;      /* #F2F4F7 */
+    --c-papel: 255 255 255;      /* #FFFFFF */
+    --c-franja: 179 18 31;       /* #B3121F  franja institucional (decorativa) */
+
+    /* Semánticos: texto sobre su fondo */
+    --c-exito: 29 107 59;        /* #1D6B3B sobre #E7F2EB: 5,7:1 */
+    --c-exito-fondo: 231 242 235;
+    --c-aviso: 138 75 0;         /* #8A4B00 sobre #FCF1DE: 6,1:1 */
+    --c-aviso-fondo: 252 241 222;
+    --c-error: 163 38 42;        /* #A3262A sobre #FAE9E9: 6,2:1 */
+    --c-error-fondo: 250 233 233;
+    --c-info: 47 85 151;         /* #2F5597 sobre #EAF0F9: 6,4:1 */
+    --c-info-fondo: 234 240 249;
+
+    /* Espaciado (base 4 px), radios y sombras */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 32px;
+    --space-8: 48px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --shadow-1: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+    --shadow-2: 0 12px 32px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.08);
+
+    --alto-cabecera: 64px;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-fondo font-sans text-base text-tinta antialiased;
+    font-feature-settings: 'tnum' 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-azul-700));
+    outline-offset: 2px;
+  }
+
+  .sobre-azul :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  ::selection {
+    background: rgb(var(--c-azul-100));
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Componentes
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .codigo {
+    @apply font-mono;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+
+  .franja {
+    @apply h-[3px] bg-franja;
+  }
+
+  .salto {
+    @apply sr-only;
+  }
+  .salto:focus {
+    @apply not-sr-only fixed left-3 top-3 z-[60] rounded bg-papel px-4 py-2 text-sm font-semibold text-azul-900 shadow-2;
+  }
+
+  /* Botones */
+  .btn {
+    @apply inline-flex h-10 select-none items-center justify-center gap-2 whitespace-nowrap rounded px-4 text-sm font-semibold transition-colors duration-150;
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    @apply cursor-not-allowed opacity-55;
+  }
+  .btn-sm {
+    @apply h-8 px-3;
+  }
+  .btn-icono {
+    @apply h-10 w-10 px-0;
+  }
+  .btn-primario {
+    @apply bg-azul-900 text-white;
+  }
+  .btn-primario:not(:disabled):not([aria-disabled='true']):hover {
+    @apply bg-azul-950;
+  }
+  .btn-secundario {
+    @apply border border-borde-fuerte bg-papel text-azul-900;
+  }
+  .btn-secundario:not(:disabled):not([aria-disabled='true']):hover {
+    @apply bg-azul-50;
+  }
+  .btn-fantasma {
+    @apply text-azul-700;
+  }
+  .btn-fantasma:not(:disabled):hover {
+    @apply bg-azul-50;
+  }
+  .btn-peligro {
+    @apply border border-error bg-papel text-error;
+  }
+  .btn-peligro:not(:disabled):hover {
+    @apply bg-error-fondo;
+  }
+  .btn-cabecera {
+    @apply text-white;
+  }
+  .btn-cabecera:hover {
+    @apply bg-white/10;
+  }
+
+  .enlace {
+    @apply font-semibold text-azul-700 underline decoration-azul-200 underline-offset-2;
+  }
+  .enlace:hover {
+    @apply decoration-azul-700;
+  }
+
+  /* Campos de formulario */
+  .etiqueta {
+    @apply mb-1 block text-sm font-semibold text-tinta;
+  }
+  .campo {
+    @apply block h-10 w-full rounded border border-borde-fuerte bg-papel px-3 text-sm text-tinta;
+  }
+  textarea.campo {
+    @apply h-auto py-2 leading-5;
+  }
+  select.campo {
+    @apply pr-8;
+  }
+  .campo:focus {
+    @apply border-azul-700;
+    outline: 2px solid rgb(var(--c-azul-700) / 0.35);
+    outline-offset: 0;
+  }
+  .campo[aria-invalid='true'] {
+    @apply border-error;
+  }
+  .campo:disabled {
+    @apply cursor-not-allowed bg-fondo text-tinta-2;
+  }
+  .ayuda {
+    @apply mt-1 text-xs text-tinta-2;
+  }
+  .error-campo {
+    @apply mt-1 flex items-start gap-1 text-xs font-semibold text-error;
+  }
+
+  /* Cabecera */
+  .nav-enlace {
+    @apply flex items-center border-b-2 border-transparent px-3 text-sm font-semibold text-azul-200 transition-colors;
+  }
+  .nav-enlace:hover {
+    @apply text-white;
+  }
+  .nav-enlace[aria-current='page'] {
+    @apply border-white text-white;
+  }
+  .reloj {
+    @apply inline-flex h-8 items-center gap-1.5 rounded px-2 text-sm text-azul-200;
+  }
+  .reloj-alerta {
+    @apply bg-aviso-fondo font-semibold text-aviso;
+  }
+  .contador {
+    @apply absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-azul-900 bg-franja px-1 text-[11px] font-bold leading-none text-white;
+  }
+
+  /* Recorrido del expediente en la pantalla de acceso */
+  .ruta-parada {
+    @apply relative flex flex-col gap-0.5 pb-6 pl-8;
+  }
+  .ruta-parada::before {
+    content: '';
+    @apply absolute left-0 top-1 h-3 w-3 rounded-full border-2 border-white bg-azul-900;
+  }
+  .ruta-parada::after {
+    content: '';
+    @apply absolute bottom-0 left-[5px] top-5 w-0.5 bg-white/30;
+  }
+  .ruta-parada:last-child {
+    @apply pb-0;
+  }
+  .ruta-parada:last-child::after {
+    @apply hidden;
+  }
+  .ruta-parada:last-child::before {
+    @apply bg-white;
+  }
+
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] > summary .detalle-flecha {
+    transform: rotate(180deg);
+  }
+
+  /* Superficies */
+  .tarjeta {
+    @apply rounded-lg border border-borde bg-papel shadow-1;
+  }
+
+  /* Avisos en línea (alertas) */
+  .aviso {
+    @apply flex items-start gap-3 rounded border px-4 py-3 text-sm;
+  }
+  .aviso-error {
+    @apply border-error/40 bg-error-fondo text-error;
+  }
+  .aviso-aviso {
+    @apply border-aviso/40 bg-aviso-fondo text-aviso;
+  }
+  .aviso-exito {
+    @apply border-exito/40 bg-exito-fondo text-exito;
+  }
+  .aviso-info {
+    @apply border-info/30 bg-info-fondo text-info;
+  }
+
+  /* Insignias de estado: siempre icono + texto */
+  .insignia {
+    @apply inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-sm border px-2 text-xs font-semibold;
+  }
+  .insignia-neutra {
+    @apply border-borde bg-fondo text-tinta-2;
+  }
+  .insignia-info {
+    @apply border-info/30 bg-info-fondo text-info;
+  }
+  .insignia-exito {
+    @apply border-exito/30 bg-exito-fondo text-exito;
+  }
+  .insignia-aviso {
+    @apply border-aviso/30 bg-aviso-fondo text-aviso;
+  }
+  .insignia-error {
+    @apply border-error/30 bg-error-fondo text-error;
+  }
+
+  /* Esqueletos de carga */
+  .esqueleto {
+    @apply rounded-sm bg-azul-100;
+    animation: latido 1.4s ease-in-out infinite;
+  }
+
+  /* Notificaciones flotantes */
+  .zona-toasts {
+    @apply pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(400px,calc(100vw-32px))] flex-col gap-2;
+  }
+  .toast {
+    @apply pointer-events-auto flex items-start gap-3 rounded-lg border border-borde bg-papel p-4 text-sm shadow-2;
+    border-left-width: 4px;
+    animation: entrada-toast 180ms ease-out;
+  }
+
+  /* Diálogos y panel lateral (sobre <dialog> nativo) */
+  .dialogo {
+    @apply m-auto w-[min(440px,calc(100vw-32px))] rounded-lg border border-borde bg-papel p-0 text-tinta shadow-2;
+  }
+  .dialogo::backdrop,
+  .panel-lateral::backdrop {
+    background: rgb(var(--c-azul-950) / 0.45);
+  }
+  .panel-lateral {
+    @apply m-0 ml-auto h-full max-h-none w-full max-w-none border-0 bg-papel p-0 text-tinta shadow-2;
+    height: 100dvh;
+  }
+  @screen sm {
+    .panel-lateral {
+      width: 520px;
+    }
+  }
+  .panel-lateral[open] {
+    animation: entrada-panel 200ms ease-out;
+  }
+}
+
+@layer utilities {
+  .opacity-55 {
+    opacity: 0.55;
+  }
+}
+
+@keyframes latido {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes entrada-toast {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes entrada-panel {
+  from {
+    transform: translateX(24px);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
