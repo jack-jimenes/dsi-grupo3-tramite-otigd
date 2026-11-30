@@ -7,9 +7,9 @@
  * utilizable mientras el panel está abierto.
  */
 import { api, ErrorApi, mensajeDeError } from './api.js';
-import { $, el, icono, vaciar, aviso, esqueleto, toast } from './ui.js';
+import { $, el, icono, vaciar, aviso, esqueleto, toast, formatoFecha } from './ui.js';
 import { esJefatura } from './auth.js';
-import { responsableVisible } from './etiquetas.js';
+import { responsableVisible, textoDias } from './etiquetas.js';
 
 const CLAVE_MODO = 'sgd-otigd.demo';
 const CLAVE_TRAZA = 'sgd-otigd.traza';
@@ -159,7 +159,7 @@ function seccionDerivacion() {
     bloque('Strategy · regla de plazo', el('div', {},
       el('p', { clase: 'codigo text-sm font-semibold', texto: t.estrategiaAplicada || '—' }),
       el('p', { clase: 'mt-1 text-xs text-azul-200', texto: REGLAS[t.estrategiaAplicada] || '' }),
-      el('p', { clase: 'mt-1 text-xs text-azul-200', texto: `Plazo asignado: ${traza.plazoAsignadoDias} día(s) hábil(es) · vence ${traza.fechaVencimiento}` }))),
+      el('p', { clase: 'mt-1 text-xs text-azul-200', texto: `Plazo asignado: ${textoDias(traza.plazoAsignadoDias).toLowerCase()} · vence ${formatoFecha(traza.fechaVencimiento)}` }))),
 
     bloque('State · transición del expediente', el('p', { clase: 'flex flex-wrap items-center gap-2 text-sm font-semibold' },
       el('span', { clase: 'demo-chip', texto: t.estadoAnterior || '—' }),
