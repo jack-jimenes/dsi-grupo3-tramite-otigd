@@ -66,3 +66,29 @@ Tipos anidados (no son clases de nivel superior, se listan para completar la tra
 - **15 Secuencia CU03:** `autorizar` antes de abrir la transacción; `siguienteNumeroProveido` con bloqueo; `alt` de versión desactualizada (409); publicación a observadores después del commit.
 - **16 Componentes / 17 Arquitectura web:** `InterceptorSesion` y filtro de cabeceras delante de los controladores.
 - **05 / 07:** contador de proveídos y `Pagina<T>` en los puertos.
+
+## 6. Fase 2 (resiliencia, calidad y resto del contrato)
+
+| Clase nueva | Paquete | Capa | Motivo | Hallazgo |
+|---|---|---|---|---|
+| `CalendarioLaboral` | `dominio.reglas` | Dominio | Días hábiles sin fines de semana ni feriados de `sgd.calendario.feriados`. | B11, C5 |
+| `IndicadorVencimiento` (enum) | `dominio.modelo` | Dominio | EN_PLAZO, VENCE_HOY, VENCIDO, SIN_PLAZO. | Contrato v2 |
+| `ResumenExpediente` (record) | `dominio.puertos` | Dominio | Proyección de la lista sin cargar el agregado. | B9 |
+
+Tipos anidados: `IExpedienteRepository.FiltroResumen`, `ProveidoDTO.TipoDestino`, `DerivacionResponseDTO.NotificacionEstadoDTO` / `TrazabilidadDTO`, `ExpedienteConsultaController.ExpedienteResumenDTO` / `ExpedienteDetalleDTO` / `AdjuntoDTO` / `DerivacionDTO`, `DerivacionService.ResultadoTransaccion`.
+
+| Clase | Cambio | Hallazgo |
+|---|---|---|
+| `IEstadoExpediente` y estados | Nuevo `Optional<String> motivoNoDerivable()` (el patrón State decide si se puede derivar). | Contrato v2 |
+| `IReglaDerivacion`, `ReglaPorPrioridad`, `ReglaPorTipo` | `getCalendarioLaboral()`; las reglas reciben el calendario por constructor (se mantiene el constructor sin argumentos). | B11 |
+| `PublicadorEventosDerivacion` / `EventoExpedienteDerivado` | try/catch por observador; el evento registra observadores ejecutados y fallidos. `ISujetoDerivacion` no cambia. | B7 |
+| `DerivacionService` | Recibe `IBitacora`; audita `DERIVACION_FALLIDA` y `OBSERVADOR_FALLIDO`; `ResultadoDerivacion` con estado anterior, observadores y duración. | B6, B7 |
+| `NotificadorAsincrono` | Backoff exponencial, `reprocesarColaReintentos()` (`@Scheduled`), constantes `USUARIO_SISTEMA`/`DIRECCION_INTERNA`. El V(G) = 6 de `procesarConReintentos` no cambia. | B12 |
+| `ConfiguracionArquitectura` | Pool con `CallerRunsPolicy`, hilos no daemon, bean de apagado ordenado, bean `CalendarioLaboral`, bean `OpenAPI` (perfil dev). | B14, B11, B17 |
+| `INotificador` | `buscarPorNumeroProveido`, `listarParaDestinos`, `buscarPorId`, `marcarLeida`. | Contrato v2 |
+| `IExpedienteRepository` | `buscarResumenes`, `buscarIdExpedientePorProveido`. | B9 |
+| `Notificacion` | `numeroProveido` (`asociarProveido`). | Contrato v2 |
+| `AuthService` | `denegar(...)` para 403 auditados por propiedad del recurso. | B1 |
+| `ExpedienteEntity` | Colecciones y responsables `LAZY`. | B9 |
+
+Rutas: se agregan `GET /api/derivaciones/{n}`, `GET /api/derivaciones/{n}/notificacion`, `GET /api/notificaciones/mias`, `PATCH /api/notificaciones/{id}/leida`; `POST /derivar` responde 201; se retira `GET /api/bandeja/{codigo}`. Acción de bitácora `DERIVAR_EXPEDIENTE` pasa a `DERIVACION_EXITOSA` (el guion S15 la menciona).
