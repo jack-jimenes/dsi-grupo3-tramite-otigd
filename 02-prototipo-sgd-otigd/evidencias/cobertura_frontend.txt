@@ -1,0 +1,37 @@
+Cobertura JaCoCo 0.8.13 - Frontend (estado final de la rama, incluye pruebas de mensajes y del cliente web)
+========================================================================
+Fecha de ejecución : 2026-11-30 17:49 -0500
+Código medido      : commit 06645 (rama bastian/mejoras-frontend)
+Comando            : mvn -B clean verify (la misma orden que ejecuta CI)  (Temurin 17.0.21, H2 en memoria)
+Resultado suite    : 85 pruebas, 0 fallos, 0 errores, 0 omitidas
+Fuente             : target/site/jacoco/jacoco.csv (y index.html)
+
+Totales
+-------
+Contador       Cubiertos   Total   Cobertura
+Instrucciones       7763    8110     95.72 %
+Ramas                324     444     72.97 %
+Líneas              1658    1724     96.17 %
+Métodos              589     614     95.93 %
+
+Respecto de la Fase 3 (79 pruebas): +6 pruebas (MensajesUsuarioTest MSG01-MSG03 y FrontendEstaticoTest FE01-FE03).
+MSG03 ejercita la rama de ReglaPorTipo que rechaza un destino fuera de Infraestructura y Seguridad, por eso suben
+dominio.reglas y el total de ramas. El código del cliente web (JavaScript) no lo mide JaCoCo; FrontendEstaticoTest
+verifica que se sirve completo y sin recursos externos.
+
+Por paquete
+-----------
+Paquete                                             Instr.     Ramas    Líneas
+sgd                                                37.50 %       n/a   33.33 %
+sgd.aplicacion                                     94.06 %   69.79 %   96.96 %
+sgd.configuracion                                  98.89 %   78.57 %   98.33 %
+sgd.dominio.estado                                 94.67 %   78.95 %   95.56 %
+sgd.dominio.eventos                                99.41 %   83.33 %  100.00 %
+sgd.dominio.modelo                                 94.36 %   72.00 %   94.14 %
+sgd.dominio.puertos                               100.00 %       n/a  100.00 %
+sgd.dominio.reglas                                 89.94 %   70.97 %   92.94 %
+sgd.infraestructura.auditoria                      93.79 %   75.00 %   97.37 %
+sgd.infraestructura.notificaciones                 96.80 %   89.29 %   94.87 %
+sgd.infraestructura.persistencia                   97.23 %   86.54 %   97.02 %
+sgd.infraestructura.simulados                     100.00 %       n/a  100.00 %
+sgd.presentacion                                   96.18 %   60.98 %   97.74 %

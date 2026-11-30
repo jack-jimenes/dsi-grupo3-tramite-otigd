@@ -16,7 +16,21 @@ Prototipo funcional del **vertical slice** para el curso *Diseño de Sistemas de
 cd 02-prototipo-sgd-otigd
 mvn spring-boot:run
 ```
-Luego abrir `http://localhost:8080`. Sin perfil explícito se activa el perfil `demo`, que habilita `POST /api/demo/simular-fallo`.
+Luego abrir `http://localhost:8080` e iniciar sesión con uno de los usuarios de demostración (tabla de abajo o bloque
+"Usuarios de demostración" de la pantalla de login). Sin perfil explícito se activa el perfil `demo`, que habilita
+`POST /api/demo/simular-fallo`.
+
+## Cliente web
+
+Interfaz de cliente ligero (HTML5, módulos JavaScript ES y Tailwind CSS compilado) servida por la propia aplicación,
+sin CDN ni recursos externos. Pantallas: inicio de sesión (CU11), bandeja de expedientes con búsqueda y filtros, detalle
+con hoja de ruta, proveídos y adjuntos, derivación en dos pasos con seguimiento de la notificación (CU03 y CU04), "Mis
+notificaciones" y bitácora (solo Jefatura OTIGD). Un **modo demostración**, que se activa desde el pie de página, abre
+un panel con la trazabilidad técnica de la última derivación (patrones, RNF06 y stubs) para la exposición.
+
+- Guía técnica (estructura, variables de diseño, decisiones y accesibilidad): [`docs/FRONTEND.md`](docs/FRONTEND.md).
+- Recompilar el CSS tras cambiar estilos: `./build-css.sh` (CLI standalone de Tailwind v3.4.17, sin Node).
+- Capturas de todas las pantallas: [`01-diagramas/capturas-prototipo/v2/`](../01-diagramas/capturas-prototipo/v2).
 
 ## Perfiles
 
@@ -83,11 +97,11 @@ docker compose up --build
 
 ```bash
 cd 02-prototipo-sgd-otigd
-mvn clean verify          # compila, ejecuta las 79 pruebas y genera JaCoCo
+mvn clean verify          # compila, ejecuta las 85 pruebas y genera JaCoCo
 ```
 
-Reporte HTML en `target/site/jacoco/index.html`. Última medición: **79 pruebas, 0 fallos; 95.61 % de instrucciones,
-96.06 % de líneas y 72.30 % de ramas** ([`evidencias/cobertura_fase3.txt`](evidencias/cobertura_fase3.txt)).
+Reporte HTML en `target/site/jacoco/index.html`. Última medición: **85 pruebas, 0 fallos; 95.72 % de instrucciones,
+96.17 % de líneas y 72.97 % de ramas** ([`evidencias/cobertura_frontend.txt`](evidencias/cobertura_frontend.txt)).
 
 | Suite | Pruebas | Qué cubre |
 |---|---|---|
@@ -100,6 +114,8 @@ Reporte HTML en `target/site/jacoco/index.html`. Última medición: **79 pruebas
 | `ExpedientesConsultaTest` (EXP01–EXP07) | 7 | Lista paginada, filtros, indicador de vencimiento, `derivable`, sin N+1 |
 | `NotificacionesMiasTest`, `NotificacionesResilienciaTest`, `ResilienciaDerivacionTest` | 12 | Bandeja del usuario, backoff, reproceso de la cola, aislamiento de observadores |
 | `CalendarioLaboralTest` (CAL01–CAL05), `DocumentacionApiTest` (DOC01–DOC02) | 7 | Feriados en días hábiles; OpenAPI solo en `dev` |
+| `MensajesUsuarioTest` (MSG01–MSG03) | 3 | Mensajes de error, historial y bitácora sin referencias a requisitos ni clases de diseño |
+| `FrontendEstaticoTest` (FE01–FE03) | 3 | El cliente web se sirve completo, sin URL externas, `innerHTML` ni scripts, estilos o manejadores en línea |
 
 Evidencias en [`evidencias/`](evidencias): defecto 3 sobre el código original, tiempos de RNF06 y cobertura por fase.
 
@@ -115,7 +131,7 @@ export PATH="/c/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot/bin:$PA
 
 ## Hallazgos de la auditoría resueltos
 
-IDs de la auditoría técnica del prototipo (documento interno del grupo, no versionado). Los hallazgos F* (frontend) se atienden aparte.
+IDs de la auditoría técnica del prototipo (documento interno del grupo, no versionado). Los hallazgos F* del frontend están en la segunda tabla.
 
 | ID | Tema | Estado | Commit |
 |---|---|---|---|
@@ -145,8 +161,28 @@ IDs de la auditoría técnica del prototipo (documento interno del grupo, no ver
 | T1 | Pruebas de rendimiento y concurrencia | Resuelto | `b90a5`, `7f9b8`, `d4482` |
 | T2 | Esperas fijas | Resuelto (Awaitility) | `d4482` |
 | T3 | CB08 probaba la longitud | Resuelto | `1c1bf` |
-| T4 | Pruebas del frontend | Fuera de este trabajo (frontend) | — |
+| T4 | Pruebas del frontend | Resuelto (`FrontendEstaticoTest`) | `44a64` |
 | T5 | Nombres de métodos de prueba | Sin cambio (`@DisplayName` identifica cada caso) | — |
+
+### Frontend
+
+| ID | Tema | Estado | Commit |
+|---|---|---|---|
+| C8 | Tailwind desde el CDN de desarrollo | Resuelto: CSS compilado con el CLI standalone y servido por la aplicación | `d87cc`, `8afa3` |
+| C9 | Capturas de las Figuras 20–22 y totales | Resuelto: capturas v2 y textos propuestos en `CAMBIOS_PENDIENTES_INFORME.md` (sección 12) y `CAMBIOS_PENDIENTES_EXPOSICION.md` (sección 3) | `59bb1`, `06645`, `5df24` |
+| F1 | XSS almacenado por `innerHTML` | Resuelto: todo el texto se inserta con `textContent`; verificado en el navegador y con FE03 | `46cf5`, `44a64` |
+| F2 | Sin pantalla de inicio de sesión | Resuelto | `7d92c` |
+| F3 | Sesión desincronizada, sin cierre ni contador | Resuelto: rol desde `/api/auth/session`, contador de 15 min con aviso y cierre de sesión | `7d92c` |
+| F4 | Espera fija de 250 ms tras derivar | Resuelto: consulta del estado cada 500 ms durante 10 s como máximo | `afcc3` |
+| F5 | Validaciones que se descubren tarde | Resuelto: plazos y destinatarios permitidos, botón deshabilitado con motivo, errores por campo y 409 con recarga | `afcc3` |
+| F6 | Promesas sin manejo de errores | Resuelto: cliente de API con ProblemDetail, 401 y banner de red con reintento | `46cf5` |
+| F7 | Bandeja "TODOS" | Resuelto: "Mis notificaciones" con campana; bitácora solo para Jefatura | `2fbc9`, `6f7df` |
+| F8 | `onclick` en línea y variables globales | Resuelto: módulos ES y `addEventListener` | `7d92c` |
+| F9 | Jerga de ingeniería en la interfaz | Resuelto: lenguaje de negocio y modo demostración; textos del servidor sin referencias a requisitos ni clases | `afcc3`, `510d3`, `29025`, `4059c`, `4b53c` |
+| F10 | Jerarquía visual plana, sin estados de carga ni vacíos | Resuelto | `f6041`, `afcc3` |
+| F11 | Accesibilidad WCAG 2.2 AA | Resuelto | `f6041`, `df542` |
+| F12 | Sin búsqueda ni filtros | Resuelto | `afcc3` |
+| F13 | Favicon, identidad y responsive | Resuelto | `d87cc`, `7d92c`, `4d598` |
 
 Los cambios de clases y firmas respecto del diagrama de clases de diseño están en [`CAMBIOS_TRAZABILIDAD.md`](CAMBIOS_TRAZABILIDAD.md);
 los cambios propuestos para el informe, en [`../04-hito-s16-informe-final/CAMBIOS_PENDIENTES_INFORME.md`](../04-hito-s16-informe-final/CAMBIOS_PENDIENTES_INFORME.md).

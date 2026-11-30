@@ -184,24 +184,24 @@ laborables que el Ejecutivo decrete para el sector público no se incluyen: se a
 
 ## 6. Totales de pruebas y cobertura (T1–T3)
 
-**Medición:** `mvn -B clean verify` con Temurin 17 (`evidencias/cobertura_fase3.txt`). 79 pruebas, 0 fallos.
+**Medición:** `mvn -B clean verify` con Temurin 17 (`evidencias/cobertura_frontend.txt`, medición final de la rama del frontend). 85 pruebas, 0 fallos.
 
 | Contador | Antes | Ahora |
 |---|---|---|
-| Pruebas | 27 (14 CN + 13 CB) | 79 (14 CN + 13 CB + 52 complementarias) |
-| Instrucciones | 84.76 % (4187/4940) | 95.61 % (7754/8110) |
-| Líneas | 87.84 % (1069/1217) | 96.06 % (1656/1724) |
-| Ramas | 65.94 % (151/229) | 72.30 % (321/444) |
+| Pruebas | 27 (14 CN + 13 CB) | 85 (14 CN + 13 CB + 58 complementarias) |
+| Instrucciones | 84.76 % (4187/4940) | 95.72 % (7763/8110) |
+| Líneas | 87.84 % (1069/1217) | 96.17 % (1658/1724) |
+| Ramas | 65.94 % (151/229) | 72.97 % (324/444) |
 
 ### 6.1 Resumen (párrafo 3)
 
 - Texto actual (fragmento): `La suite de verificación (14 pruebas de Caja Negra y 13 de Caja Blanca medidas con JaCoCo 0.8.13) alcanzó 27/27 casos aprobados y 84.76 % de cobertura total de instrucciones tras corregir dos defectos reales en la bitácora de auditoría (rollback transaccional y pérdida del registro cuando la bandeja fallaba en todos los reintentos).`
-- Texto propuesto (fragmento): `La suite de verificación (14 pruebas de Caja Negra, 13 de Caja Blanca y 52 complementarias de seguridad, concurrencia, rendimiento y contrato REST, medidas con JaCoCo 0.8.13) alcanzó 79/79 casos aprobados y 95.61 % de cobertura total de instrucciones tras corregir tres defectos reales: el rollback transaccional de la bitácora, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas.`
+- Texto propuesto (fragmento): `La suite de verificación (14 pruebas de Caja Negra, 13 de Caja Blanca y 58 complementarias de seguridad, concurrencia, rendimiento y contrato REST, medidas con JaCoCo 0.8.13) alcanzó 85/85 casos aprobados y 95.72 % de cobertura total de instrucciones tras corregir tres defectos reales: el rollback transaccional de la bitácora, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas.`
 
 ### 6.2 Figura de JaCoCo (sección 6.3), nota
 
 - Texto actual: `Nota. Elaboración propia. Cobertura total: 84.76 % instrucciones (4187/4940), 87.84 % líneas (1069/1217) y 65.94 % ramas (151/229).`
-- Texto propuesto: `Nota. Elaboración propia. Cobertura total: 95.61 % instrucciones (7754/8110), 96.06 % líneas (1656/1724) y 72.30 % ramas (321/444), con 79 pruebas.`
+- Texto propuesto: `Nota. Elaboración propia. Cobertura total: 95.72 % instrucciones (7763/8110), 96.17 % líneas (1658/1724) y 72.97 % ramas (324/444), con 85 pruebas.`
 - La captura `01-diagramas/capturas-prototipo/04_reporte_jacoco_cobertura.png` debe reemplazarse por una del reporte nuevo (`target/site/jacoco/index.html`).
 
 ### 6.3 Tabla nueva después de la Tabla 11: pruebas complementarias
@@ -220,6 +220,8 @@ laborables que el Ejecutivo decrete para el sector público no se incluyen: se a
 | ResilienciaDerivacionTest (RES01–RES03) | 3 | Aislamiento de fallos entre observadores y auditoría de fallos |
 | CalendarioLaboralTest (CAL01–CAL05) | 5 | Días hábiles con feriados |
 | DocumentacionApiTest (DOC01–DOC02) | 2 | OpenAPI solo en el perfil dev |
+| MensajesUsuarioTest (MSG01–MSG03) | 3 | Mensajes de error, historial y bitácora sin referencias a requisitos ni clases de diseño |
+| FrontendEstaticoTest (FE01–FE03) | 3 | El cliente web se sirve completo, sin recursos externos ni HTML, scripts o estilos en línea |
 
 ### 6.4 Sección 6.4, última oración del párrafo del segundo defecto
 
@@ -229,7 +231,7 @@ laborables que el Ejecutivo decrete para el sector público no se incluyen: se a
 ### 6.5 Conclusiones, OE4
 
 - Texto actual: `Sobre OE4 (Pruebas): La verificación automatizada de 27 casos (14 de Caja Negra y 13 de Caja Blanca) con JaCoCo alcanzó 84.76 % de cobertura de instrucciones, permitió detectar y corregir dos defectos reales en la auditoría (el rollback transaccional en BitacoraAuditoria y la pérdida del registro cuando la bandeja fallaba en todos los reintentos) y validó la resiliencia ante fallos del canal de notificaciones (flujo 7a).`
-- Texto propuesto: `Sobre OE4 (Pruebas): La verificación automatizada de 79 casos (14 de Caja Negra, 13 de Caja Blanca y 52 complementarias) con JaCoCo alcanzó 95.61 % de cobertura de instrucciones, permitió detectar y corregir tres defectos reales (el rollback transaccional en BitacoraAuditoria, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas), validó la resiliencia ante fallos del canal de notificaciones (flujo 7a) y midió RNF06 por debajo de 3 s con 50 usuarios simultáneos.`
+- Texto propuesto: `Sobre OE4 (Pruebas): La verificación automatizada de 85 casos (14 de Caja Negra, 13 de Caja Blanca y 58 complementarias) con JaCoCo alcanzó 95.72 % de cobertura de instrucciones, permitió detectar y corregir tres defectos reales (el rollback transaccional en BitacoraAuditoria, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas), validó la resiliencia ante fallos del canal de notificaciones (flujo 7a) y midió RNF06 por debajo de 3 s con 50 usuarios simultáneos.`
 
 ---
 
