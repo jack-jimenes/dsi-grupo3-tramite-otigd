@@ -37,6 +37,11 @@ public interface IExpedienteRepository {
     String siguienteNumeroProveido(int anio);
 
     /**
+     * Identificador del expediente al que pertenece un proveído.
+     */
+    Optional<String> buscarIdExpedientePorProveido(String numeroProveido);
+
+    /**
      * Lista paginada de resúmenes con filtros opcionales (null = sin filtro), ordenada por identificador.
      */
     Pagina<ResumenExpediente> buscarResumenes(FiltroResumen filtro, int pagina, int tamano);

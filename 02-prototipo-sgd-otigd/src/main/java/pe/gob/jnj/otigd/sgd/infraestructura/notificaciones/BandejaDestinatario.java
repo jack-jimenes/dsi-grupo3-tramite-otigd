@@ -6,6 +6,7 @@ import pe.gob.jnj.otigd.sgd.infraestructura.persistencia.NotificacionEntity;
 import pe.gob.jnj.otigd.sgd.infraestructura.persistencia.NotificacionJpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Bandeja receptora de notificaciones internas del destinatario (RF09).
@@ -30,6 +31,7 @@ public class BandejaDestinatario {
         entity.setOrigen(notif.getOrigen());
         entity.setDestino(notif.getDestino());
         entity.setCodigoDestino(notif.getCodigoDestino());
+        entity.setNumeroProveido(notif.getNumeroProveido());
         entity.setPrioridad(notif.getPrioridad());
         entity.setPlazoDias(notif.getPlazoDias());
         entity.setFechaVencimiento(notif.getFechaVencimiento());
@@ -46,6 +48,10 @@ public class BandejaDestinatario {
 
     public List<Notificacion> listarPorDestino(String codigoDestino) {
         return jpa.findByCodigoDestinoOrderByIdDesc(codigoDestino).stream().map(this::toDomain).toList();
+    }
+
+    public Optional<Notificacion> buscarPorNumeroProveido(String numeroProveido) {
+        return jpa.findFirstByNumeroProveidoOrderByIdDesc(numeroProveido).map(this::toDomain);
     }
 
     public List<Notificacion> listarTodas() {
@@ -67,6 +73,6 @@ public class BandejaDestinatario {
                 e.isLeido(),
                 e.getEstadoEntrega(),
                 e.getIntentos()
-        );
+        ).asociarProveido(e.getNumeroProveido());
     }
 }

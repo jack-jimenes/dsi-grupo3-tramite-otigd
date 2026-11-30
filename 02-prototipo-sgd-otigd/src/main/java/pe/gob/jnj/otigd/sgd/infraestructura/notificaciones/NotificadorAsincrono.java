@@ -14,6 +14,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -190,6 +191,11 @@ public class NotificadorAsincrono implements INotificador {
     @Override
     public List<Notificacion> listarTodas() {
         return bandeja.listarTodas();
+    }
+
+    @Override
+    public Optional<Notificacion> buscarPorNumeroProveido(String numeroProveido) {
+        return bandeja.buscarPorNumeroProveido(numeroProveido);
     }
 
     @Override

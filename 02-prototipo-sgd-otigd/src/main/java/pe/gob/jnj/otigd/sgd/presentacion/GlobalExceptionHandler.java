@@ -1,5 +1,6 @@
 package pe.gob.jnj.otigd.sgd.presentacion;
 
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -135,6 +136,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
             HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        if (ex.getCause() instanceof InvalidFormatException invalido && invalido.getTargetType() != null
+                && invalido.getTargetType().isEnum() && !invalido.getPath().isEmpty()) {
+            String campo = invalido.getPath().get(invalido.getPath().size() - 1).getFieldName();
+            return validacion(List.of(Map.of("campo", campo != null ? campo : "cuerpo", "mensaje",
+                    "Valor no permitido. Use uno de: " + Arrays.toString(invalido.getTargetType().getEnumConstants()) + ".")), request);
+        }
         ProblemDetail pd = problema(HttpStatus.BAD_REQUEST, "FORMATO_INVALIDO", "Formato de solicitud inválido",
                 "El cuerpo de la solicitud no es un JSON válido o contiene valores no permitidos.", servlet(request));
         return ResponseEntity.badRequest().body(pd);

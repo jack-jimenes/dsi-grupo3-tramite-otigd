@@ -25,7 +25,9 @@ public class DerivacionEntity {
     @Column(name = "numero_proveido", nullable = false, unique = true, length = 20)
     private String numeroProveido;
     private LocalDateTime fechaEmision;
+    @Column(length = 150)
     private String tramite;
+    @Column(length = 1000)
     private String indicaciones;
     private int plazoAsignadoDias;
     private LocalDate fechaVencimiento;

@@ -82,6 +82,14 @@ public class ConsultaService {
                 expediente.getCodigoEstado(), hoy());
     }
 
+    public Optional<String> idExpedienteDeProveido(String numeroProveido) {
+        return repositorio.buscarIdExpedientePorProveido(numeroProveido);
+    }
+
+    public Optional<Notificacion> notificacionDeProveido(String numeroProveido) {
+        return notificador.buscarPorNumeroProveido(numeroProveido);
+    }
+
     public LocalDate hoy() {
         return LocalDate.now(clock);
     }

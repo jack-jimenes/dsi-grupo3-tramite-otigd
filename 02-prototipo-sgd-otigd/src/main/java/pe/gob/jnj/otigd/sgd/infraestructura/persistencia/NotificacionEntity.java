@@ -1,6 +1,8 @@
 package pe.gob.jnj.otigd.sgd.infraestructura.persistencia;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Index;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -13,7 +15,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "notificaciones")
+@Table(name = "notificaciones", indexes = {
+        @Index(name = "ix_notificacion_proveido", columnList = "numero_proveido")
+})
 public class NotificacionEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,11 +28,15 @@ public class NotificacionEntity {
     private String destino;
     private String codigoDestino;
 
+    @Column(name = "numero_proveido", length = 20)
+    private String numeroProveido;
+
     @Enumerated(EnumType.STRING)
     private Prioridad prioridad;
 
     private int plazoDias;
     private LocalDate fechaVencimiento;
+    @Column(length = 600)
     private String mensaje;
     private LocalDateTime fechaEmision;
     private boolean leido;
@@ -44,6 +52,8 @@ public class NotificacionEntity {
     public void setDestino(String destino) { this.destino = destino; }
     public String getCodigoDestino() { return codigoDestino; }
     public void setCodigoDestino(String codigoDestino) { this.codigoDestino = codigoDestino; }
+    public String getNumeroProveido() { return numeroProveido; }
+    public void setNumeroProveido(String numeroProveido) { this.numeroProveido = numeroProveido; }
     public Prioridad getPrioridad() { return prioridad; }
     public void setPrioridad(Prioridad prioridad) { this.prioridad = prioridad; }
     public int getPlazoDias() { return plazoDias; }

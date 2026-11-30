@@ -199,6 +199,12 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
                 IndicadorVencimiento.calcular(vence, estado, hoy));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<String> buscarIdExpedientePorProveido(String numeroProveido) {
+        return expedienteJpa.idExpedientePorProveido(numeroProveido);
+    }
+
     private Equipo toDomainEquipo(EquipoEntity e) {
         if (e == null) return null;
         return new Equipo(e.getCodigo(), e.getNombreEquipo(), e.getSiglas());

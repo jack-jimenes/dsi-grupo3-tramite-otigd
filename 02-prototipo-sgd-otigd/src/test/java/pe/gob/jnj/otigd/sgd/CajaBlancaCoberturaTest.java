@@ -216,6 +216,9 @@ class CajaBlancaCoberturaTest {
                 .isInstanceOf(ReglaDerivacionException.class);
         assertThatThrownBy(() -> regla.validar(exp, new DatosProveido(destSis, null, "T", Prioridad.NORMAL, "I", 1, false)))
                 .isInstanceOf(ReglaDerivacionException.class);
+        assertThatThrownBy(() -> regla.validar(exp, new DatosProveido(destSis, null, "T", Prioridad.NORMAL, "I", -1, true)))
+                .isInstanceOf(ReglaDerivacionException.class)
+                .hasMessageContaining("negativo");
     }
 
     @Test

@@ -84,9 +84,9 @@ class CajaNegraDerivacionTest {
                         .header("X-Session-Token", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estadoActual").value("En trámite"))
-                .andExpect(jsonPath("$.estrategiaAplicada").value("ReglaPorPrioridad"))
+                .andExpect(jsonPath("$.trazabilidad.estrategiaAplicada").value("ReglaPorPrioridad"))
                 .andExpect(jsonPath("$.plazoAsignadoDias").value(2));
 
         esperarNotificaciones(1);
@@ -116,9 +116,9 @@ class CajaNegraDerivacionTest {
                         .header("X-Session-Token", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estadoActual").value("En trámite"))
-                .andExpect(jsonPath("$.estrategiaAplicada").value("ReglaPorTipo"))
+                .andExpect(jsonPath("$.trazabilidad.estrategiaAplicada").value("ReglaPorTipo"))
                 .andExpect(jsonPath("$.plazoAsignadoDias").value(1));
 
         esperarNotificaciones(1);
@@ -145,7 +145,7 @@ class CajaNegraDerivacionTest {
                         .header("X-Session-Token", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.plazoAsignadoDias").value(0));
     }
 
@@ -169,12 +169,12 @@ class CajaNegraDerivacionTest {
                         .header("X-Session-Token", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.plazoAsignadoDias").value(1));
     }
 
     @Test
-    @DisplayName("CN05: Valor límite superior inválido - NORMAL con 3 días (> 2 máx., excepción 5a)")
+    @DisplayName("CN05: Valor límite superior inválido - NORMAL con 3 días (> 2 máx.; lo rechaza la validación del proveído, RNF09)")
     void cn05_plazoSuperaMaximoNormal() throws Exception {
         String token = login("mesa.partes");
         String body = """
@@ -194,11 +194,11 @@ class CajaNegraDerivacionTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.codigo").value("REGLA_DERIVACION"));
+                .andExpect(jsonPath("$.codigo").value("VALIDACION_CAMPOS"));
     }
 
     @Test
-    @DisplayName("CN06: Valor límite negativo - plazo -1 días")
+    @DisplayName("CN06: Valor límite negativo - plazo -1 días (lo rechaza la validación del proveído, RNF09)")
     void cn06_plazoNegativo() throws Exception {
         String token = login("mesa.partes");
         String body = """
@@ -218,7 +218,7 @@ class CajaNegraDerivacionTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.codigo").value("REGLA_DERIVACION"));
+                .andExpect(jsonPath("$.codigo").value("VALIDACION_CAMPOS"));
     }
 
     @Test
@@ -413,7 +413,7 @@ class CajaNegraDerivacionTest {
                         .header("X-Session-Token", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estadoActual").value("En trámite"));
 
         esperarNotificaciones(1);
