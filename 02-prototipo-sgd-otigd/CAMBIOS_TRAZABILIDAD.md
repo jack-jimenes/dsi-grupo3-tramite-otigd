@@ -91,4 +91,23 @@ Tipos anidados: `IExpedienteRepository.FiltroResumen`, `ProveidoDTO.TipoDestino`
 | `AuthService` | `denegar(...)` para 403 auditados por propiedad del recurso. | B1 |
 | `ExpedienteEntity` | Colecciones y responsables `LAZY`. | B9 |
 
-Rutas: se agregan `GET /api/derivaciones/{n}`, `GET /api/derivaciones/{n}/notificacion`, `GET /api/notificaciones/mias`, `PATCH /api/notificaciones/{id}/leida`; `POST /derivar` responde 201; se retira `GET /api/bandeja/{codigo}`. Acción de bitácora `DERIVAR_EXPEDIENTE` pasa a `DERIVACION_EXITOSA` (el guion S15 la menciona).
+Rutas: se agregan `GET /api/derivaciones/{n}`, `GET /api/derivaciones/{n}/notificacion`, `GET /api/notificaciones/mias`, `PATCH /api/notificaciones/{id}/leida`; `POST /derivar` responde 201; se retira `GET /api/bandeja/{codigo}`.
+
+## 7. Acción de bitácora renombrada: `DERIVAR_EXPEDIENTE` → `DERIVACION_EXITOSA`
+
+Desde el commit `81436` (B6), `BitacoraAuditoriaObserver` registra la derivación confirmada como `DERIVACION_EXITOSA`
+(después del commit) y `DerivacionService` registra `DERIVACION_FALLIDA` cuando la transacción falla. La acción
+`DERIVAR_EXPEDIENTE` ya no existe en el código ni en las pruebas.
+
+Dónde sigue apareciendo el nombre antiguo (fuera del prototipo; los cambios propuestos están en
+`04-hito-s16-informe-final/CAMBIOS_PENDIENTES_INFORME.md`):
+
+| Documento | Ubicación | Cómo aparece |
+|---|---|---|
+| `03-hito-s15-exposicion/Guion_Exposicion_S15_30min_Grupo3.md` | "Secuencia exacta de clics en vivo", Escenario 1, línea 40 ("Mostrar resultado") | Texto literal `DERIVAR_EXPEDIENTE` |
+| `01-diagramas/capturas-prototipo/02_derivacion_exitosa_observer_bitacora.png` | Panel "Bitácora de Auditoría Inmutable" | Visible en la imagen |
+| `04-hito-s16-informe-final/Informe_Final_DSI_Grupo3_CasoA.docx` / `.md` | Figura 21 (misma captura, `word/media/image22.png`) | Visible en la imagen |
+| `03-hito-s15-exposicion/Entregable_S15_Avance_U3_U4_Grupo3.docx` / `.md` | Figura 9 (misma captura, `word/media/image10.png`) | Visible en la imagen |
+| `03-hito-s15-exposicion/Presentacion_S15_Grupo3_CasoA.pptx` | Diapositiva 23 (misma captura, `ppt/media/image15.png`) | Visible en la imagen |
+| Informe, Tabla 10, fila CN01; Entregable S15, sección 5.2, fila CN01 | Columna "Resultado obtenido" | No nombra la acción ("bitácora OK" / "bitácora registrada"); conviene precisarla |
+| `AUDITORIA_PROTOTIPO_SGD_OTIGD.md`, hallazgo B6 | Descripción del hallazgo | Es el registro histórico de la auditoría; no se modifica |
