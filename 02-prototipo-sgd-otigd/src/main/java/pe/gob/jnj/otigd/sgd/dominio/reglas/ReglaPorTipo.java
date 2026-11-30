@@ -59,7 +59,7 @@ public class ReglaPorTipo implements IReglaDerivacion {
 
         if (!destinoEsInfraSeg) {
             throw new ReglaDerivacionException(
-                    "Los expedientes de Seguridad de la Información deben derivarse al equipo INFRA_SEG o a Jefatura OTIGD."
+                    "Los expedientes de Seguridad de la Información deben derivarse al equipo de Infraestructura y Seguridad de la Información, a uno de sus integrantes o a Jefatura OTIGD."
             );
         }
     }

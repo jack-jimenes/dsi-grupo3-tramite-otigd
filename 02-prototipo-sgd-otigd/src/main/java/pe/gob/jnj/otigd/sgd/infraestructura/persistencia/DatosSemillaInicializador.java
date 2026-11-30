@@ -154,7 +154,7 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 null,
                 null,
                 List.of(adjunto("auditoria_sgsi_2026.pdf", 3.1)),
-                List.of(new Actuacion(ahora.minusHours(3), "Expediente registrado para evaluación de seguridad (ReglaPorTipo)", "Registrado", opMesa.getNombreCompleto())),
+                List.of(new Actuacion(ahora.minusHours(3), "Expediente registrado para evaluación de seguridad de la información", "Registrado", opMesa.getNombreCompleto())),
                 List.of()
         );
 
