@@ -9,6 +9,9 @@ import {
 import { $, hidratarIconos, mostrarBannerRed, ocultarBannerRed, vaciar, estadoVacio, aviso, el } from './ui.js';
 import { vistaExpedientes } from './expedientes.js';
 import { olvidarCatalogo } from './derivacion.js';
+import { vistaNotificaciones, actualizarCampana, limpiarCampana } from './notificaciones.js';
+import { vistaBitacora } from './bitacora.js';
+import { iniciarDemo, detenerDemo } from './demo.js';
 
 /**
  * Cada vista expone montar(contenedor, contexto) y, opcionalmente, actualizar() (misma vista con
@@ -16,7 +19,9 @@ import { olvidarCatalogo } from './derivacion.js';
  */
 const RUTAS = [
   { patron: /^#\/bandeja$/, vista: vistaExpedientes, nav: 'bandeja' },
-  { patron: /^#\/expedientes\/([^/]+)$/, vista: vistaExpedientes, nav: 'bandeja' }
+  { patron: /^#\/expedientes\/([^/]+)$/, vista: vistaExpedientes, nav: 'bandeja' },
+  { patron: /^#\/notificaciones$/, vista: vistaNotificaciones, nav: 'notificaciones' },
+  { patron: /^#\/bitacora$/, vista: vistaBitacora, nav: 'bitacora' }
 ];
 
 const enrutador = {
@@ -51,6 +56,7 @@ const enrutador = {
       }
     }
     marcarNavegacion(ruta ? ruta.nav : null);
+    actualizarCampana();
     const contenedor = $('#contenido');
 
     // Misma vista con otros parámetros: se actualiza sin reconstruir (conserva filtros y scroll).
@@ -121,6 +127,7 @@ function entrarApp(sesion) {
   $('#vista-login').hidden = true;
   $('#app').hidden = false;
   iniciarSesionUI(sesion, { alSalir: salirApp });
+  iniciarDemo();
   enrutador.iniciar();
 }
 
@@ -128,6 +135,8 @@ function salirApp() {
   if (enrutador.controlador) enrutador.controlador.abort();
   enrutador.desmontar();
   olvidarCatalogo();
+  detenerDemo();
+  limpiarCampana();
   ocultarBannerRed();
   vaciar($('#contenido'));
   vaciar($('#zona-toasts'));
@@ -140,6 +149,11 @@ configurarApi({
     if (!$('#app').hidden) mostrarBannerRed(() => enrutador.recargar());
   },
   conexionRecuperada: () => ocultarBannerRed()
+});
+
+// Tras una derivación el usuario puede ser también destinatario (por ejemplo, Jefatura).
+document.addEventListener('sgd:notificacion', (ev) => {
+  if (ev.detail.estadoEntrega !== 'EN_PROCESO') actualizarCampana();
 });
 
 window.addEventListener('hashchange', () => {
