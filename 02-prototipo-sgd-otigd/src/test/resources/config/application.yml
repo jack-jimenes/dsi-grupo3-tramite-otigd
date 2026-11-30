@@ -1,0 +1,5 @@
+# Solo pruebas: cada contexto de Spring usa su propia base H2 en memoria. Así, cuando un contexto se cierra
+# (create-drop), no borra las tablas de otro contexto que la caché de pruebas sigue reutilizando.
+spring:
+  datasource:
+    url: jdbc:h2:mem:sgd_otigd_${random.uuid};DB_CLOSE_DELAY=-1;MODE=PostgreSQL;LOCK_TIMEOUT=10000
