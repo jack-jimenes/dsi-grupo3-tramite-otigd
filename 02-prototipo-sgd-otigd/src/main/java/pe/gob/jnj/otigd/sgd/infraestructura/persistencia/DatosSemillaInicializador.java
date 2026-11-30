@@ -107,7 +107,7 @@ public class DatosSemillaInicializador implements ApplicationRunner {
                 List.of()
         );
 
-        String proveidoSemilla = "PROV-2026-0001";
+        String proveidoSemilla = repositorio.siguienteNumeroProveido(hoy.getYear());
         Expediente exp2 = new Expediente(
                 "EXP-2026-0002",
                 "Evaluación de ampliación de capacidad de almacenamiento de respaldo nocturno",

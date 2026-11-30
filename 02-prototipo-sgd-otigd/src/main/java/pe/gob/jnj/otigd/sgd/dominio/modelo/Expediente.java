@@ -27,6 +27,7 @@ public class Expediente {
     private final List<DocumentoAdjunto> adjuntos;
     private final List<Actuacion> actuaciones;
     private final List<Derivacion> derivaciones;
+    private Long version;
 
     public Expediente(
             String identificador,
@@ -156,4 +157,11 @@ public class Expediente {
     public List<DocumentoAdjunto> getAdjuntos() { return Collections.unmodifiableList(adjuntos); }
     public List<Actuacion> getActuaciones() { return Collections.unmodifiableList(actuaciones); }
     public List<Derivacion> getDerivaciones() { return Collections.unmodifiableList(derivaciones); }
+
+    /**
+     * Versión de concurrencia optimista del agregado (null si aún no se ha persistido).
+     */
+    public Long getVersion() { return version; }
+
+    public void asignarVersion(Long version) { this.version = version; }
 }

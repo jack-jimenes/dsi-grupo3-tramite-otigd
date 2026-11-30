@@ -27,5 +27,9 @@ public interface IExpedienteRepository {
 
     List<Equipo> listarEquipos();
 
-    long contarDerivaciones();
+    /**
+     * Reserva de forma atómica el siguiente número PROV-{anio}-{0000}. Debe invocarse dentro de la
+     * transacción de la derivación para que un rollback libere el número.
+     */
+    String siguienteNumeroProveido(int anio);
 }

@@ -184,6 +184,32 @@ class SeguridadApiV2Test {
     }
 
     @Test
+    @DisplayName("SEG06: If-Match con versión desactualizada responde 409; If-Match mal formado responde 400")
+    void versionDesactualizadaResponde409() throws Exception {
+        String token = login("mesa.partes");
+        MvcResult detalle = mockMvc.perform(get("/api/expedientes/EXP-2026-0001").header("X-Session-Token", token))
+                .andExpect(status().isOk())
+                .andExpect(header().string("ETag", "\"0\""))
+                .andExpect(jsonPath("$.version").value(0))
+                .andReturn();
+        assertThat(detalle.getResponse().getHeader("ETag")).isEqualTo("\"0\"");
+
+        mockMvc.perform(post("/api/expedientes/EXP-2026-0001/derivar")
+                        .header("X-Session-Token", token)
+                        .header("If-Match", "\"7\"")
+                        .contentType(MediaType.APPLICATION_JSON).content(PROVEIDO_VALIDO))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("EXPEDIENTE_MODIFICADO"))
+                .andExpect(jsonPath("$.detail").value("El expediente fue modificado por otro usuario; recargue y vuelva a intentar."));
+
+        mockMvc.perform(post("/api/expedientes/EXP-2026-0001/derivar")
+                        .header("X-Session-Token", token)
+                        .header("If-Match", "version-siete")
+                        .contentType(MediaType.APPLICATION_JSON).content(PROVEIDO_VALIDO))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("SEG07: catálogos en DTOs, sin correo institucional ni usuarios solicitantes")
     void catalogosSinDatosSensibles() throws Exception {
         String token = login("mesa.partes");

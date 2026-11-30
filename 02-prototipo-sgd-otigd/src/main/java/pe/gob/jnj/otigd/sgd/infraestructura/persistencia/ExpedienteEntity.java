@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Prioridad;
 
 import java.time.LocalDate;
@@ -22,6 +23,9 @@ import java.util.List;
 public class ExpedienteEntity {
     @Id
     private String identificador;
+
+    @Version
+    private Long version;
     private String asunto;
     private LocalDate fechaRegistro;
 
@@ -62,6 +66,7 @@ public class ExpedienteEntity {
     @OrderBy("id ASC")
     private List<DerivacionEntity> derivaciones = new ArrayList<>();
 
+    public Long getVersion() { return version; }
     public String getIdentificador() { return identificador; }
     public void setIdentificador(String identificador) { this.identificador = identificador; }
     public String getAsunto() { return asunto; }

@@ -1,5 +1,6 @@
 package pe.gob.jnj.otigd.sgd.infraestructura.persistencia;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -21,6 +22,7 @@ public class DerivacionEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "numero_proveido", nullable = false, unique = true, length = 20)
     private String numeroProveido;
     private LocalDateTime fechaEmision;
     private String tramite;

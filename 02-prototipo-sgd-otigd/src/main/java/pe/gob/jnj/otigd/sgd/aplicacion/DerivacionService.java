@@ -1,7 +1,7 @@
 package pe.gob.jnj.otigd.sgd.aplicacion;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 import pe.gob.jnj.otigd.sgd.dominio.eventos.EventoExpedienteDerivado;
 import pe.gob.jnj.otigd.sgd.dominio.eventos.ISujetoDerivacion;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.DatosProveido;
@@ -19,10 +19,14 @@ import pe.gob.jnj.otigd.sgd.dominio.reglas.SelectorEstrategiaDerivacion;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * Servicio de aplicación para el caso de uso crítico CU03: Derivar expediente.
  * Coordina autorización (AuthService), reglas (Strategy), transiciones (State), persistencia y eventos (Observer).
+ *
+ * La autorización ocurre fuera de la transacción; numeración, control de versión y persistencia van dentro;
+ * los observadores se notifican después del commit para no retener la conexión de la transacción (defecto 3).
  */
 @Service
 public class DerivacionService {
@@ -32,21 +36,23 @@ public class DerivacionService {
     private final SelectorEstrategiaDerivacion selectorEstrategia;
     private final ISujetoDerivacion publicadorEventos;
     private final Clock clock;
+    private final TransactionOperations transaccion;
 
     public DerivacionService(
             IExpedienteRepository repositorio,
             AuthService authService,
             SelectorEstrategiaDerivacion selectorEstrategia,
             ISujetoDerivacion publicadorEventos,
-            Clock clock) {
+            Clock clock,
+            TransactionOperations transaccion) {
         this.repositorio = repositorio;
         this.authService = authService;
         this.selectorEstrategia = selectorEstrategia;
         this.publicadorEventos = publicadorEventos;
         this.clock = clock;
+        this.transaccion = transaccion;
     }
 
-    @Transactional
     public ResultadoDerivacion derivarExpediente(
             String idExpediente,
             SolicitudDerivacionCommand comando,
@@ -55,8 +61,26 @@ public class DerivacionService {
 
         authService.autorizar(actor, "DERIVAR", idExpediente, direccionRed);
 
+        ResultadoDerivacion resultado = transaccion.execute(estado -> derivarEnTransaccion(idExpediente, comando, actor));
+
+        publicadorEventos.notificarObservadores(new EventoExpedienteDerivado(
+                resultado.expediente(),
+                resultado.derivacion(),
+                actor,
+                direccionRed,
+                LocalDateTime.now(clock)
+        ));
+        return resultado;
+    }
+
+    private ResultadoDerivacion derivarEnTransaccion(String idExpediente, SolicitudDerivacionCommand comando, Usuario actor) {
         Expediente expediente = repositorio.buscarPorId(idExpediente)
                 .orElseThrow(() -> new ExpedienteNoEncontradoException("No existe el expediente con identificador: " + idExpediente));
+
+        if (comando != null && comando.versionEsperada() != null
+                && !Objects.equals(comando.versionEsperada(), expediente.getVersion())) {
+            throw new ExpedienteModificadoException();
+        }
 
         DatosProveido proveido = construirProveido(comando);
 
@@ -68,19 +92,10 @@ public class DerivacionService {
         LocalDate fechaVencimiento = estrategia.calcularFechaVencimiento(hoy, proveido.getPlazoDias());
         Plazo plazoCalculado = new Plazo(fechaVencimiento, estrategia.calcularPlazoMaximoDias(expediente, proveido));
 
-        String numeroProveido = String.format("PROV-2026-%04d", repositorio.contarDerivaciones() + 1);
+        String numeroProveido = repositorio.siguienteNumeroProveido(hoy.getYear());
         Derivacion derivacion = expediente.derivar(proveido, plazoCalculado, actor, numeroProveido, ahora);
 
         Expediente guardado = repositorio.guardar(expediente);
-
-        publicadorEventos.notificarObservadores(new EventoExpedienteDerivado(
-                guardado,
-                derivacion,
-                actor,
-                direccionRed,
-                LocalDateTime.now(clock)
-        ));
-
         return new ResultadoDerivacion(guardado, derivacion, estrategia.getNombreEstrategia());
     }
 
@@ -120,6 +135,9 @@ public class DerivacionService {
         );
     }
 
+    /**
+     * @param versionEsperada versión del expediente que el cliente leyó (cabecera If-Match); null = sin verificación explícita.
+     */
     public record SolicitudDerivacionCommand(
             String tipoDestino,
             String codigoDestino,
@@ -127,8 +145,13 @@ public class DerivacionService {
             Prioridad prioridad,
             String indicaciones,
             int plazoDias,
-            boolean conformidadSimulada
+            boolean conformidadSimulada,
+            Long versionEsperada
     ) {
+        public SolicitudDerivacionCommand(String tipoDestino, String codigoDestino, String tramite, Prioridad prioridad,
+                                          String indicaciones, int plazoDias, boolean conformidadSimulada) {
+            this(tipoDestino, codigoDestino, tramite, prioridad, indicaciones, plazoDias, conformidadSimulada, null);
+        }
     }
 
     public record ResultadoDerivacion(

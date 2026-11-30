@@ -34,6 +34,7 @@ import pe.gob.jnj.otigd.sgd.dominio.reglas.SelectorEstrategiaDerivacion;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.BandejaDestinatario;
 import pe.gob.jnj.otigd.sgd.infraestructura.notificaciones.NotificadorAsincrono;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -231,7 +232,8 @@ class CajaBlancaCoberturaTest {
         when(repo.buscarUsuarioPorUsername("esp.sistemas")).thenReturn(Optional.of(destSis));
         when(repo.guardar(any())).thenThrow(new RuntimeException("Error simulado de base de datos"));
 
-        DerivacionService service = new DerivacionService(repo, authService, selector, publicador, RELOJ_FIJO);
+        DerivacionService service = new DerivacionService(repo, authService, selector, publicador, RELOJ_FIJO,
+                TransactionOperations.withoutTransaction());
         DerivacionService.SolicitudDerivacionCommand cmd = new DerivacionService.SolicitudDerivacionCommand(
                 "USUARIO", "esp.sistemas", "Evaluación", Prioridad.NORMAL, "Indicaciones", 2, true
         );

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -43,8 +42,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Pruebas de concurrencia de CU03 (RNF08): unicidad del número de proveído bajo carga
  * y control de versión cuando dos usuarios derivan el mismo expediente a la vez.
  */
-@EnabledIfSystemProperty(named = "sgd.reproducir.defecto3", matches = "true",
-        disabledReason = "Defecto 3 abierto: reproduce con -Dsgd.reproducir.defecto3=true (ver evidencias/defecto3_concurrencia.txt)")
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)

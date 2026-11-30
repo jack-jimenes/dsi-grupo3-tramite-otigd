@@ -81,7 +81,11 @@ public class ExpedienteConsultaController {
                 "fechaVencimiento", d.getFechaVencimiento().toString(),
                 "indicaciones", d.getIndicaciones()
         )).toList());
-        return ResponseEntity.ok(detalle);
+        ResponseEntity.BodyBuilder respuesta = ResponseEntity.ok();
+        if (exp.getVersion() != null) {
+            respuesta.eTag("\"" + exp.getVersion() + "\"");
+        }
+        return respuesta.body(detalle);
     }
 
     /**
@@ -149,6 +153,7 @@ public class ExpedienteConsultaController {
     private Map<String, Object> toResumen(Expediente e) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("identificador", e.getIdentificador());
+        m.put("version", e.getVersion());
         m.put("asunto", e.getAsunto());
         m.put("fechaRegistro", e.getFechaRegistro().toString());
         m.put("tipoCodigo", e.getTipoSolicitud().getCodigo());

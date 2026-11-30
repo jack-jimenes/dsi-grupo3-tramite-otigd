@@ -1,6 +1,7 @@
 package pe.gob.jnj.otigd.sgd.infraestructura.persistencia;
 
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 import pe.gob.jnj.otigd.sgd.dominio.estado.FabricaEstadoExpediente;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Actuacion;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Derivacion;
@@ -15,6 +16,8 @@ import pe.gob.jnj.otigd.sgd.dominio.puertos.IExpedienteRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Adaptador JPA que implementa el puerto IExpedienteRepository del dominio.
@@ -25,14 +28,17 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
     private final ExpedienteJpaRepository expedienteJpa;
     private final UsuarioJpaRepository usuarioJpa;
     private final EquipoJpaRepository equipoJpa;
+    private final ContadorProveidoJpaRepository contadorJpa;
 
     public ExpedienteRepositoryImpl(
             ExpedienteJpaRepository expedienteJpa,
             UsuarioJpaRepository usuarioJpa,
-            EquipoJpaRepository equipoJpa) {
+            EquipoJpaRepository equipoJpa,
+            ContadorProveidoJpaRepository contadorJpa) {
         this.expedienteJpa = expedienteJpa;
         this.usuarioJpa = usuarioJpa;
         this.equipoJpa = equipoJpa;
+        this.contadorJpa = contadorJpa;
     }
 
     @Override
@@ -41,6 +47,7 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
     }
 
     @Override
+    @Transactional
     public Expediente guardar(Expediente expediente) {
         ExpedienteEntity entity = expedienteJpa.findById(expediente.getIdentificador())
                 .orElseGet(ExpedienteEntity::new);
@@ -80,8 +87,12 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
     }
 
     @Override
-    public long contarDerivaciones() {
-        return expedienteJpa.contarDerivacionesTotales();
+    @Transactional
+    public String siguienteNumeroProveido(int anio) {
+        contadorJpa.asegurarContador(anio);
+        ContadorProveidoEntity contador = contadorJpa.bloquearPorAnio(anio)
+                .orElseThrow(() -> new IllegalStateException("No se pudo reservar el contador de proveídos del año " + anio));
+        return String.format("PROV-%d-%04d", anio, contador.incrementar());
     }
 
     private Equipo toDomainEquipo(EquipoEntity e) {
@@ -128,7 +139,7 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
                 ))
                 .toList();
 
-        return new Expediente(
+        Expediente expediente = new Expediente(
                 e.getIdentificador(),
                 e.getAsunto(),
                 e.getFechaRegistro(),
@@ -145,8 +156,14 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
                 actuaciones,
                 derivaciones
         );
+        expediente.asignarVersion(e.getVersion());
+        return expediente;
     }
 
+    /**
+     * Copia el agregado a la entidad. Actuaciones y derivaciones son historial append-only (B8):
+     * solo se insertan las nuevas; las existentes nunca se borran ni se reinsertan.
+     */
     private void mapToEntity(Expediente exp, ExpedienteEntity entity) {
         entity.setIdentificador(exp.getIdentificador());
         entity.setAsunto(exp.getAsunto());
@@ -178,19 +195,21 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
                         : null
         );
 
-        entity.getAdjuntos().clear();
-        for (DocumentoAdjunto adj : exp.getAdjuntos()) {
-            DocumentoAdjuntoEntity ae = new DocumentoAdjuntoEntity();
-            ae.setNombreArchivo(adj.getNombreArchivo());
-            ae.setTamanoMB(adj.getTamanoMB());
-            ae.setCodigoIntegridadHash(adj.getCodigoIntegridadHash());
-            ae.setContenidoSimulado(adj.getContenidoSimulado());
-            ae.setExpediente(entity);
-            entity.getAdjuntos().add(ae);
+        if (entity.getAdjuntos().isEmpty()) {
+            for (DocumentoAdjunto adj : exp.getAdjuntos()) {
+                DocumentoAdjuntoEntity ae = new DocumentoAdjuntoEntity();
+                ae.setNombreArchivo(adj.getNombreArchivo());
+                ae.setTamanoMB(adj.getTamanoMB());
+                ae.setCodigoIntegridadHash(adj.getCodigoIntegridadHash());
+                ae.setContenidoSimulado(adj.getContenidoSimulado());
+                ae.setExpediente(entity);
+                entity.getAdjuntos().add(ae);
+            }
         }
 
-        entity.getActuaciones().clear();
-        for (Actuacion act : exp.getActuaciones()) {
+        List<Actuacion> actuaciones = exp.getActuaciones();
+        for (int i = entity.getActuaciones().size(); i < actuaciones.size(); i++) {
+            Actuacion act = actuaciones.get(i);
             ActuacionEntity ae = new ActuacionEntity();
             ae.setFechaHora(act.getFechaHora());
             ae.setDescripcionAccion(act.getDescripcionAccion());
@@ -200,8 +219,13 @@ public class ExpedienteRepositoryImpl implements IExpedienteRepository {
             entity.getActuaciones().add(ae);
         }
 
-        entity.getDerivaciones().clear();
+        Set<String> persistidas = entity.getDerivaciones().stream()
+                .map(DerivacionEntity::getNumeroProveido)
+                .collect(Collectors.toSet());
         for (Derivacion der : exp.getDerivaciones()) {
+            if (persistidas.contains(der.getNumeroProveido())) {
+                continue;
+            }
             DerivacionEntity de = new DerivacionEntity();
             de.setNumeroProveido(der.getNumeroProveido());
             de.setFechaEmision(der.getFechaEmision());
