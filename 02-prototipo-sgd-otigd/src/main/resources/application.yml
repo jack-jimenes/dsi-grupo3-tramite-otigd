@@ -33,9 +33,14 @@ sgd:
     minutos-bloqueo: 10
   notificacion:
     max-reintentos: 3
+    backoff-inicial-ms: 100   # espera 100, 200, 400 ms entre reintentos
+    reproceso-ms: 30000       # cada cuánto se reprocesa la cola de reintentos
+    max-reprocesos: 5         # reprocesos adicionales antes de descartar y auditar
+    lote-reproceso: 50
   concurrencia:
     core-pool-size: 10
     max-pool-size: 50
+    espera-apagado-s: 10
   calendario:
     # Feriados nacionales (D. Leg. 713 y modificatorias; incluye 7 jun, 23 jul, 6 ago y 9 dic).
     # Los días no laborables que el Ejecutivo decrete para el sector público se agregan aquí.

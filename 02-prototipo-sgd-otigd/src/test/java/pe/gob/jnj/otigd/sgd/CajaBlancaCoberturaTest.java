@@ -286,7 +286,7 @@ class CajaBlancaCoberturaTest {
             return inv.getArgument(0);
         });
 
-        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 3, RELOJ_FIJO);
+        NotificadorAsincrono notificador = new NotificadorAsincrono(bandeja, bitacora, executor, 3, 0L, 5, 50, RELOJ_FIJO);
         Notificacion notif = new Notificacion(
                 null, "EXP-1", "Mesa", "Sistemas", "SISTEMAS",
                 Prioridad.NORMAL, 2, LocalDate.now(), "Msg", LocalDateTime.now(), false, "EN_PROCESO", 0

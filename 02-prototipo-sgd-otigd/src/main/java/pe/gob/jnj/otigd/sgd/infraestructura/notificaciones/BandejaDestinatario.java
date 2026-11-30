@@ -19,8 +19,13 @@ public class BandejaDestinatario {
         this.jpa = jpa;
     }
 
+    /**
+     * Persiste la notificación. Si ya tiene id (reproceso de la cola), actualiza la misma fila en lugar de duplicarla.
+     */
     public Notificacion recibir(Notificacion notif) {
-        NotificacionEntity entity = new NotificacionEntity();
+        NotificacionEntity entity = notif.getId() != null
+                ? jpa.findById(notif.getId()).orElseGet(NotificacionEntity::new)
+                : new NotificacionEntity();
         entity.setIdExpediente(notif.getIdExpediente());
         entity.setOrigen(notif.getOrigen());
         entity.setDestino(notif.getDestino());

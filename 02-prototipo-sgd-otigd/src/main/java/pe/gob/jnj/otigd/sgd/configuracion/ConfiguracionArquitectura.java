@@ -5,7 +5,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -22,6 +24,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import pe.gob.jnj.otigd.sgd.dominio.eventos.ISujetoDerivacion;
 import pe.gob.jnj.otigd.sgd.dominio.eventos.PublicadorEventosDerivacion;
+import pe.gob.jnj.otigd.sgd.dominio.puertos.INotificador;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.CalendarioLaboral;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.IReglaDerivacion;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.ReglaPorPrioridad;
@@ -40,6 +43,7 @@ import java.util.UUID;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
 /**
@@ -120,22 +124,42 @@ public class ConfiguracionArquitectura implements WebMvcConfigurer {
         return registro;
     }
 
-    @Bean(name = "notificacionExecutor", destroyMethod = "shutdown")
+    /**
+     * Pool de notificaciones (RNF08). Si la cola acotada se llena, la tarea se ejecuta en el hilo que la envió
+     * (CallerRunsPolicy) en lugar de lanzar RejectedExecutionException dentro de la derivación (B14).
+     * Los hilos no son daemon: el apagado ordenado lo hace apagadoOrdenadoNotificaciones.
+     */
+    @Bean(name = "notificacionExecutor", destroyMethod = "")
     public ThreadPoolExecutor threadPoolExecutor(
             @Value("${sgd.concurrencia.core-pool-size:10}") int corePoolSize,
             @Value("${sgd.concurrencia.max-pool-size:50}") int maxPoolSize) {
+        AtomicInteger secuencia = new AtomicInteger();
         return new ThreadPoolExecutor(
                 corePoolSize,
                 maxPoolSize,
                 60L,
                 TimeUnit.SECONDS,
                 new LinkedBlockingQueue<>(200),
-                r -> {
-                    Thread t = new Thread(r, "otigd-notif-worker");
-                    t.setDaemon(true);
-                    return t;
-                }
+                r -> new Thread(r, "otigd-notif-" + secuencia.incrementAndGet()),
+                new ThreadPoolExecutor.CallerRunsPolicy()
         );
+    }
+
+    /**
+     * Apagado ordenado del pool (B14): deja de aceptar tareas y espera a que terminen las notificaciones en curso.
+     * Depende del notificador para destruirse antes que él y que la persistencia que usa.
+     */
+    @Bean
+    public DisposableBean apagadoOrdenadoNotificaciones(
+            @Qualifier("notificacionExecutor") ThreadPoolExecutor executor,
+            INotificador notificador,
+            @Value("${sgd.concurrencia.espera-apagado-s:10}") long esperaSegundos) {
+        return () -> {
+            executor.shutdown();
+            if (!executor.awaitTermination(esperaSegundos, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+            }
+        };
     }
 
     /**
