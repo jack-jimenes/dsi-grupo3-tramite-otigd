@@ -1,0 +1,54 @@
+name: CI prototipo SGD-OTIGD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "02-prototipo-sgd-otigd/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "02-prototipo-sgd-otigd/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: mvn verify (Temurin 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 02-prototipo-sgd-otigd
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: 02-prototipo-sgd-otigd/pom.xml
+
+      - name: Compilar, probar y medir cobertura
+        run: mvn -B verify
+
+      - name: Publicar reporte JaCoCo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-jacoco
+          path: 02-prototipo-sgd-otigd/target/site/jacoco/
+          if-no-files-found: warn
+
+      - name: Publicar reportes de pruebas si fallan
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-surefire
+          path: 02-prototipo-sgd-otigd/target/surefire-reports/
