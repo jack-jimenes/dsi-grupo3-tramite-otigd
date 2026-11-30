@@ -21,6 +21,7 @@ Los cambios del frontend (Tailwind, Figuras 20–22) los agrega el trabajo del f
 | 8 | Tabla 9 de trazabilidad con las clases nuevas | Trazabilidad 1:1 |
 | 9 | Despliegue y comandos del anexo | B18–B20 |
 | 10 | Verificación de las citas contra el `.docx` | — |
+| 11 | Textos del prototipo sin referencias a requisitos ni clases de diseño | F9 |
 
 ---
 
@@ -305,3 +306,44 @@ Resultado: 17 citas verificadas, 17 encontradas, 0 no encontradas. La comparaci�
 | Encontrada | Guion S15 .md | Mostrar resultado: Estado cambia a En trámite (State), aparece la notificación E… |
 | Encontrada | Informe .docx | \| CN01 \| EXP-2026-0001 (Registrado), USUARIO esp.sistemas, NORMAL, plazo=2 \| … |
 | Encontrada | Entregable S15 .docx | \| CN01 \| EXP-2026-0001 (Registrado), USUARIO esp.sistemas, NORMAL, plazo=2 (lí… |
+
+---
+
+## 11. Textos del prototipo sin referencias a requisitos ni clases de diseño (F9)
+
+**Motivo (hallazgo F9):** algunos textos que ve el usuario citaban artefactos de diseño o códigos internos. Un operador de
+Mesa de Partes no debe leer "RNF01" ni "ReglaPorTipo"; esas referencias quedan solo en el modo demostración, que es la
+vista técnica para la exposición.
+
+### 11.1 Backend (commit `29025`, cambio de texto, sin cambios de lógica)
+
+| Archivo | Texto anterior | Texto nuevo | Dónde lo ve el usuario |
+|---|---|---|---|
+| `AuthService.java` (validación de sesión) | `Sesión cerrada por inactividad >= 15 min (RNF01)` | `Sesión cerrada por inactividad de 15 minutos` | Detalle de la bitácora |
+| `AuthService.java` (purga programada) | `Sesión purgada por inactividad >= 15 min (RNF01)` | `Sesión purgada por inactividad de 15 minutos` | Detalle de la bitácora |
+| `DatosSemillaInicializador.java` (EXP-2026-0003) | `Expediente registrado para evaluación de seguridad (ReglaPorTipo)` | `Expediente registrado para evaluación de seguridad de la información` | Hoja de ruta del expediente |
+| `ReglaPorTipo.java` (error 400 `REGLA_DERIVACION`) | `…deben derivarse al equipo INFRA_SEG o a Jefatura OTIGD.` | `…deben derivarse al equipo de Infraestructura y Seguridad de la Información, a uno de sus integrantes o a Jefatura OTIGD.` | Mensaje de error al derivar |
+| `NotificadorAsincrono.java` (2 excepciones internas) | `(simulación flujo 7a)` | `(fallo simulado)` | Registro del servidor |
+
+- Se actualizó el ejemplo de `docs/API_V2.md` (sección 4.2) con el texto nuevo del historial.
+- **Pruebas:** ninguna prueba existente verificaba esos textos, así que no se modificó ninguna. Se agregó
+  `MensajesUsuarioTest` (MSG01–MSG03): el detalle exacto de la bitácora al cerrar y al purgar sesiones por inactividad,
+  el historial sembrado de EXP-2026-0003 y el mensaje del rechazo por la regla de Seguridad de la Información. Suite:
+  82 pruebas, 0 fallos.
+- Los nombres `ReglaPorPrioridad`/`ReglaPorTipo` se siguen devolviendo en `trazabilidad.estrategiaAplicada`: ese campo
+  alimenta el modo demostración, donde sí corresponde mostrar el patrón.
+
+### 11.2 Frontend (commit `4059c`)
+
+- Las prioridades se muestran con las etiquetas del catálogo (`GET /api/catalogos`): "Muy urgente (en el día)",
+  "Urgente (hasta 1 día hábil)", "Normal (hasta 2 días hábiles)".
+- En los textos que redacta el servidor (actuaciones de la hoja de ruta, detalle de la bitácora y mensaje de las
+  notificaciones), los códigos `MUY_URGENTE`/`URGENTE`/`NORMAL` se reemplazan por esas etiquetas y las fechas ISO
+  (`2026-12-02`) por el formato `es-PE` en hora de Lima (`2 dic. 2026`). El texto se sigue insertando como texto plano.
+  Ejemplo de la hoja de ruta: `Derivado (PROV-2026-0002) hacia … con prioridad muy urgente (en el día) y plazo máximo 30 nov. 2026`.
+
+### 11.3 Informe y exposición
+
+- No hay texto del informe ni del guion que cite estos mensajes, así que no requieren cambios por este punto. Las
+  referencias a RNF01 del informe son trazabilidad de diseño y se mantienen.
+- Los totales de pruebas de la sección 6 se actualizan en la sección 12 (cambios del frontend), con la medición final.
