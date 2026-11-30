@@ -14,6 +14,12 @@ import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -70,6 +76,20 @@ public class ConfiguracionArquitectura implements WebMvcConfigurer {
     @Bean
     public Clock clock(@Value("${sgd.zona-horaria:America/Lima}") String zonaHoraria) {
         return Clock.system(ZoneId.of(zonaHoraria));
+    }
+
+    /**
+     * Metadatos de la documentación OpenAPI (solo perfil dev): título del contrato v2 y la cabecera de sesión.
+     */
+    @Bean
+    @Profile("dev")
+    public OpenAPI documentacionApi() {
+        return new OpenAPI()
+                .info(new Info().title("SGD-OTIGD API v2 (CU03, CU04, CU11)").version("2.0")
+                        .description("Prototipo académico. Detalle y ejemplos en docs/API_V2.md."))
+                .components(new Components().addSecuritySchemes("sesion", new SecurityScheme()
+                        .type(SecurityScheme.Type.APIKEY).in(SecurityScheme.In.HEADER).name(InterceptorSesion.CABECERA_TOKEN)))
+                .addSecurityItem(new SecurityRequirement().addList("sesion"));
     }
 
     @Bean

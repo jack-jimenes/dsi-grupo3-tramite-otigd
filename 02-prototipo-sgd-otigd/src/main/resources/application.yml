@@ -23,6 +23,13 @@ spring:
     console:
       enabled: false
 
+springdoc:
+  # La documentación OpenAPI solo se publica con el perfil dev.
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 sgd:
   zona-horaria: America/Lima
   sesion:
