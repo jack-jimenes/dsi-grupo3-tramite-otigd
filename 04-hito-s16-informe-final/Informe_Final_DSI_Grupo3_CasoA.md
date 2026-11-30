@@ -29,7 +29,7 @@ El presente informe consolida el análisis, diseño, construcción y verificaci�
 
 Para resolver esta brecha se especificaron 11 requisitos funcionales (RF01–RF11), 11 requisitos no funcionales clasificados según ISO/IEC 25010:2011 (RNF01–RNF11), 11 casos de uso (CU01–CU11), un modelo de dominio depurado y una arquitectura 4+1 (Kruchten, 1995) documentada conforme a ISO/IEC/IEEE 42010:2011 en capas con orientación a servicios internos. El diseño incorpora tres patrones GoF trazados a principios GRASP y SOLID: State (ciclo de vida del expediente), Strategy (reglas y plazos hábiles por prioridad o tipo) y Observer (notificación asíncrona y bitácora inmutable).
 
-La arquitectura se validó mediante un prototipo vertical ejecutable end-to-end del caso de uso crítico CU03: Derivar expediente (con soporte de CU04 y CU11) implementado en Java 17 / Spring Boot 3.4, JPA (H2/PostgreSQL 15) y cliente web ligero HTML5/JS/Tailwind, manteniendo las plataformas del Estado (PIDE, MESA DIGITAL PERÚ, CASILLA ÚNICA PERÚ y SGD PERÚ) como stubs simulados. La suite de verificación (14 pruebas de Caja Negra y 10 de Caja Blanca medidas con JaCoCo 0.8.13) alcanzó 24/24 casos aprobados y 84.71 % de cobertura total de instrucciones tras corregir un defecto real de rollback transaccional en la bitácora de auditoría.
+La arquitectura se validó mediante un prototipo vertical ejecutable end-to-end del caso de uso crítico CU03: Derivar expediente (con soporte de CU04 y CU11) implementado en Java 17 / Spring Boot 3.4, JPA (H2/PostgreSQL 15) y cliente web ligero HTML5/JS/Tailwind, manteniendo las plataformas del Estado (PIDE, MESA DIGITAL PERÚ, CASILLA ÚNICA PERÚ y SGD PERÚ) como stubs simulados. La suite de verificación (14 pruebas de Caja Negra y 13 de Caja Blanca medidas con JaCoCo 0.8.13) alcanzó 27/27 casos aprobados y 84.76 % de cobertura total de instrucciones tras corregir dos defectos reales en la bitácora de auditoría (rollback transaccional y pérdida del registro cuando la bandeja fallaba en todos los reintentos).
 
 2. Introducción
 
@@ -451,13 +451,13 @@ Nota. Elaboración propia. Suite CajaNegraDerivacionTest ejecutada sobre Spring 
 
 6.3 Casos de Prueba — Caja Blanca
 
-Los casos CB01–CB10 cubren las ramas de decisión en las cuatro clases de State, las estrategias ReglaPorPrioridad/ReglaPorTipo (incluyendo salto de fin de semana), la expiración determinística de sesión a los 15 minutos, el rollback ante fallo de persistencia (6a) y el bucle de reintentos de NotificadorAsincrono (Tabla 11 y Figura 23).
+Los casos CB01–CB13 cubren las ramas de decisión en las cuatro clases de State, las estrategias ReglaPorPrioridad/ReglaPorTipo (incluyendo salto de fin de semana), la expiración determinística de sesión a los 15 minutos, el rollback ante fallo de persistencia (6a) y el bucle de reintentos de NotificadorAsincrono (Tabla 11 y Figura 23). CB11–CB13 completan los seis caminos base de NotificadorAsincrono.procesarConReintentos(), cuyo grafo de flujo tiene V(G) = 14 − 10 + 2 = 6.
 
 // Fragmento CB05 (DerivacionService.derivarExpediente — garantía mínima 6a):Expediente guardado = repositorio.guardar(expediente);publicadorEventos.notificarObservadores(new EventoExpedienteDerivado(guardado, derivacion, actor, ip, ahora));// Si repositorio.guardar(...) lanza excepción, Spring revierte la BD y notificarObservadores nunca se invoca.
 
 Tabla 11
 
-Casos de prueba de Caja Blanca (CB01–CB10)
+Casos de prueba de Caja Blanca (CB01–CB13)
 
 | ID | Componente evaluado | Caminos / ramas cubiertas | Estado |
 | --- | --- | --- | --- |
@@ -471,18 +471,23 @@ Casos de prueba de Caja Blanca (CB01–CB10)
 | CB08 | Plazo y DocumentoAdjunto | Ramas próximo a vencer, vencido y hash SHA-256 | Pasó |
 | CB09 | PublicadorEventosDerivacion | Suscripción única, nula, notificación y desuscripción | Pasó |
 | CB10 | SelectorEstrategiaDerivacion | Lanzamiento de ReglaDerivacionException sin regla aplicable | Pasó |
+| CB11 | NotificadorAsincrono.procesarConReintentos | Camino base P2: maxReintentos = 0, no entra al bucle | Pasó |
+| CB12 | NotificadorAsincrono.procesarConReintentos | Camino base P3: fallo simulado con un solo intento, queda FALLIDA_EN_COLA y en bitácora | Pasó |
+| CB13 | NotificadorAsincrono.procesarConReintentos | Camino base P4: bandeja caída en los 3 intentos (detectó el segundo defecto) | Pasó |
 
-Nota. Elaboración propia. Suite CajaBlancaCoberturaTest.
+Nota. Elaboración propia. Suites CajaBlancaCoberturaTest (CB01–CB10) y CajaBlancaCaminosBaseTest (CB11–CB13).
 
 Figura 23
 
 Evidencia de cobertura real de código medida con JaCoCo 0.8.13
 
-Nota. Elaboración propia. Cobertura total: 84.71 % instrucciones (4183/4938) y 87.74 % líneas (1066/1215).
+Nota. Elaboración propia. Cobertura total: 84.76 % instrucciones (4187/4940), 87.84 % líneas (1069/1217) y 65.94 % ramas (151/229).
 
 6.4 Resultados y Defectos Encontrados
 
 De los 24 casos ejecutados (14 de Caja Negra y 10 de Caja Blanca), la ejecución inicial registró 23 aprobados y 1 fallo en CN11: el registro ACCESO_DENEGADO de AuthService.autorizar() se revertía por efecto del @Transactional de DerivacionService al lanzarse AccesoDenegadoException. Al anotar BitacoraAuditoria.registrar() con @Transactional(propagation = Propagation.REQUIRES_NEW), se garantizó la persistencia inalterable de la auditoría (RNF02) y la suite completa alcanzó 24/24 casos aprobados sin omisiones.
+
+Posteriormente, al completar los caminos base de NotificadorAsincrono.procesarConReintentos() (V(G) = 14 − 10 + 2 = 6), la prueba CB13 detectó un segundo defecto. Si la bandeja de notificaciones fallaba en todos los intentos, el último reintento volvía a invocar bandeja.recibir() dentro del bloque catch, la excepción escapaba y no se registraba el evento NOTIFICACION_EN_COLA en la bitácora, lo que incumplía el flujo 7a y RNF02. CN14 no lo evidenciaba porque solo activa el fallo simulado. Se protegió esa llamada con un bloque try/catch y la suite completa (14 casos de Caja Negra y 13 de Caja Blanca) alcanzó 27/27 casos aprobados, sin fallos ni omisiones.
 
 7. Conclusiones y Recomendaciones
 
@@ -492,7 +497,7 @@ Sobre OE2 (Diseño): La arquitectura 4+1 (ISO/IEC/IEEE 42010:2011) y el diseño 
 
 Sobre OE3 (Implementación): El prototipo vertical de CU03 en Spring Boot 3.4 / Java 17 acreditó trazabilidad 1:1 clase por clase frente al diagrama de clases y al de componentes, manteniendo las plataformas estatales como stubs sin incurrir en sobre-alcance.
 
-Sobre OE4 (Pruebas): La verificación automatizada de 24 casos (Caja Negra y Caja Blanca) con JaCoCo alcanzó 84.71 % de cobertura de instrucciones, permitió detectar y corregir un defecto real de rollback transaccional en BitacoraAuditoria y validó la resiliencia ante fallos del canal de notificaciones (flujo 7a).
+Sobre OE4 (Pruebas): La verificación automatizada de 27 casos (14 de Caja Negra y 13 de Caja Blanca) con JaCoCo alcanzó 84.76 % de cobertura de instrucciones, permitió detectar y corregir dos defectos reales en la auditoría (el rollback transaccional en BitacoraAuditoria y la pérdida del registro cuando la bandeja fallaba en todos los reintentos) y validó la resiliencia ante fallos del canal de notificaciones (flujo 7a).
 
 Como recomendaciones técnicas para la evolución posterior del proyecto, se sugiere: (a) adaptar las denominaciones del módulo de configuración cuando concluya la implementación del nuevo ROF 2026 hacia la Oficina General de Tecnologías de la Información (Resolución N.° 011-2026-P-JNJ), y (b) reemplazar los adaptadores de PlataformasEstadoStub por clientes HTTPS autenticados con certificados institucionales al habilitar la interoperabilidad real con PIDE y SGD PERÚ (D.S. N.° 098-2025-PCM).
 

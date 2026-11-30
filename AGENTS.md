@@ -20,7 +20,7 @@ Este repositorio está organizado para que cualquier integrante del **Grupo 3** 
 | **5.1 Unidad I** | Datos concretos OTIGD–JNJ, RF01–RF11 y RNF01–RNF11 (ISO 25010), exclusiones claras, BPMN AS-IS + TO-BE | `01-diagramas/png/01_*` y `02_*`, `04-hito-s16-informe-final/` Sec. 2–3 |
 | **5.2 Unidad II** | Casos de Uso (`CU11 Autenticar usuario`), Dominio depurado (`0..*`, `Equipo`), Vistas 4+1 (ISO 42010), tácticas SEI/ADD, Clases de diseño y Estados | `01-diagramas/png/03_*` a `10_*`, `04-hito-s16-informe-final/` Sec. 3.3–4.4 |
 | **5.3 Unidad III** | Problemas reales del proyecto, **State + Strategy + Observer**, justificación GRASP/SOLID vs. sin patrón, **Refactoring Antes/Después** | `01-diagramas/png/11_*` a `14_*`, `03-hito-s15-exposicion/` Sec. 2 |
-| **5.4 Unidad IV** | Arq. web trazada a RNF, Secuencia `CU03` con `alt`/`opt`/`loop`, Componentes UML 2.5.1, prototipo `CU03` sin sobre-alcance, Caja Negra (`CN01–CN14`), Caja Blanca (`CB01–CB10`) + JaCoCo + defecto resuelto | `01-diagramas/png/15_*` a `17_*`, `01-diagramas/capturas-prototipo/`, `02-prototipo-sgd-otigd/` |
+| **5.4 Unidad IV** | Arq. web trazada a RNF, Secuencia `CU03` con `alt`/`opt`/`loop`, Componentes UML 2.5.1, prototipo `CU03` sin sobre-alcance, Caja Negra (`CN01–CN14`), Caja Blanca (`CB01–CB13`, con grafo de flujo y V(G)) + JaCoCo + 2 defectos resueltos | `01-diagramas/png/15_*` a `17_*`, `01-diagramas/capturas-prototipo/`, `02-prototipo-sgd-otigd/` |
 
 ---
 
