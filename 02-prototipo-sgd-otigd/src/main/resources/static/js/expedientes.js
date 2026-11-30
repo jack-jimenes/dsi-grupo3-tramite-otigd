@@ -102,19 +102,20 @@ function construirLayout(contenedor) {
 
   lista.addEventListener('keydown', navegarConFlechas);
 
-  const panelLista = el('section', { clase: 'min-w-0', attrs: { 'aria-labelledby': 'titulo-bandeja' } },
-    el('div', { clase: 'mb-4 flex flex-wrap items-end justify-between gap-3' },
+  const botonActualizar = el('button', {
+    clase: 'btn btn-secundario btn-sm', attrs: { type: 'button' },
+    on: { click: () => { cargarLista(); if (estado.seleccionado) cargarDetalle(estado.seleccionado, { silencioso: true }); } }
+  }, icono('recargar', 'h-4 w-4'), 'Actualizar');
+  const encabezadoLista = el('div', { clase: 'mb-4 flex flex-wrap items-end justify-between gap-3' },
       el('div', {},
         el('h1', { clase: 'text-2xl font-semibold', texto: 'Bandeja de expedientes', attrs: { id: 'titulo-bandeja' } }),
         el('p', { clase: 'mt-1 text-sm text-tinta-2', texto: 'Expedientes de tecnología registrados en la OTIGD.' })
       ),
-      el('button', {
-        clase: 'btn btn-secundario btn-sm', attrs: { type: 'button' },
-        on: { click: () => { cargarLista(); if (estado.seleccionado) cargarDetalle(estado.seleccionado, { silencioso: true }); } }
-      }, icono('recargar', 'h-4 w-4'), 'Actualizar')
-    ),
-    el('div', { clase: 'tarjeta overflow-hidden' }, form, lista, paginacion)
+      botonActualizar
   );
+  const tarjetaLista = el('div', { clase: 'tarjeta overflow-hidden' }, form, lista, paginacion);
+  const panelLista = el('section', { clase: 'min-w-0', attrs: { 'aria-labelledby': 'titulo-bandeja' } },
+    encabezadoLista, tarjetaLista);
 
   const panelDetalle = el('section', { clase: 'min-w-0', attrs: { 'aria-label': 'Detalle del expediente', id: 'panel-detalle' } });
 
@@ -123,7 +124,7 @@ function construirLayout(contenedor) {
   contenedor.append(raiz);
 
   return {
-    raiz, panelLista, panelDetalle, lista, resumen, paginacion, limpiar, buscar,
+    raiz, panelLista, encabezadoLista, tarjetaLista, botonActualizar, panelDetalle, lista, resumen, paginacion, limpiar, buscar,
     selects: { estado: selectEstado.querySelector('select'), prioridad: selectPrioridad.querySelector('select'), vencimiento: selectPlazo.querySelector('select') }
   };
 }
@@ -310,7 +311,10 @@ async function mostrarSeleccion(id, { enfocar }) {
   estado.seleccionado = id;
   marcarSeleccion();
   // En móvil se muestra una sola columna: la bandeja o el expediente.
-  n.panelLista.classList.toggle('max-lg:hidden', Boolean(id));
+  // El título de la bandeja queda para lectores de pantalla: la página nunca se queda sin h1.
+  n.encabezadoLista.classList.toggle('max-lg:sr-only', Boolean(id));
+  n.tarjetaLista.classList.toggle('max-lg:hidden', Boolean(id));
+  n.botonActualizar.classList.toggle('max-lg:hidden', Boolean(id));
   n.panelDetalle.classList.toggle('max-lg:hidden', !id);
   document.title = id ? `${id} · Trámite Documentario OTIGD` : 'Bandeja · Trámite Documentario OTIGD';
 
