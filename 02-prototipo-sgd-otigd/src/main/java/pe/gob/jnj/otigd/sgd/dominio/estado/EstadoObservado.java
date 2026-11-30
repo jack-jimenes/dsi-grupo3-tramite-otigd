@@ -7,6 +7,7 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.Plazo;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 public class EstadoObservado implements IEstadoExpediente {
 
@@ -33,6 +34,11 @@ public class EstadoObservado implements IEstadoExpediente {
     @Override
     public void resolver(Expediente exp, String resultado, Usuario actor, LocalDateTime momento) {
         throw new TransicionEstadoInvalidaException("Un expediente Observado no puede resolverse sin subsanación previa.");
+    }
+
+    @Override
+    public Optional<String> motivoNoDerivable() {
+        return Optional.of("El expediente está observado; debe subsanarse antes de derivarse.");
     }
 
     @Override

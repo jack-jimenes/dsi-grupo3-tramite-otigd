@@ -7,6 +7,7 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.Plazo;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 public class EstadoRegistrado implements IEstadoExpediente {
 
@@ -59,6 +60,11 @@ public class EstadoRegistrado implements IEstadoExpediente {
     @Override
     public void resolver(Expediente exp, String resultado, Usuario actor, LocalDateTime momento) {
         throw new TransicionEstadoInvalidaException("Un expediente en estado Registrado debe derivarse antes de resolverse.");
+    }
+
+    @Override
+    public Optional<String> motivoNoDerivable() {
+        return Optional.empty();
     }
 
     @Override

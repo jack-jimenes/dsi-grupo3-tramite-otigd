@@ -3,6 +3,7 @@ package pe.gob.jnj.otigd.sgd.presentacion;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,8 +14,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import pe.gob.jnj.otigd.sgd.aplicacion.AuthService;
 import pe.gob.jnj.otigd.sgd.aplicacion.ConsultaService;
+import pe.gob.jnj.otigd.sgd.dominio.estado.FabricaEstadoExpediente;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Actuacion;
+import pe.gob.jnj.otigd.sgd.dominio.modelo.Derivacion;
+import pe.gob.jnj.otigd.sgd.dominio.modelo.DocumentoAdjunto;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Expediente;
+import pe.gob.jnj.otigd.sgd.dominio.modelo.IndicadorVencimiento;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Notificacion;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Prioridad;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.RegistroAuditoria;
@@ -22,6 +27,7 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.Rol;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.INotificador;
 import pe.gob.jnj.otigd.sgd.dominio.puertos.Pagina;
+import pe.gob.jnj.otigd.sgd.dominio.puertos.ResumenExpediente;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -44,43 +50,34 @@ public class ExpedienteConsultaController {
         this.authService = authService;
     }
 
+    /**
+     * Bandeja de expedientes paginada (B9): proyección de resumen, filtros por estado, prioridad, vencimiento y texto.
+     */
     @GetMapping("/expedientes")
-    public ResponseEntity<List<Map<String, Object>>> listarExpedientes() {
-        List<Map<String, Object>> salida = consultaService.listarExpedientes().stream()
-                .map(this::toResumen)
+    public ResponseEntity<PaginaDTO<ExpedienteResumenDTO>> listarExpedientes(
+            @RequestParam(value = "estado", required = false)
+            @Pattern(regexp = "REGISTRADO|EN_TRAMITE|OBSERVADO|RESUELTO",
+                    message = "estado debe ser REGISTRADO, EN_TRAMITE, OBSERVADO o RESUELTO.") String estado,
+            @RequestParam(value = "prioridad", required = false) Prioridad prioridad,
+            @RequestParam(value = "vencimiento", required = false) IndicadorVencimiento vencimiento,
+            @RequestParam(value = "q", required = false) @Size(max = 100, message = "q admite hasta 100 caracteres.") String q,
+            @RequestParam(value = "page", defaultValue = "0") @Min(value = 0, message = "page no puede ser negativo.") int page,
+            @RequestParam(value = "size", defaultValue = "20") @Min(value = 1, message = "size mínimo 1.") @Max(value = 100, message = "size máximo 100.") int size,
+            @RequestAttribute(InterceptorSesion.ATRIBUTO_USUARIO) Usuario actor) {
+        Pagina<ResumenExpediente> pagina = consultaService.listarResumenes(estado, prioridad, vencimiento, q, page, size);
+        List<ExpedienteResumenDTO> contenido = pagina.contenido().stream()
+                .map(r -> ExpedienteResumenDTO.desde(r, consultaService.motivoNoDerivable(r.estadoCodigo(), actor).orElse(null)))
                 .toList();
-        return ResponseEntity.ok(salida);
+        return ResponseEntity.ok(new PaginaDTO<>(contenido, pagina.pagina(), pagina.tamano(), pagina.total()));
     }
 
     @GetMapping("/expedientes/{id}")
-    public ResponseEntity<Map<String, Object>> detalleExpediente(@PathVariable("id") String id) {
+    public ResponseEntity<ExpedienteDetalleDTO> detalleExpediente(
+            @PathVariable("id") String id,
+            @RequestAttribute(InterceptorSesion.ATRIBUTO_USUARIO) Usuario actor) {
         Expediente exp = consultaService.obtenerExpediente(id);
-        Map<String, Object> detalle = new LinkedHashMap<>(toResumen(exp));
-        detalle.put("asunto", exp.getAsunto());
-        detalle.put("unidadSolicitante", exp.getUnidadSolicitante().getNombre() + " (" + exp.getUnidadSolicitante().getSiglas() + ")");
-        detalle.put("tipoSolicitud", exp.getTipoSolicitud().getDenominacion());
-        detalle.put("tipoCodigo", exp.getTipoSolicitud().getCodigo());
-        detalle.put("tipoPlazoBaseDias", exp.getTipoSolicitud().getPlazoBaseDias());
-        detalle.put("motivoObservacion", exp.getMotivoObservacion());
-        detalle.put("resultadoAtencion", exp.getResultadoAtencion());
-        detalle.put("adjuntos", exp.getAdjuntos().stream().map(a -> Map.of(
-                "nombreArchivo", a.getNombreArchivo(),
-                "tamanoMB", a.getTamanoMB(),
-                "codigoIntegridadHash", a.getCodigoIntegridadHash(),
-                "integridadVerificada", a.verificarIntegridad()
-        )).toList());
-        detalle.put("actuaciones", exp.getActuaciones().stream().map(ActuacionDTO::desde).toList());
-        detalle.put("derivaciones", exp.getDerivaciones().stream().map(d -> Map.of(
-                "numeroProveido", d.getNumeroProveido(),
-                "fechaEmision", d.getFechaEmision().toString(),
-                "origen", d.getOrigen(),
-                "destino", d.getNombreDestino(),
-                "tramite", d.getTramite(),
-                "prioridad", d.getPrioridad().name(),
-                "plazoAsignadoDias", d.getPlazoAsignadoDias(),
-                "fechaVencimiento", d.getFechaVencimiento().toString(),
-                "indicaciones", d.getIndicaciones()
-        )).toList());
+        ExpedienteDetalleDTO detalle = ExpedienteDetalleDTO.desde(exp, consultaService.indicadorVencimiento(exp),
+                consultaService.motivoNoDerivable(exp.getCodigoEstado(), actor).orElse(null));
         ResponseEntity.BodyBuilder respuesta = ResponseEntity.ok();
         if (exp.getVersion() != null) {
             respuesta.eTag("\"" + exp.getVersion() + "\"");
@@ -150,23 +147,56 @@ public class ExpedienteConsultaController {
         return ResponseEntity.ok(consultaService.consultarPlataformasStub());
     }
 
-    private Map<String, Object> toResumen(Expediente e) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("identificador", e.getIdentificador());
-        m.put("version", e.getVersion());
-        m.put("asunto", e.getAsunto());
-        m.put("fechaRegistro", e.getFechaRegistro().toString());
-        m.put("tipoCodigo", e.getTipoSolicitud().getCodigo());
-        m.put("tipoSolicitud", e.getTipoSolicitud().getDenominacion());
-        m.put("tipoPlazoBaseDias", e.getTipoSolicitud().getPlazoBaseDias());
-        m.put("prioridad", e.getPrioridad().name());
-        m.put("estadoCodigo", e.getCodigoEstado());
-        m.put("estadoNombre", e.getNombreEstado());
-        m.put("responsableActual", e.getNombreResponsableActual());
-        m.put("responsableUsuario", e.getResponsableActualUsuario() != null ? e.getResponsableActualUsuario().getUsername() : null);
-        m.put("responsableEquipo", e.getResponsableActualEquipo() != null ? e.getResponsableActualEquipo().getCodigo() : null);
-        m.put("fechaVencimiento", e.getPlazoVigente() != null ? e.getPlazoVigente().getFechaVencimiento().toString() : null);
-        return m;
+    /**
+     * Resumen de la bandeja. derivable/motivoNoDerivable combinan el estado (patrón State) con el rol del usuario.
+     */
+    public record ExpedienteResumenDTO(String id, Long version, String asunto, String tipoCodigo, String tipo,
+                                       String estadoCodigo, String estado, String prioridad, String responsableActual,
+                                       LocalDate fechaVencimiento, IndicadorVencimiento indicadorVencimiento,
+                                       boolean derivable, String motivoNoDerivable) {
+        static ExpedienteResumenDTO desde(ResumenExpediente r, String motivoNoDerivable) {
+            return new ExpedienteResumenDTO(r.identificador(), r.version(), r.asunto(), r.tipoCodigo(), r.tipoDenominacion(),
+                    r.estadoCodigo(), FabricaEstadoExpediente.desdeCodigo(r.estadoCodigo()).nombre(),
+                    r.prioridad() != null ? r.prioridad().name() : null, r.responsableActual(), r.fechaVencimiento(),
+                    r.indicadorVencimiento(), motivoNoDerivable == null, motivoNoDerivable);
+        }
+    }
+
+    public record ExpedienteDetalleDTO(String id, Long version, String asunto, LocalDate fechaRegistro,
+                                       String unidadSolicitante, String tipoCodigo, String tipo, int tipoPlazoBaseDias,
+                                       String estadoCodigo, String estado, String prioridad, String responsableActual,
+                                       LocalDate fechaVencimiento, IndicadorVencimiento indicadorVencimiento,
+                                       boolean derivable, String motivoNoDerivable, String motivoObservacion,
+                                       String resultadoAtencion, List<AdjuntoDTO> adjuntos,
+                                       List<ActuacionDTO> actuaciones, List<DerivacionDTO> derivaciones) {
+        static ExpedienteDetalleDTO desde(Expediente e, IndicadorVencimiento indicador, String motivoNoDerivable) {
+            return new ExpedienteDetalleDTO(e.getIdentificador(), e.getVersion(), e.getAsunto(), e.getFechaRegistro(),
+                    e.getUnidadSolicitante().getNombre() + " (" + e.getUnidadSolicitante().getSiglas() + ")",
+                    e.getTipoSolicitud().getCodigo(), e.getTipoSolicitud().getDenominacion(),
+                    e.getTipoSolicitud().getPlazoBaseDias(), e.getCodigoEstado(), e.getNombreEstado(),
+                    e.getPrioridad().name(), e.getNombreResponsableActual(),
+                    e.getPlazoVigente() != null ? e.getPlazoVigente().getFechaVencimiento() : null, indicador,
+                    motivoNoDerivable == null, motivoNoDerivable, e.getMotivoObservacion(), e.getResultadoAtencion(),
+                    e.getAdjuntos().stream().map(AdjuntoDTO::desde).toList(),
+                    e.getActuaciones().stream().map(ActuacionDTO::desde).toList(),
+                    e.getDerivaciones().stream().map(DerivacionDTO::desde).toList());
+        }
+    }
+
+    public record AdjuntoDTO(String nombreArchivo, double tamanoMB, String codigoIntegridadHash, boolean integridadVerificada) {
+        static AdjuntoDTO desde(DocumentoAdjunto a) {
+            return new AdjuntoDTO(a.getNombreArchivo(), a.getTamanoMB(), a.getCodigoIntegridadHash(), a.verificarIntegridad());
+        }
+    }
+
+    public record DerivacionDTO(String numeroProveido, LocalDateTime fechaEmision, String origen, String destino,
+                                String codigoDestino, String tramite, String prioridad, int plazoAsignadoDias,
+                                LocalDate fechaVencimiento, String indicaciones) {
+        static DerivacionDTO desde(Derivacion d) {
+            return new DerivacionDTO(d.getNumeroProveido(), d.getFechaEmision(), d.getOrigen(), d.getNombreDestino(),
+                    d.getCodigoDestino(), d.getTramite(), d.getPrioridad().name(), d.getPlazoAsignadoDias(),
+                    d.getFechaVencimiento(), d.getIndicaciones());
+        }
     }
 
     public record PaginaDTO<T>(List<T> contenido, int pagina, int tamano, long total) {

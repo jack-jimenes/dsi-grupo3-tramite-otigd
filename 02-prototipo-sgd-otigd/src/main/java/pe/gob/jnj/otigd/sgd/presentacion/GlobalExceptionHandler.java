@@ -18,7 +18,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import pe.gob.jnj.otigd.sgd.aplicacion.AccesoDenegadoException;
 import pe.gob.jnj.otigd.sgd.aplicacion.ExpedienteModificadoException;
@@ -30,6 +32,7 @@ import pe.gob.jnj.otigd.sgd.dominio.estado.TransicionEstadoInvalidaException;
 import pe.gob.jnj.otigd.sgd.dominio.reglas.ReglaDerivacionException;
 
 import java.net.URI;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -115,6 +118,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                         "mensaje", e.getDefaultMessage() != null ? e.getDefaultMessage() : "Valor inválido.")))
                 .toList();
         return validacion(errores, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(
+            TypeMismatchException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        String campo = ex instanceof MethodArgumentTypeMismatchException m ? m.getName()
+                : (ex.getPropertyName() != null ? ex.getPropertyName() : "parametro");
+        Class<?> tipo = ex.getRequiredType();
+        String mensaje = tipo != null && tipo.isEnum()
+                ? "Valor no permitido. Use uno de: " + Arrays.toString(tipo.getEnumConstants()) + "."
+                : "Valor no permitido para " + campo + ".";
+        return validacion(List.of(Map.of("campo", campo, "mensaje", mensaje)), request);
     }
 
     @Override

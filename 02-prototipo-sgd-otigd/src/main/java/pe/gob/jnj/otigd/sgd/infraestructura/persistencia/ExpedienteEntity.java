@@ -42,11 +42,11 @@ public class ExpedienteEntity {
 
     private String estadoCodigo;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "responsable_usuario")
     private UsuarioEntity responsableUsuario;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "responsable_equipo")
     private EquipoEntity responsableEquipo;
 
@@ -55,14 +55,14 @@ public class ExpedienteEntity {
     private String motivoObservacion;
     private String resultadoAtencion;
 
-    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<DocumentoAdjuntoEntity> adjuntos = new ArrayList<>();
 
-    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("id ASC")
     private List<ActuacionEntity> actuaciones = new ArrayList<>();
 
-    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "expediente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("id ASC")
     private List<DerivacionEntity> derivaciones = new ArrayList<>();
 

@@ -2,8 +2,11 @@ package pe.gob.jnj.otigd.sgd.dominio.puertos;
 
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Equipo;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Expediente;
+import pe.gob.jnj.otigd.sgd.dominio.modelo.IndicadorVencimiento;
+import pe.gob.jnj.otigd.sgd.dominio.modelo.Prioridad;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,4 +35,16 @@ public interface IExpedienteRepository {
      * transacción de la derivación para que un rollback libere el número.
      */
     String siguienteNumeroProveido(int anio);
+
+    /**
+     * Lista paginada de resúmenes con filtros opcionales (null = sin filtro), ordenada por identificador.
+     */
+    Pagina<ResumenExpediente> buscarResumenes(FiltroResumen filtro, int pagina, int tamano);
+
+    /**
+     * Filtros de la bandeja de expedientes. hoy es la fecha de referencia para el indicador de vencimiento.
+     */
+    record FiltroResumen(String estadoCodigo, Prioridad prioridad, IndicadorVencimiento vencimiento, String texto,
+                         LocalDate hoy) {
+    }
 }

@@ -7,6 +7,7 @@ import pe.gob.jnj.otigd.sgd.dominio.modelo.Plazo;
 import pe.gob.jnj.otigd.sgd.dominio.modelo.Usuario;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 public class EstadoEnTramite implements IEstadoExpediente {
 
@@ -63,6 +64,11 @@ public class EstadoEnTramite implements IEstadoExpediente {
         exp.setResultadoAtencion(resultado.trim());
         exp.cambiarEstado(new EstadoResuelto());
         exp.agregarActuacion("Expediente resuelto: " + resultado.trim(), actor, momento);
+    }
+
+    @Override
+    public Optional<String> motivoNoDerivable() {
+        return Optional.empty();
     }
 
     @Override
