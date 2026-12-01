@@ -7,7 +7,7 @@
  */
 import { api, ErrorApi, ErrorRed, mensajeDeError } from './api.js';
 import {
-  el, icono, vaciar, aviso, toast, abrirDialogo, confirmar, esqueleto, cargando, anunciar,
+  el, icono, vaciar, aviso, toast, confirmar, esqueleto, cargando, anunciar,
   formatoFecha, formatoFechaHora, formatoHora, formatoFechaActual
 } from './ui.js';
 import { sesionActual, ROLES, marcarErrorCampo, limpiarErrorCampo, ocupado } from './auth.js';
@@ -175,36 +175,34 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
       cuerpo,
       pie));
 
-  panel.addEventListener('cancel', (ev) => {
+  panel.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || ev.defaultPrevented) return;
     ev.preventDefault();
     intentarCerrar();
   });
 
   // Medir el espacio real disponible también contempla pie, banner y cambios de tamaño.
+  const contenido = document.getElementById('contenido');
   function ajustarPanel() {
-    if (window.matchMedia('(min-width: 900px)').matches) {
-      const caja = document.getElementById('contenido').getBoundingClientRect();
-      for (const propiedad of ['top', 'left', 'width', 'height']) panel.style[propiedad] = `${caja[propiedad]}px`;
-    } else {
-      for (const propiedad of ['top', 'left', 'width', 'height']) panel.style.removeProperty(propiedad);
-    }
+    const caja = contenido.getBoundingClientRect();
+    for (const propiedad of ['top', 'left', 'width', 'height']) panel.style[propiedad] = `${caja[propiedad]}px`;
   }
   const medidas = new ResizeObserver(ajustarPanel);
-  medidas.observe(document.getElementById('contenido'));
+  medidas.observe(contenido);
   window.addEventListener('resize', ajustarPanel);
   document.body.classList.add('derivando');
   document.body.append(panel);
-  abrirDialogo(panel, {
-    foco: botonCerrar,
-    alCerrar: () => {
-      medidas.disconnect();
-      window.removeEventListener('resize', ajustarPanel);
-      document.body.classList.remove('derivando');
-      panel.remove();
-    }
-  });
+  panel.addEventListener('close', () => {
+    medidas.disconnect();
+    window.removeEventListener('resize', ajustarPanel);
+    document.body.classList.remove('derivando');
+    panel.remove();
+  }, { once: true });
 
+  // El panel cubre el contenido; la navegación y el cierre de sesión siguen disponibles.
+  panel.show();
   ajustarPanel();
+  botonCerrar.focus();
   pintarSubtitulo();
   vaciar(cuerpo).append(cargando('Cargando destinatarios…',
     esqueleto('h-4 w-32'), esqueleto('mt-2 h-10 w-full'), esqueleto('mt-6 h-4 w-32'), esqueleto('mt-2 h-10 w-full'),
@@ -567,11 +565,13 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
     };
     try {
       const { datos } = await api.derivar(exp.id, exp.version, cuerpoPeticion);
+      if (!panel.open) return;
       enviando = false;
       botonCerrar.disabled = false;
       emitido = true;
       pintarEmitido(datos);
     } catch (error) {
+      if (!panel.open) return;
       enviando = false;
       botonCerrar.disabled = false;
       manejarError(error);

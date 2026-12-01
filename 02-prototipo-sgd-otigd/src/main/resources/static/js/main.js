@@ -139,6 +139,9 @@ function entrarApp(sesion) {
 }
 
 function salirApp() {
+  for (const dialogo of [...document.querySelectorAll('dialog[open]')].reverse()) {
+    dialogo.close('fin');
+  }
   if (enrutador.controlador) enrutador.controlador.abort();
   enrutador.desmontar();
   olvidarCatalogo();
@@ -164,6 +167,7 @@ document.addEventListener('sgd:notificacion', (ev) => {
 });
 
 window.addEventListener('hashchange', () => {
+  $('.panel-lateral[open]')?.close('navegacion');
   enrutador.resolver().catch(() => { /* cada vista muestra sus propios errores */ });
 });
 
