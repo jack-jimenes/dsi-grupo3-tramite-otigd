@@ -29,7 +29,7 @@ El presente informe consolida el análisis, diseño, construcción y verificaci�
 
 Para resolver esta brecha se especificaron 11 requisitos funcionales (RF01–RF11), 11 requisitos no funcionales clasificados según ISO/IEC 25010:2011 (RNF01–RNF11), 11 casos de uso (CU01–CU11), un modelo de dominio depurado y una arquitectura 4+1 (Kruchten, 1995) documentada conforme a ISO/IEC/IEEE 42010:2011 en capas con orientación a servicios internos. El diseño incorpora tres patrones GoF trazados a principios GRASP y SOLID: State (ciclo de vida del expediente), Strategy (reglas y plazos hábiles por prioridad o tipo) y Observer (notificación asíncrona y bitácora inmutable).
 
-La arquitectura se validó mediante un prototipo vertical ejecutable end-to-end del caso de uso crítico CU03: Derivar expediente (con soporte de CU04 y CU11) implementado en Java 17 / Spring Boot 3.4, JPA (H2/PostgreSQL 15) y cliente web ligero HTML5/JS/Tailwind, manteniendo las plataformas del Estado (PIDE, MESA DIGITAL PERÚ, CASILLA ÚNICA PERÚ y SGD PERÚ) como stubs simulados. La suite de verificación (14 pruebas de Caja Negra, 13 de Caja Blanca y 58 complementarias de seguridad, concurrencia, rendimiento y contrato REST, medidas con JaCoCo 0.8.13) alcanzó 85/85 casos aprobados y 95.72 % de cobertura total de instrucciones tras corregir tres defectos reales: el rollback transaccional de la bitácora, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas.
+La arquitectura se validó mediante un prototipo vertical ejecutable end-to-end del caso de uso crítico CU03: Derivar expediente (con soporte de CU04 y CU11) implementado en Java 17 / Spring Boot 3.4, JPA (H2/PostgreSQL 15) y cliente web ligero HTML5/JS con Tailwind CSS compilado, manteniendo las plataformas del Estado (PIDE, MESA DIGITAL PERÚ, CASILLA ÚNICA PERÚ y SGD PERÚ) como stubs simulados. La suite de verificación (14 pruebas de Caja Negra, 13 de Caja Blanca y 58 complementarias de seguridad, concurrencia, rendimiento y contrato REST, medidas con JaCoCo 0.8.13) alcanzó 85/85 casos aprobados y 95.72 % de cobertura total de instrucciones tras corregir tres defectos reales: el rollback transaccional de la bitácora, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas.
 
 2. Introducción
 
@@ -367,7 +367,7 @@ Nota. Elaboración propia. Notación UML 2.5.1 (OMG, 2017).
 
 5.1 Arquitectura Web Seleccionada
 
-Se adoptó una arquitectura web de cliente ligero (HTML5, JavaScript y Tailwind CSS) sobre servidor MVC/API REST en Spring Boot 3.4 con servicios asíncronos internos (Figura 19). Esta elección satisface RNF01/RNF02 (autoridad de seguridad RBAC y bitácora en servidor), RNF06 (despacho asíncrono; medido en ≤ 1,5 s de punta a punta con 50 usuarios simultáneos), RNF08 (pool de hasta 50 hilos y control de concurrencia que garantiza números de proveído únicos y responde 409 ante escrituras simultáneas) y RNF09 (validación reactiva en interfaz).
+Se adoptó una arquitectura web de cliente ligero (HTML5, módulos JavaScript ES sin frameworks y Tailwind CSS compilado y servido por la propia aplicación, sin CDN ni recursos externos) sobre servidor MVC/API REST en Spring Boot 3.4 con servicios asíncronos internos (Figura 19). Esta elección satisface RNF01/RNF02 (autoridad de seguridad RBAC y bitácora en servidor), RNF06 (despacho asíncrono; medido en ≤ 1,5 s de punta a punta con 50 usuarios simultáneos), RNF08 (pool de hasta 50 hilos y control de concurrencia que garantiza números de proveído únicos y responde 409 ante escrituras simultáneas) y RNF09 (validación reactiva en interfaz). El cliente solo consume la API REST v2 y no contiene reglas de negocio: valida en tiempo real para guiar al usuario (RNF09), pero la autoridad sobre plazos, permisos y estados permanece en el servidor.
 
 Figura 19
 
@@ -413,21 +413,25 @@ El código fuente completo, los scripts Docker y los 18 diagramas (17 en SVG y P
 
 Figura 20
 
-Prototipo vertical en ejecución: bandeja inicial de expedientes ficticios OTIGD
+Prototipo vertical en ejecución: bandeja de expedientes ficticios con búsqueda, filtros y detalle de EXP-2026-0001
 
-Nota. Elaboración propia. Captura real en http://localhost:8080.
+Nota. Elaboración propia. Captura real en http://localhost:8080 con la sesión de Mesa de Partes.
 
 Figura 21
 
-Derivación exitosa de EXP-2026-0001 con notificación entregada y bitácora
+Derivación exitosa de EXP-2026-0003: proveído PROV-2026-0002 emitido y notificación entregada
 
-Nota. Elaboración propia. Captura real tras ejecutar CU03.
+Nota. Elaboración propia. Captura real tras ejecutar CU03; el sello del proveído refleja el estado de la notificación (CU04).
 
 Figura 22
 
-Simulación del flujo de excepción 7a hacia Equipo INFRA_SEG con cola de 3 reintentos
+Simulación del flujo de excepción 7a: derivación al equipo de Infraestructura y Seguridad con la notificación en cola tras 3 intentos
 
-Nota. Elaboración propia. Captura real con fallo simulado del notificador.
+Nota. Elaboración propia. Captura real con fallo simulado del notificador y modo demostración activo; la derivación se conserva.
+
+La interfaz parte de una pantalla de inicio de sesión (CU11) con bloqueo temporal tras cinco intentos fallidos y un contador de inactividad de 15 minutos que avisa dos minutos antes del cierre. La bandeja permite buscar por número o asunto y filtrar por estado, prioridad y vencimiento; cada expediente muestra su estado y su plazo con icono y texto, y el detalle reúne la hoja de ruta, los proveídos emitidos y los adjuntos con su integridad verificada. La derivación (CU03) se realiza en un panel de dos pasos: el formulario solo ofrece destinatarios y plazos permitidos por las reglas de prioridad y de tipo, y el segundo paso presenta el proveído tal como se emitirá. Tras emitirlo, el sello de recepción del proveído pasa de «Enviando…» a «Entregada» o «En cola de reintento» según el estado real de la notificación (CU04), que el destinatario consulta en «Mis notificaciones». La bitácora de auditoría solo está disponible para Jefatura OTIGD. El cliente cumple WCAG 2.2 AA, funciona desde 360 px de ancho y nunca inserta datos del servidor como HTML, lo que impide la ejecución de código inyectado.
+
+Para la sustentación, un modo demostración activado desde el pie de página abre un panel lateral de trazabilidad técnica, separado de la interfaz del operador. El panel muestra, con datos de la última derivación, la estrategia aplicada (Strategy), la transición de estado (State), los observadores ejecutados (Observer), el tiempo medido frente al límite de 3 s de RNF06, el estado de la notificación asíncrona y el de los stubs de las plataformas del Estado (RNF10), además del interruptor de simulación del flujo 7a para Jefatura OTIGD.
 
 6. Pruebas de Software
 
