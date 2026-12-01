@@ -14,7 +14,7 @@ Informe Final — Proyecto Integrador (Plan 2018 · Ciclo VI)
 | --- | --- |
 | Caso asignado | Caso A — Sistema de Gestión de Trámite Documentario |
 | Organización / sistema | Oficina de Tecnologías de la Información y Gobierno Digital (OTIGD) — Junta Nacional de Justicia (JNJ) (escenario académico simulado) |
-| Integrantes del equipo (Grupo 3) | Arias Mandarachi, Bastian — 24200140Carrasco Farroñan, Wilson Oswaldo — [Código]Jimenes Trujillo, Jack Bryan — [Código]Peña Torres, Adan Imanol — [Código]Quispe Mejía, Ricardo Antonio — 24200033Yucra Tintaya, Anthony Josue — [Código] |
+| Integrantes del equipo (Grupo 3) | Arias Mandarachi, Bastian — 24200140Carrasco Farroñan, Wilson Oswaldo — [Código]Jimenes Trujillo, Jack Bryan — [Código]Peña Torres, Adan Imanol — [Código]Quispe Mejía, Ricardo Antonio — 24200033Yucra Tintaya, Anthony Josue — 24200043 |
 | Docente | Andrade Mogollón, Teodoro |
 | Semestre académico | 2026-2 |
 | Versión del documento | v1.0 — Noviembre 2026 |
