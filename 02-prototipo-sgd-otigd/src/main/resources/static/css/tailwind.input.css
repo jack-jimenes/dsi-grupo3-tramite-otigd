@@ -2643,6 +2643,167 @@
 }
 
 /* ===========================================================================
+ * 8b. Recorrido guiado (driver.js)
+ *     Sin @layer: debe ganar a /vendor/driver/driver.css, que se carga antes.
+ * ======================================================================== */
+.btn-recorrido {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--c-borde));
+  background: rgb(var(--c-papel));
+  color: rgb(var(--c-azul-900));
+  font-size: 13px;
+  box-shadow: var(--shadow-1);
+}
+.btn-recorrido:hover {
+  border-color: rgb(var(--c-tinta-3) / 0.6);
+  background: rgb(var(--c-azul-050));
+}
+@media (max-width: 1179px) {
+  .btn-recorrido { width: 40px; padding: 0; }
+  .btn-recorrido-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 899px) {
+  .btn-recorrido { width: 36px; height: 36px; min-height: 36px; background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.12); color: #fff; box-shadow: none; }
+  .btn-recorrido:hover { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.2); }
+}
+
+/* Menú de recorridos */
+.recorrido-menu { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); }
+.recorrido-antetitulo {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(var(--c-lima-700));
+}
+.recorrido-lista {
+  display: grid;
+  gap: 6px;
+  max-height: min(430px, calc(100dvh - 230px));
+  overflow-y: auto;
+  padding: 0 16px 16px;
+}
+.recorrido-opcion {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgb(var(--c-borde));
+  border-radius: var(--radius-lg);
+  background: rgb(var(--c-papel));
+  text-align: left;
+  transition: border-color 160ms, background-color 160ms;
+}
+.recorrido-opcion:not(:disabled):hover {
+  border-color: rgb(var(--c-azul-700) / 0.45);
+  background: rgb(var(--c-azul-050));
+}
+.recorrido-opcion:disabled { cursor: not-allowed; opacity: 0.55; }
+.recorrido-opcion-icono {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgb(var(--c-azul-900));
+  color: #fff;
+}
+.recorrido-lista li:first-child .recorrido-opcion-icono { background: rgb(var(--c-lima)); color: rgb(var(--c-azul-950)); }
+
+/* Globo del recorrido */
+.driver-popover.recorrido-globo {
+  min-width: 260px;
+  max-width: min(360px, calc(100vw - 24px));
+  padding: 18px 18px 14px;
+  border: 1px solid rgb(var(--c-borde));
+  border-radius: var(--radius-xl);
+  color: rgb(var(--c-tinta));
+  background: rgb(var(--c-papel));
+  box-shadow: var(--shadow-3);
+}
+.driver-popover.recorrido-globo * { font-family: 'Manrope', 'Public Sans', system-ui, 'Segoe UI', Arial, sans-serif; }
+.driver-popover.recorrido-globo .driver-popover-title {
+  padding-right: 24px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: rgb(var(--c-azul-900));
+}
+.driver-popover.recorrido-globo .driver-popover-description { font-size: 14px; line-height: 1.55; color: rgb(var(--c-tinta-2)); }
+.driver-popover.recorrido-globo .driver-popover-description p + p { margin-top: 6px; }
+.recorrido-etiqueta {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgb(var(--c-seleccion));
+  color: rgb(var(--c-lima-700));
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.driver-popover.recorrido-globo .driver-popover-close-btn {
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: rgb(var(--c-tinta-3));
+  font-size: 22px;
+  line-height: 30px;
+}
+.driver-popover.recorrido-globo .driver-popover-close-btn:hover,
+.driver-popover.recorrido-globo .driver-popover-close-btn:focus-visible { color: rgb(var(--c-tinta)); background: rgb(var(--c-fondo)); }
+.driver-popover.recorrido-globo .driver-popover-footer { margin-top: 16px; gap: 10px; }
+.driver-popover.recorrido-globo .driver-popover-progress-text { font-size: 12px; font-weight: 700; color: rgb(var(--c-tinta-3)); white-space: nowrap; }
+.driver-popover.recorrido-globo .driver-popover-navigation-btns { gap: 6px; }
+.driver-popover.recorrido-globo .driver-popover-navigation-btns button + button { margin-left: 0; }
+.driver-popover.recorrido-globo .driver-popover-footer button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgb(var(--c-borde));
+  border-radius: 10px;
+  background: rgb(var(--c-papel));
+  color: rgb(var(--c-tinta));
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 34px;
+  text-shadow: none;
+}
+.driver-popover.recorrido-globo .driver-popover-footer button:hover { border-color: rgb(var(--c-tinta-3) / 0.6); background: rgb(var(--c-fondo)); }
+.driver-popover.recorrido-globo .driver-popover-footer .driver-popover-next-btn {
+  border-color: rgb(var(--c-azul-900));
+  background: rgb(var(--c-azul-900));
+  color: #fff;
+}
+.driver-popover.recorrido-globo .driver-popover-footer .driver-popover-next-btn:hover { background: rgb(var(--c-azul-800)); }
+.driver-popover.recorrido-globo .driver-popover-footer button:focus-visible,
+.driver-popover.recorrido-globo .driver-popover-close-btn:focus-visible { outline: 2px solid rgb(var(--c-azul-700)); outline-offset: 2px; }
+.driver-popover.recorrido-globo .driver-popover-arrow { border-width: 7px; border-color: rgb(var(--c-papel)); }
+.driver-popover.recorrido-globo .driver-popover-arrow-side-left { border-right-color: transparent; border-bottom-color: transparent; border-top-color: transparent; }
+.driver-popover.recorrido-globo .driver-popover-arrow-side-right { border-left-color: transparent; border-bottom-color: transparent; border-top-color: transparent; }
+.driver-popover.recorrido-globo .driver-popover-arrow-side-top { border-right-color: transparent; border-bottom-color: transparent; border-left-color: transparent; }
+.driver-popover.recorrido-globo .driver-popover-arrow-side-bottom { border-left-color: transparent; border-top-color: transparent; border-right-color: transparent; }
+/* El resaltado queda por encima de los paneles laterales de la aplicación. */
+.recorriendo .driver-active-element { scroll-margin: 96px; }
+@media (max-width: 639px) {
+  .driver-popover.recorrido-globo { padding: 16px 14px 12px; }
+  .driver-popover.recorrido-globo .driver-popover-footer button { padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .driver-fade .driver-overlay, .driver-fade .driver-popover { animation: none; }
+}
+
+/* ===========================================================================
  * 9. Movimiento
  * ======================================================================== */
 @keyframes girar { to { transform: rotate(360deg); } }

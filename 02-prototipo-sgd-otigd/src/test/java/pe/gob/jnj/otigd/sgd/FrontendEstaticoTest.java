@@ -37,7 +37,12 @@ class FrontendEstaticoTest {
     private static final Pattern RECURSO_HTML = Pattern.compile("(?:src|href)=\"(/[^\"#?]*)\"");
     private static final Pattern IMPORT_JS = Pattern.compile("from\\s+'\\./([\\w-]+\\.js)'");
     private static final Pattern URL_CSS = Pattern.compile("url\\(['\"]?\\.\\./([^'\")]+)['\"]?\\)");
-    private static final Pattern URL_EXTERNA = Pattern.compile("https?://(?!www\\.w3\\.org/2000/svg)[^\\s'\"<>)]+");
+    // Los espacios de nombres SVG y XLink son identificadores, no recursos que se descarguen.
+    private static final Pattern URL_EXTERNA = Pattern.compile("https?://(?!www\\.w3\\.org/(?:2000/svg|1999/xlink))[^\\s'\"<>)]+");
+    // Bibliotecas de terceros servidas localmente (driver.js, recorrido guiado). Se revisan sus URL, pero no
+    // la regla de innerHTML: driver.js la usa internamente y el cliente solo le entrega textos fijos, que
+    // además reemplaza con textContent (js/recorrido.js).
+    private static final Path VENDOR = STATIC.resolve("vendor");
 
     @Autowired
     private MockMvc mockMvc;
@@ -116,7 +121,7 @@ class FrontendEstaticoTest {
             while (externa.find()) {
                 hallazgos.add(archivo + ": URL externa " + externa.group());
             }
-            if (archivo.toString().endsWith(".js") && texto.contains("innerHTML")) {
+            if (archivo.toString().endsWith(".js") && !archivo.startsWith(VENDOR) && texto.contains("innerHTML")) {
                 hallazgos.add(archivo + ": usa innerHTML");
             }
             if (archivo.toString().endsWith(".html")) {

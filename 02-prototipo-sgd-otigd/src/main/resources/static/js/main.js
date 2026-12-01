@@ -14,6 +14,7 @@ import { cargarCatalogo, olvidarCatalogo } from './etiquetas.js';
 import { vistaNotificaciones, actualizarCampana, limpiarCampana } from './notificaciones.js';
 import { vistaBitacora } from './bitacora.js';
 import { iniciarDemo, detenerDemo } from './demo.js';
+import { montarRecorrido, reanudarRecorrido, detenerRecorrido } from './recorrido.js';
 
 /**
  * Cada vista expone montar(contenedor, contexto) y, opcionalmente, actualizar() (misma vista con
@@ -165,9 +166,12 @@ function entrarApp(sesion) {
   // Las etiquetas de prioridad salen del catálogo; si falla, se usan los nombres de respaldo.
   cargarCatalogo().catch(() => {});
   enrutador.iniciar();
+  // Si el recorrido completo empezó en el inicio de sesión, continúa dentro del sistema.
+  reanudarRecorrido();
 }
 
 function salirApp() {
+  detenerRecorrido();
   for (const dialogo of [...document.querySelectorAll('dialog[open]')].reverse()) {
     dialogo.close('fin');
   }
@@ -232,6 +236,7 @@ document.addEventListener('keydown', (ev) => {
 async function arrancar() {
   hidratarIconos();
   montarLogin({ alIngresar: entrarApp });
+  montarRecorrido();
   if (!sesionLocal.token()) {
     mostrarLogin();
     return;

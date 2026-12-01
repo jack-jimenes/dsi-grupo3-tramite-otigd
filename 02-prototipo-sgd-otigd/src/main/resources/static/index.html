@@ -9,6 +9,7 @@
   <title>Trámite Documentario OTIGD</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/vendor/driver/driver.css">
   <link rel="stylesheet" href="/css/app.css">
   <script type="module" src="/js/main.js"></script>
 </head>
@@ -84,6 +85,7 @@
           </div>
           <button id="login-enviar" class="btn btn-primario btn-ingresar w-full" type="submit">Ingresar<span data-icono="flecha-der" class="h-4 w-4"></span></button>
         </form>
+        <button id="login-recorrido" class="btn btn-secundario mt-3 w-full" type="button" aria-haspopup="dialog"><span data-icono="ruta" class="h-4 w-4"></span>Ver recorrido guiado</button>
 
         <section class="mt-9" aria-labelledby="demo-titulo">
           <div class="mb-3 flex items-center gap-3">
@@ -107,6 +109,7 @@
       <button id="btn-menu" class="btn btn-primario shell-menu" type="button" aria-expanded="false" aria-controls="navegacion-lateral"><span data-icono="lista" class="h-5 w-5"></span> Menú</button>
       <img src="/img/otigd-symbol.png" class="shell-simbolo" alt="" width="1280" height="1280">
       <p id="ruta-actual" class="shell-ruta">Bandeja de expedientes</p>
+      <button id="btn-recorrido" class="btn btn-recorrido" type="button" aria-haspopup="dialog" title="Recorrido guiado"><span data-icono="ruta" class="h-5 w-5"></span><span class="btn-recorrido-texto">Recorrido guiado</span></button>
       <a href="#/notificaciones" id="btn-campana" class="btn btn-campana" aria-label="Mis notificaciones"><span data-icono="campana" class="h-5 w-5"></span><span id="campana-contador" class="contador" hidden></span></a>
       <div id="reloj-sesion" class="reloj" role="timer" aria-label="Tiempo de sesión restante por inactividad">
         <svg class="reloj-anillo" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
