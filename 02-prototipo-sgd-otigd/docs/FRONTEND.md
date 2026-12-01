@@ -226,5 +226,3 @@ Verificación manual en el navegador, sin errores de JavaScript en consola:
 9. Vista en 360 px.
 
 La primera pantalla carga 13 recursos, todos del propio servidor (unos 259 KB sin comprimir).
-
-Capturas de cada pantalla y estado relevante: [`01-diagramas/capturas-prototipo/v2/`](../../01-diagramas/capturas-prototipo/v2).
