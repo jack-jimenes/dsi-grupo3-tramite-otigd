@@ -15,7 +15,8 @@ module.exports = {
     screens: {
       sm: '640px',
       md: '900px',
-      lg: '1180px'
+      lg: '1180px',
+      xl: '1440px'
     },
     colors: {
       transparent: 'transparent',
@@ -24,10 +25,17 @@ module.exports = {
       azul: {
         950: canal('azul-950'),
         900: canal('azul-900'),
+        800: canal('azul-800'),
         700: canal('azul-700'),
+        500: canal('azul-500'),
         200: canal('azul-200'),
         100: canal('azul-100'),
         50: canal('azul-050')
+      },
+      lima: {
+        DEFAULT: canal('lima'),
+        700: canal('lima-700'),
+        fondo: canal('seleccion')
       },
       tinta: {
         DEFAULT: canal('tinta'),
@@ -58,19 +66,22 @@ module.exports = {
       lg: ['17px', { lineHeight: '24px' }],
       xl: ['20px', { lineHeight: '28px' }],
       '2xl': ['24px', { lineHeight: '30px' }],
-      '3xl': ['30px', { lineHeight: '36px' }]
+      '3xl': ['30px', { lineHeight: '36px' }],
+      '4xl': ['38px', { lineHeight: '44px' }]
     },
     borderRadius: {
       none: '0',
       sm: 'var(--radius-sm)',
       DEFAULT: 'var(--radius-md)',
       lg: 'var(--radius-lg)',
+      xl: 'var(--radius-xl)',
       full: '9999px'
     },
     boxShadow: {
       none: 'none',
       1: 'var(--shadow-1)',
       2: 'var(--shadow-2)',
+      3: 'var(--shadow-3)',
       DEFAULT: 'var(--shadow-1)'
     },
     extend: {

@@ -4,7 +4,7 @@
  * el motivo sin consultar al servidor (que igualmente respondería 403).
  */
 import { api, ErrorApi, mensajeDeError } from './api.js';
-import { el, icono, vaciar, aviso, esqueleto, cargando, estadoVacio, formatoFechaHora } from './ui.js';
+import { el, icono, vaciar, aviso, esqueleto, cargando, estadoVacio, formatoFechaHora, avatar, escalonar } from './ui.js';
 import { esJefatura } from './auth.js';
 import { textoLegible, cargarCatalogo } from './etiquetas.js';
 
@@ -91,15 +91,17 @@ export const vistaBitacora = {
 
     const cuerpo = el('div');
     const paginacion = el('nav', { clase: 'flex items-center justify-between gap-3 border-t border-borde px-4 py-3', attrs: { 'aria-label': 'Paginación de la bitácora' } });
-    const resumen = el('p', { clase: 'text-sm text-tinta-2', attrs: { 'aria-live': 'polite' } });
+    const resumen = el('p', { clase: 'codigo text-sm font-semibold text-tinta', attrs: { 'aria-live': 'polite' } });
 
     contenedor.append(
-      el('div', { clase: 'mb-4 flex flex-wrap items-end justify-between gap-3' },
+      el('div', { clase: 'vista-encabezado' },
         el('div', {},
-          el('h1', { clase: 'text-2xl font-semibold', texto: 'Bitácora de auditoría' }),
-          el('p', { clase: 'mt-1 text-sm text-tinta-2', texto: 'Registro inalterable de accesos y operaciones. Solo se agregan entradas; ninguna se edita ni se borra.' })),
-        resumen),
-      el('div', { clase: 'tarjeta overflow-hidden' }, form, cuerpo, paginacion));
+          el('p', { clase: 'saludo-fecha', texto: 'Control y auditoría' }),
+          el('h1', { clase: 'mt-1', texto: 'Bitácora de auditoría' }),
+          el('p', { clase: 'mt-1.5 max-w-2xl text-sm text-tinta-2', texto: 'Registro inalterable de accesos y operaciones. Solo se agregan entradas; ninguna se edita ni se borra.' })),
+        el('div', { clase: 'inline-flex items-center gap-2 rounded-full border border-borde bg-papel px-3 py-1.5 shadow-1' },
+          icono('escudo', 'h-4 w-4 text-exito'), resumen)),
+      el('div', { clase: 'tarjeta overflow-clip' }, form, cuerpo, paginacion));
 
     estado.nodos = { cuerpo, paginacion, resumen };
     await cargar();
@@ -169,11 +171,11 @@ function pintar(pagina) {
     return;
   }
 
-  const filas = contenido.map((r) => {
+  const filas = contenido.map((r, i) => {
     const a = ACCIONES[r.accion] || { texto: r.accion, clase: 'insignia insignia-neutra' };
-    return el('tr', {},
+    return escalonar(el('tr', {},
       celda('Fecha y hora', el('time', { clase: 'whitespace-nowrap', texto: formatoFechaHora(r.fechaHora), attrs: { datetime: r.fechaHora } })),
-      celda('Usuario', el('span', { clase: 'codigo', texto: r.usuario })),
+      celda('Usuario', el('span', { clase: 'inline-flex items-center gap-2' }, avatar(r.usuario, 'sm'), el('span', { clase: 'codigo whitespace-nowrap font-semibold', texto: r.usuario }))),
       celda('Acción', el('span', { clase: 'flex flex-col items-start gap-1' },
         el('span', { clase: a.clase, texto: a.texto }),
         el('span', { clase: 'codigo text-[11px] text-tinta-2', texto: r.accion }))),
@@ -181,7 +183,7 @@ function pintar(pagina) {
         ? el('a', { clase: 'enlace codigo whitespace-nowrap', texto: r.idExpediente, attrs: { href: `#/expedientes/${encodeURIComponent(r.idExpediente)}` } })
         : el('span', { clase: 'text-tinta-2', texto: '—' })),
       celda('Detalle', el('span', { clase: 'break-words', texto: textoLegible(r.detalle) })),
-      celda('Origen', el('span', { clase: 'codigo text-xs text-tinta-2', texto: r.direccionRed })));
+      celda('Origen', el('span', { clase: 'codigo text-xs text-tinta-2', texto: r.direccionRed }))), i);
   });
 
   n.cuerpo.append(el('table', { clase: 'tabla-responsiva' },

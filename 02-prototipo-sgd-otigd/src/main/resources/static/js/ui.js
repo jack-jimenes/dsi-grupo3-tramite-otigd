@@ -84,7 +84,14 @@ const ICONOS = {
   filtro: ['M4 5h16l-6 8v6l-4-2v-4z'],
   lista: ['M9 6h11', 'M9 12h11', 'M9 18h11', 'M4.5 6h.01', 'M4.5 12h.01', 'M4.5 18h.01'],
   sin_conexion: ['M2 8.5a15 15 0 0 1 20 0', 'M5.5 12a10 10 0 0 1 13 0', 'M9 15.5a5 5 0 0 1 6 0', 'M12 19h.01', 'M3 3l18 18'],
-  ruta: [{ c: [6, 6, 2.5] }, { c: [18, 18, 2.5] }, 'M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5']
+  ruta: [{ c: [6, 6, 2.5] }, { c: [18, 18, 2.5] }, 'M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5'],
+  bandeja: ['M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13', 'M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5', 'M3 13h5l1.5 2.5h5L16 13h5'],
+  bitacora: ['M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z', 'M5 17a3 3 0 0 1 3-3h11', 'M9 8h6'],
+  'flecha-der': ['M5 12h14', 'M13 6l6 6-6 6'],
+  edificio: ['M4 21V8l8-5 8 5v13', 'M9 21v-6h6v6', 'M3 21h18', 'M9 10h.01', 'M15 10h.01'],
+  rayo: ['M13 3L5 13.5h6L10 21l8-10.5h-6z'],
+  etiqueta: ['M3 12V4h8l10 10-8 8z', 'M7.5 8h.01'],
+  sello: [{ c: [12, 8, 4] }, 'M9 12l-1 5h8l-1-5', 'M5 20h14']
 };
 
 /** Devuelve un SVG decorativo (aria-hidden). El significado siempre va en el texto vecino. */
@@ -130,6 +137,45 @@ export function hidratarIconos(raiz = document) {
     const svg = icono(marcador.dataset.icono, marcador.getAttribute('class') || 'h-5 w-5 shrink-0');
     marcador.replaceWith(svg);
   });
+}
+
+/* --------------------------------------------------------- avatares */
+
+/** "Lucía Mendoza Paredes (Mesa de Partes)" → "LM" */
+export function iniciales(nombre) {
+  const limpio = String(nombre || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  const partes = limpio.split(/[\s.]+/).filter((p) => /^[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(p));
+  if (partes.length === 0) return '·';
+  const primera = partes[0][0];
+  const segunda = partes.length > 1 ? partes[1][0] : (partes[0][1] || '');
+  return `${primera}${segunda}`.toUpperCase();
+}
+
+// Nombres de clase completos y literales (Tailwind solo conserva las clases escritas).
+const TONOS_AVATAR = ['avatar-t1', 'avatar-t2', 'avatar-t3', 'avatar-t4', 'avatar-t5', 'avatar-t6'];
+
+/** Avatar decorativo con iniciales; el tono sale del nombre, así cada persona conserva su color. */
+export function avatar(nombre, tamano = '') {
+  let h = 0;
+  for (const c of String(nombre || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const tono = TONOS_AVATAR[h % TONOS_AVATAR.length];
+  const clase = tamano === 'sm' ? `avatar avatar-sm ${tono}` : tamano === 'lg' ? `avatar avatar-lg ${tono}` : `avatar ${tono}`;
+  return el('span', { clase, texto: iniciales(nombre), attrs: { 'aria-hidden': 'true' } });
+}
+
+/** Índice para escalonar la animación de entrada de una lista (variable CSS --i, vía CSSOM). */
+export function escalonar(nodo, indice) {
+  nodo.style.setProperty('--i', String(Math.min(indice, 14)));
+  return nodo;
+}
+
+/** Anima la entrada de una pantalla recién montada (respeta prefers-reduced-motion vía CSS). */
+export function animarEntrada(contenedor) {
+  contenedor.classList.remove('vista-entrando');
+  // Forzar un reflujo reinicia la animación aunque la clase ya estuviera.
+  void contenedor.offsetWidth;
+  contenedor.classList.add('vista-entrando');
+  setTimeout(() => contenedor.classList.remove('vista-entrando'), 600);
 }
 
 /* ------------------------------------------------------- fechas y tiempos */
@@ -186,41 +232,49 @@ export function plural(n, singular, pluralTexto = `${singular}s`) {
 /* ---------------------------------------------------------------- avisos */
 
 const ESTILO_TOAST = {
-  exito: { icono: 'resuelto', borde: 'border-l-exito', color: 'text-exito' },
-  error: { icono: 'error', borde: 'border-l-error', color: 'text-error' },
-  aviso: { icono: 'alerta', borde: 'border-l-aviso', color: 'text-aviso' },
-  info: { icono: 'info', borde: 'border-l-azul-700', color: 'text-azul-700' }
+  exito: { icono: 'resuelto', clase: 'toast toast-exito' },
+  error: { icono: 'error', clase: 'toast toast-error' },
+  aviso: { icono: 'alerta', clase: 'toast toast-aviso' },
+  info: { icono: 'info', clase: 'toast toast-info' }
 };
 
 /**
  * Muestra un aviso flotante. Devuelve { actualizar(opciones), cerrar() }.
  * Los errores no se cierran solos (WCAG 2.2.1); el resto se cierra a los 8 s salvo que
- * el puntero o el foco estén sobre el aviso.
+ * el puntero o el foco estén sobre el aviso. Una línea fina indica el tiempo restante.
  */
 export function toast(opciones) {
   const zona = document.getElementById('zona-toasts');
   const nodo = el('div', { clase: 'toast' });
   let temporizador = null;
   let pausado = false;
+  let restante = 0;
+  let inicio = 0;
   let actual = {};
 
   const cerrar = () => {
     clearTimeout(temporizador);
-    nodo.remove();
+    if (!nodo.isConnected || nodo.classList.contains('toast-saliendo')) return;
+    nodo.classList.add('toast-saliendo');
+    setTimeout(() => nodo.remove(), 200);
   };
   const programar = () => {
     clearTimeout(temporizador);
-    const duracion = actual.duracion ?? (actual.tipo === 'error' ? 0 : 8000);
-    if (duracion > 0 && !pausado) temporizador = setTimeout(cerrar, duracion);
+    if (restante > 0 && !pausado) {
+      inicio = Date.now();
+      temporizador = setTimeout(cerrar, restante);
+    }
   };
   const pintar = (o) => {
     actual = { ...actual, ...o };
     const estilo = ESTILO_TOAST[actual.tipo || 'info'];
-    nodo.className = `toast ${estilo.borde}`;
+    const duracion = actual.duracion ?? (actual.tipo === 'error' ? 0 : 8000);
+    restante = duracion;
+    nodo.className = estilo.clase;
     nodo.setAttribute('role', actual.tipo === 'error' ? 'alert' : 'status');
-    const cuerpo = el('div', { clase: 'min-w-0 flex-1' },
-      actual.titulo ? el('p', { clase: 'font-semibold text-tinta', texto: actual.titulo }) : null,
-      actual.mensaje ? el('p', { clase: 'mt-0.5 text-tinta-2', texto: actual.mensaje }) : null,
+    const cuerpo = el('div', { clase: 'min-w-0 flex-1 pt-0.5' },
+      actual.titulo ? el('p', { clase: 'font-semibold leading-5 text-tinta', texto: actual.titulo }) : null,
+      actual.mensaje ? el('p', { clase: 'mt-0.5 leading-5 text-tinta-2', texto: actual.mensaje }) : null,
       actual.extra || null,
       actual.accion
         ? el('button', {
@@ -231,22 +285,35 @@ export function toast(opciones) {
           })
         : null
     );
+    let progreso = null;
+    if (duracion > 0) {
+      progreso = el('span', { clase: 'toast-progreso', attrs: { 'aria-hidden': 'true' } });
+      progreso.style.setProperty('--duracion', `${duracion}ms`);
+    }
     nodo.replaceChildren(
-      el('span', { clase: `mt-0.5 ${estilo.color}` }, icono(actual.icono || estilo.icono)),
+      el('span', { clase: 'toast-icono' }, icono(actual.icono || estilo.icono, 'h-4 w-4')),
       cuerpo,
       el('button', {
-        clase: 'btn btn-fantasma btn-sm -mr-2 -mt-1 h-8 w-8 px-0',
+        clase: 'btn btn-fantasma btn-sm -mr-1.5 -mt-1 h-8 min-h-0 w-8 px-0 text-tinta-2',
         attrs: { type: 'button', 'aria-label': 'Cerrar aviso' },
         on: { click: cerrar }
-      }, icono('cerrar', 'h-4 w-4'))
+      }, icono('cerrar', 'h-4 w-4')),
+      progreso
     );
     programar();
   };
 
-  nodo.addEventListener('mouseenter', () => { pausado = true; clearTimeout(temporizador); });
-  nodo.addEventListener('mouseleave', () => { pausado = false; programar(); });
-  nodo.addEventListener('focusin', () => { pausado = true; clearTimeout(temporizador); });
-  nodo.addEventListener('focusout', () => { pausado = false; programar(); });
+  const pausar = () => {
+    if (pausado) return;
+    pausado = true;
+    if (restante > 0 && inicio) restante = Math.max(800, restante - (Date.now() - inicio));
+    clearTimeout(temporizador);
+  };
+  const reanudar = () => { pausado = false; programar(); };
+  nodo.addEventListener('mouseenter', pausar);
+  nodo.addEventListener('mouseleave', reanudar);
+  nodo.addEventListener('focusin', pausar);
+  nodo.addEventListener('focusout', reanudar);
 
   pintar(opciones);
   zona.append(nodo);
@@ -383,7 +450,7 @@ export function confirmar({ titulo, mensaje, aceptar = 'Aceptar', cancelar = 'Ca
  */
 export function pestanas(prefijo, definiciones, inicial, alCambiar = () => {}, etiqueta = 'Secciones del expediente') {
   const barra = el('div', {
-    clase: 'flex gap-1 overflow-x-auto overflow-y-hidden border-b border-borde px-2 sm:px-4',
+    clase: 'flex overflow-x-auto overflow-y-hidden border-b border-borde px-2 sm:px-4',
     attrs: { role: 'tablist', 'aria-label': etiqueta }
   });
   const paneles = el('div');
@@ -450,10 +517,9 @@ export function cargando(etiqueta, ...bloques) {
 
 /** Estado vacío con dirección: qué pasó y qué puede hacer el usuario. */
 export function estadoVacio({ icono: nombreIcono = 'documento', titulo, mensaje, accion }) {
-  return el('div', { clase: 'flex flex-col items-center px-6 py-12 text-center' },
-    el('span', { clase: 'mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-azul-50 text-azul-700' },
-      icono(nombreIcono, 'h-6 w-6')),
-    el('p', { clase: 'font-semibold text-tinta', texto: titulo }),
+  return el('div', { clase: 'vacio flex flex-col items-center px-6 py-14 text-center' },
+    el('span', { clase: 'vacio-marca' }, icono(nombreIcono, 'h-6 w-6')),
+    el('p', { clase: 'mt-2 text-base font-bold text-tinta', texto: titulo }),
     mensaje ? el('p', { clase: 'mt-1 max-w-sm text-sm text-tinta-2', texto: mensaje }) : null,
     accion
       ? el('button', {
