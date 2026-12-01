@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="description" content="Sistema de Gestión de Trámite Documentario de la OTIGD (JNJ): bandeja de expedientes, derivación con proveído y notificaciones. Prototipo académico con datos ficticios.">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#172D4D">
+  <meta name="theme-color" content="#142A48">
   <title>Trámite Documentario OTIGD</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
@@ -18,69 +18,83 @@
   <!-- ============================================================ CU11: inicio de sesión -->
   <div id="vista-login" class="login-layout" hidden>
     <section class="login-identidad sobre-azul" aria-labelledby="login-sistema">
-      <div class="franja absolute inset-x-0 top-0"></div>
+      <div class="guilloche" aria-hidden="true"></div>
       <div class="login-marca"><img src="/img/otigd-logo.png" class="logo-completo" alt="OTIGD · Junta Nacional de Justicia" width="2160" height="720"></div>
 
-      <h1 id="login-sistema" class="mt-6 max-w-md font-serif text-2xl font-semibold leading-tight md:mt-auto md:text-[40px] md:leading-[46px]">
-        Trámite documentario
-      </h1>
-      <p class="mt-4 hidden max-w-md text-azul-200 md:block">
-        Bandeja, derivación con proveído y seguimiento de plazos de los expedientes de tecnología de la OTIGD.
+      <h1 id="login-sistema" class="login-titular">Cada expediente, con <em>responsable, plazo</em> y rastro.</h1>
+      <p class="login-bajada">
+        Sistema de trámite documentario de la Oficina de Tecnologías de la Información y Gobierno Digital.
+        Bandeja, derivación con proveído y seguimiento de plazos en un solo lugar.
       </p>
 
-      <ol class="mt-10 hidden max-w-md md:block" aria-label="Recorrido de un expediente">
+      <ol class="recorrido" aria-label="Recorrido de un expediente">
         <li class="ruta-parada">
+          <span class="num">01</span>
           <span class="font-semibold">Mesa de Partes</span>
-          <span class="text-sm text-azul-200">Registra el expediente y lo envía a la OTIGD.</span>
+          <span class="text-sm text-azul-200">Registra y envía a la OTIGD.</span>
         </li>
         <li class="ruta-parada">
+          <span class="num">02</span>
           <span class="font-semibold">Jefatura OTIGD</span>
-          <span class="text-sm text-azul-200">Deriva con un proveído que fija prioridad y plazo.</span>
+          <span class="text-sm text-azul-200">Deriva con proveído, prioridad y plazo.</span>
         </li>
         <li class="ruta-parada">
-          <span class="font-semibold">Equipo especialista</span>
-          <span class="text-sm text-azul-200">Recibe la notificación y atiende dentro del plazo.</span>
+          <span class="num">03</span>
+          <span class="font-semibold">Especialista</span>
+          <span class="text-sm text-azul-200">Recibe el aviso y atiende a tiempo.</span>
         </li>
       </ol>
 
-      <p class="mt-6 text-xs text-azul-200 md:mt-auto md:pt-10">
-        Prototipo académico · UNMSM – FISI · Datos ficticios (Ley N.°&nbsp;29733)
-      </p>
+      <ul class="login-garantias" aria-label="Garantías del sistema">
+        <li><span data-icono="escudo" class="h-4 w-4"></span>Bitácora inalterable</li>
+        <li><span data-icono="calendario" class="h-4 w-4"></span>Plazos en días hábiles</li>
+        <li><span data-icono="campana" class="h-4 w-4"></span>Aviso inmediato al destinatario</li>
+      </ul>
+
+      <p class="login-legal">Prototipo académico · UNMSM – FISI · Datos ficticios (<span class="whitespace-nowrap">Ley N.° 29733</span>)</p>
     </section>
 
     <section class="login-acceso">
-      <div class="w-full max-w-[400px]">
-        <h2 class="text-2xl font-semibold">Iniciar sesión</h2>
-        <p class="mt-1 text-sm text-tinta-2">Ingrese con su usuario institucional.</p>
+      <div>
+        <p class="login-eyebrow">Acceso institucional</p>
+        <h2>Iniciar sesión</h2>
+        <p class="mt-2 text-sm text-tinta-2">Ingrese con el usuario asignado por la OTIGD.</p>
 
-        <div id="login-mensaje" class="mt-5 empty:hidden" aria-live="polite"></div>
+        <div id="login-mensaje" class="mt-6 empty:hidden" aria-live="polite"></div>
 
-        <form id="form-login" class="mt-5 space-y-4" novalidate>
+        <form id="form-login" class="mt-6 space-y-4" novalidate>
           <div data-campo>
             <label class="etiqueta" for="login-usuario">Usuario</label>
-            <input class="campo" id="login-usuario" name="username" type="text" autocomplete="username"
-                   autocapitalize="none" spellcheck="false" maxlength="64" required>
+            <div class="campo-icono">
+              <span data-icono="usuario" class="h-5 w-5"></span>
+              <input class="campo" id="login-usuario" name="username" type="text" autocomplete="username"
+                     autocapitalize="none" spellcheck="false" maxlength="64" placeholder="nombre.apellido" required>
+            </div>
           </div>
           <div data-campo>
             <label class="etiqueta" for="login-clave">Clave</label>
-            <div class="relative">
+            <div class="campo-icono relative">
+              <span data-icono="candado" class="h-5 w-5"></span>
               <input class="campo pr-11" id="login-clave" name="clave" type="password" autocomplete="current-password" maxlength="128" required>
-              <button id="login-ver-clave" class="btn btn-fantasma absolute right-0.5 top-0.5 h-9 w-10 px-0" type="button"
+              <button id="login-ver-clave" class="btn btn-fantasma absolute right-1 top-1 h-[34px] min-h-0 w-9 px-0 text-tinta-2" type="button"
                       aria-label="Mostrar clave" aria-pressed="false" aria-controls="login-clave">
                 <span data-icono="ojo" class="h-5 w-5"></span>
               </button>
             </div>
           </div>
-          <button id="login-enviar" class="btn btn-primario w-full" type="submit">Ingresar</button>
+          <button id="login-enviar" class="btn btn-primario btn-ingresar w-full" type="submit">Ingresar<span data-icono="flecha-der" class="h-4 w-4"></span></button>
         </form>
 
-        <section class="mt-8 border-t border-borde pt-5" aria-labelledby="demo-titulo">
-          <h3 id="demo-titulo" class="text-sm font-semibold">Usuarios de demostración</h3>
-          <p class="mt-2 text-xs text-tinta-2">Cuentas ficticias del entorno de prueba. Tras 5 intentos fallidos el usuario se bloquea 10 minutos.</p>
-          <ul id="lista-usuarios-demo" class="mt-2 divide-y divide-borde"></ul>
+        <section class="mt-9" aria-labelledby="demo-titulo">
+          <div class="mb-3 flex items-center gap-3">
+            <h3 id="demo-titulo" class="text-sm font-semibold">Cuentas de demostración</h3>
+            <span class="h-px flex-1 bg-borde" aria-hidden="true"></span>
+          </div>
+          <p class="mb-3 text-xs text-tinta-2">Cuentas ficticias del entorno de prueba. Tras 5 intentos fallidos el usuario se bloquea 10 minutos.</p>
+          <ul id="lista-usuarios-demo" class="cuentas-demo"></ul>
           <details class="mt-2">
-            <summary class="flex cursor-pointer items-center gap-2 py-2 text-sm text-azul-900">Ver más cuentas<span data-icono="chevron-abajo" class="detalle-flecha h-4 w-4"></span></summary>
-            <ul id="lista-usuarios-demo-extra" class="divide-y divide-borde"></ul>
+            <summary class="flex cursor-pointer items-center gap-2 py-2 text-sm font-semibold text-azul-700">Ver más cuentas<span data-icono="chevron-abajo" class="detalle-flecha h-4 w-4"></span></summary>
+            <ul id="lista-usuarios-demo-extra" class="cuentas-demo"></ul>
           </details>
         </section>
       </div>
@@ -93,22 +107,32 @@
       <button id="btn-menu" class="btn btn-primario shell-menu" type="button" aria-expanded="false" aria-controls="navegacion-lateral"><span data-icono="lista" class="h-5 w-5"></span> Menú</button>
       <img src="/img/otigd-symbol.png" class="shell-simbolo" alt="" width="1280" height="1280">
       <p id="ruta-actual" class="shell-ruta">Bandeja de expedientes</p>
-      <a href="#/notificaciones" id="btn-campana" class="btn btn-icono relative" aria-label="Mis notificaciones"><span data-icono="campana" class="h-5 w-5"></span><span id="campana-contador" class="contador" hidden></span></a>
-      <div id="reloj-sesion" class="reloj" role="timer" aria-label="Tiempo de sesión restante por inactividad"><span data-icono="reloj" class="h-4 w-4"></span><span id="reloj-texto" class="codigo">15:00</span></div>
+      <a href="#/notificaciones" id="btn-campana" class="btn btn-campana" aria-label="Mis notificaciones"><span data-icono="campana" class="h-5 w-5"></span><span id="campana-contador" class="contador" hidden></span></a>
+      <div id="reloj-sesion" class="reloj" role="timer" aria-label="Tiempo de sesión restante por inactividad">
+        <svg class="reloj-anillo" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+          <circle class="reloj-pista" cx="14" cy="14" r="11"></circle>
+          <circle id="reloj-avance" class="reloj-avance" cx="14" cy="14" r="11"></circle>
+        </svg>
+        <span class="reloj-etiqueta"><small>Sesión</small><span id="reloj-texto" class="codigo">15:00</span></span>
+      </div>
     </header>
     <aside id="navegacion-lateral" class="shell-side sobre-azul" aria-label="Navegación y sesión">
       <a href="#/bandeja" class="shell-marca"><img src="/img/otigd-logo.png" class="logo-completo" alt="OTIGD · Junta Nacional de Justicia" width="2160" height="720"></a>
+      <p class="shell-seccion" aria-hidden="true">Trámite</p>
       <nav aria-label="Principal" class="shell-nav">
-        <a href="#/bandeja" data-nav="bandeja" class="nav-enlace"><span data-icono="carpeta" class="h-5 w-5"></span>Bandeja</a>
-        <a href="#/notificaciones" data-nav="notificaciones" class="nav-enlace"><span data-icono="campana" class="h-5 w-5"></span>Notificaciones</a>
-        <a href="#/bitacora" data-nav="bitacora" id="nav-bitacora" class="nav-enlace" hidden><span data-icono="documento" class="h-5 w-5"></span>Bitácora</a>
+        <a href="#/bandeja" data-nav="bandeja" class="nav-enlace"><span data-icono="bandeja" class="h-5 w-5"></span>Bandeja</a>
+        <a href="#/notificaciones" data-nav="notificaciones" class="nav-enlace"><span data-icono="campana" class="h-5 w-5"></span>Notificaciones<span id="nav-contador" class="nav-cuenta" hidden></span></a>
+        <a href="#/bitacora" data-nav="bitacora" id="nav-bitacora" class="nav-enlace" hidden><span data-icono="bitacora" class="h-5 w-5"></span>Bitácora</a>
       </nav>
-      <div class="shell-perfil"><span data-icono="usuario" class="h-6 w-6"></span><div><p id="usuario-nombre" class="text-sm font-semibold"></p><p id="usuario-rol" class="text-xs text-azul-200"></p></div></div>
+      <div class="shell-perfil">
+        <span id="usuario-avatar" class="avatar avatar-lg avatar-marca" aria-hidden="true"></span>
+        <div><p id="usuario-nombre" class="text-sm font-semibold leading-5"></p><p id="usuario-rol" class="text-xs text-azul-200"></p></div>
+      </div>
       <button id="btn-salir" class="btn btn-cabecera shell-salir" type="button"><span data-icono="salir" class="h-5 w-5"></span>Cerrar sesión</button>
     </aside>
 
-    <div id="banner-red" class="border-b border-error/30 bg-error-fondo text-error" role="alert" hidden>
-      <div class="mx-auto flex max-w-app flex-wrap items-center gap-3 px-4 py-2 text-sm">
+    <div id="banner-red" class="bg-error-fondo text-error" role="alert" hidden>
+      <div class="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
         <span data-icono="sin_conexion" class="h-5 w-5"></span>
         <p class="flex-1"><strong>No se pudo contactar al servidor.</strong> Los datos en pantalla pueden estar desactualizados.</p>
         <button class="btn btn-peligro btn-sm" type="button" data-reintentar>
@@ -120,8 +144,8 @@
     <main id="contenido" class="shell-contenido" tabindex="-1"></main>
 
     <footer class="shell-footer">
-      <div class="mx-auto flex max-w-app flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-tinta-2">
-        <p>Prototipo académico · UNMSM – FISI · Diseño de Sistemas de Información · Datos ficticios (Ley N.°&nbsp;29733)</p>
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-tinta-2">
+        <p>Prototipo académico · UNMSM – FISI · Diseño de Sistemas de Información · Datos ficticios (<span class="whitespace-nowrap">Ley N.° 29733</span>)</p>
         <div id="pie-demo"></div>
       </div>
     </footer>
@@ -130,20 +154,20 @@
   <!-- Aviso de inactividad -->
   <dialog id="dialogo-sesion" class="dialogo" role="alertdialog" aria-labelledby="dlg-sesion-titulo" aria-describedby="dlg-sesion-texto">
     <div class="p-6">
-      <div class="flex items-start gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-aviso-fondo text-aviso">
+      <div class="flex items-start gap-4">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-aviso-fondo text-aviso">
           <span data-icono="reloj" class="h-5 w-5"></span>
         </span>
         <div>
-          <h2 id="dlg-sesion-titulo" class="text-lg font-semibold">Su sesión está por cerrarse</h2>
-          <p id="dlg-sesion-texto" class="mt-1 text-sm text-tinta-2">
+          <h2 id="dlg-sesion-titulo" class="text-lg font-bold">Su sesión está por cerrarse</h2>
+          <p id="dlg-sesion-texto" class="mt-1.5 text-sm leading-6 text-tinta-2">
             Por inactividad, la sesión se cerrará en <strong id="dlg-sesion-tiempo" class="codigo text-tinta">2:00</strong> minutos.
             Los datos que no haya enviado se perderán.
           </p>
         </div>
       </div>
     </div>
-    <div class="flex flex-wrap justify-end gap-2 border-t border-borde px-6 py-4">
+    <div class="flex flex-wrap justify-end gap-2 border-t border-borde bg-fondo/60 px-6 py-4">
       <button id="dlg-sesion-salir" class="btn btn-secundario" type="button">Cerrar sesión</button>
       <button id="dlg-sesion-seguir" class="btn btn-primario" type="button">Seguir conectado</button>
     </div>
