@@ -30,3 +30,9 @@ __pycache__/
 
 # Variables de entorno locales con credenciales; solo se versiona .env.example
 .env
+
+# Archivos locales de trabajo de Impeccable
+/.impeccable/
+
+# Referencia visual local
+/02-prototipo-sgd-otigd/dashboard-template

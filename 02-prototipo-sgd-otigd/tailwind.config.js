@@ -47,7 +47,7 @@ module.exports = {
       info: { DEFAULT: canal('info'), fondo: canal('info-fondo') }
     },
     fontFamily: {
-      sans: ['"Public Sans"', 'system-ui', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'],
+      sans: ['"Manrope"', '"Public Sans"', 'system-ui', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'],
       serif: ['"Source Serif 4"', 'Cambria', 'Georgia', '"Times New Roman"', 'serif'],
       mono: ['ui-monospace', '"Cascadia Mono"', 'Consolas', '"SFMono-Regular"', 'Menlo', 'monospace']
     },

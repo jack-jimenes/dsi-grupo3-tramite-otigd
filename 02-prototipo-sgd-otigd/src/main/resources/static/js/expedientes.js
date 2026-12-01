@@ -113,13 +113,13 @@ function construirLayout(contenedor) {
       ),
       botonActualizar
   );
-  const tarjetaLista = el('div', { clase: 'tarjeta overflow-hidden' }, form, lista, paginacion);
+  const tarjetaLista = el('div', { clase: 'tarjeta bandeja-lista' }, encabezadoLista, form, lista, paginacion);
   const panelLista = el('section', { clase: 'min-w-0', attrs: { 'aria-labelledby': 'titulo-bandeja' } },
-    encabezadoLista, tarjetaLista);
+    tarjetaLista);
 
   const panelDetalle = el('section', { clase: 'min-w-0', attrs: { 'aria-label': 'Detalle del expediente', id: 'panel-detalle' } });
 
-  const raiz = el('div', { clase: 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-6' },
+  const raiz = el('div', { clase: 'bandeja-layout' },
     panelLista, panelDetalle);
   contenedor.append(raiz);
 
@@ -313,6 +313,7 @@ async function mostrarSeleccion(id, { enfocar }) {
   // En móvil se muestra una sola columna: la bandeja o el expediente.
   // El título de la bandeja queda para lectores de pantalla: la página nunca se queda sin h1.
   n.encabezadoLista.classList.toggle('max-lg:sr-only', Boolean(id));
+  n.panelLista.classList.toggle('max-lg:hidden', Boolean(id));
   n.tarjetaLista.classList.toggle('max-lg:hidden', Boolean(id));
   n.botonActualizar.classList.toggle('max-lg:hidden', Boolean(id));
   n.panelDetalle.classList.toggle('max-lg:hidden', !id);
@@ -355,7 +356,7 @@ async function cargarDetalle(id, { silencioso = false, enfocar = false } = {}) {
     if (ctrl.signal.aborted || estado.seleccionado !== id) return null;
     estado.detalle = datos;
     pintarDetalle(datos);
-    if (enfocar) n.panelDetalle.querySelector('h2')?.focus();
+    if (enfocar) n.panelDetalle.querySelector('h1, h2')?.focus();
     return datos;
   } catch (error) {
     if (ctrl.signal.aborted || error.name === 'AbortError') return null;
@@ -385,8 +386,8 @@ function enlaceVolver() {
 
 function pintarDetalle(d) {
   const n = estado.nodos;
-  const titulo = el('h2', {
-    clase: 'mt-2 font-serif text-2xl font-semibold leading-tight text-tinta outline-none',
+  const titulo = el('h1', {
+    clase: 'detalle-titulo',
     texto: d.asunto, attrs: { tabindex: '-1', id: 'titulo-expediente' }
   });
 
@@ -414,21 +415,21 @@ function pintarDetalle(d) {
         });
       }
     }
-  }, icono('enviar', 'h-4 w-4'), 'Derivar');
+  }, icono('enviar', 'h-4 w-4'), 'Derivar expediente');
 
-  const cabecera = el('div', { clase: 'border-b border-borde p-5 sm:p-6' },
+  const cabecera = el('div', { clase: 'detalle-cabecera' },
     el('p', { clase: 'flex flex-wrap items-center gap-x-2 text-xs font-semibold uppercase tracking-[0.06em] text-tinta-2' },
       el('span', { clase: 'codigo text-sm normal-case tracking-normal text-azul-900', texto: d.id }),
       el('span', { attrs: { 'aria-hidden': 'true' }, texto: '·' }),
       el('span', { texto: d.tipo })),
     titulo,
-    el('div', { clase: 'mt-3 flex flex-wrap items-center gap-2' },
+    el('div', { clase: 'detalle-estados' },
       insigniaEstado(d.estadoCodigo, d.estado),
       insigniaPlazo(d.indicadorVencimiento),
       el('span', { clase: 'text-sm text-tinta-2' }, 'Prioridad: ', textoPrioridad(d.prioridad)))
   );
 
-  const datos = el('dl', { clase: 'grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6' },
+  const datos = el('dl', { clase: 'detalle-datos' },
     dato('Unidad solicitante', d.unidadSolicitante),
     dato('Fecha de registro', formatoFecha(d.fechaRegistro)),
     dato('Responsable actual', responsableVisible(d.responsableActual)),
@@ -441,7 +442,7 @@ function pintarDetalle(d) {
     d.resultadoAtencion ? aviso('exito', 'Resultado de la atención', d.resultadoAtencion) : null
   );
 
-  const acciones = el('div', { clase: 'flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-borde px-5 py-4 sm:px-6' },
+  const acciones = el('div', { clase: 'detalle-acciones' },
     botonDerivar,
     d.derivable
       ? el('p', { clase: 'text-sm text-tinta-2', texto: 'Emite un proveído y notifica al destinatario.' })
@@ -457,9 +458,8 @@ function pintarDetalle(d) {
 
   vaciar(n.panelDetalle).append(
     enlaceVolver(),
-    el('article', { attrs: { 'aria-labelledby': 'titulo-expediente' } },
-      el('div', { clase: 'tarjeta' }, cabecera, datos, avisos, el('div', { clase: 'h-5 sm:h-6' }), acciones),
-      el('div', { clase: 'tarjeta mt-6' }, tabs))
+    el('article', { clase: 'tarjeta detalle-panel', attrs: { 'aria-labelledby': 'titulo-expediente' } },
+      cabecera, acciones, datos, avisos, tabs)
   );
 }
 

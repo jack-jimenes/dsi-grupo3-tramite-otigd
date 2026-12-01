@@ -2,13 +2,13 @@
 <html lang="es-PE">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="description" content="Sistema de Gestión de Trámite Documentario de la OTIGD (JNJ): bandeja de expedientes, derivación con proveído y notificaciones. Prototipo académico con datos ficticios.">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#1F3864">
+  <meta name="theme-color" content="#172D4D">
   <title>Trámite Documentario OTIGD</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/css/app.css">
   <script type="module" src="/js/main.js"></script>
 </head>
@@ -16,23 +16,13 @@
   <a class="salto" href="#contenido">Saltar al contenido</a>
 
   <!-- ============================================================ CU11: inicio de sesión -->
-  <div id="vista-login" class="grid min-h-screen md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" hidden>
-    <section class="sobre-azul relative flex flex-col bg-azul-900 px-6 pb-6 pt-7 text-white md:px-12 md:py-12" aria-labelledby="login-sistema">
+  <div id="vista-login" class="login-layout" hidden>
+    <section class="login-identidad sobre-azul" aria-labelledby="login-sistema">
       <div class="franja absolute inset-x-0 top-0"></div>
-      <div class="flex items-center gap-3">
-        <svg class="h-10 w-10 shrink-0" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-          <rect x="1" y="1" width="30" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.4"/>
-          <path d="M10 7h8l5 5v13H10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M18 7v5h5M13.5 17h6M13.5 21h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
-        <p class="text-sm leading-5">
-          <span class="block font-semibold">Junta Nacional de Justicia</span>
-          <span class="block text-azul-200">Oficina de Tecnologías de la Información y Gobierno Digital</span>
-        </p>
-      </div>
+      <div class="login-marca"><img src="/img/otigd-logo.png" class="logo-completo" alt="OTIGD · Junta Nacional de Justicia" width="2160" height="720"></div>
 
       <h1 id="login-sistema" class="mt-6 max-w-md font-serif text-2xl font-semibold leading-tight md:mt-auto md:text-[40px] md:leading-[46px]">
-        Sistema de Gestión de Trámite Documentario
+        Trámite documentario
       </h1>
       <p class="mt-4 hidden max-w-md text-azul-200 md:block">
         Bandeja, derivación con proveído y seguimiento de plazos de los expedientes de tecnología de la OTIGD.
@@ -58,7 +48,7 @@
       </p>
     </section>
 
-    <section class="flex items-start justify-center px-4 py-8 sm:items-center sm:py-12">
+    <section class="login-acceso">
       <div class="w-full max-w-[400px]">
         <h2 class="text-2xl font-semibold">Iniciar sesión</h2>
         <p class="mt-1 text-sm text-tinta-2">Ingrese con su usuario institucional.</p>
@@ -84,66 +74,38 @@
           <button id="login-enviar" class="btn btn-primario w-full" type="submit">Ingresar</button>
         </form>
 
-        <details class="mt-8 rounded-lg border border-borde bg-papel">
-          <summary class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-azul-900">
-            Usuarios de demostración
-            <span data-icono="chevron-abajo" class="detalle-flecha h-4 w-4"></span>
-          </summary>
-          <div class="border-t border-borde px-4 pb-2 pt-3">
-            <p class="text-xs text-tinta-2">Cuentas ficticias del entorno de prueba. Tras 5 intentos fallidos el usuario se bloquea 10 minutos.</p>
-            <ul id="lista-usuarios-demo" class="mt-1 divide-y divide-borde"></ul>
-          </div>
-        </details>
+        <section class="mt-8 border-t border-borde pt-5" aria-labelledby="demo-titulo">
+          <h3 id="demo-titulo" class="text-sm font-semibold">Usuarios de demostración</h3>
+          <p class="mt-2 text-xs text-tinta-2">Cuentas ficticias del entorno de prueba. Tras 5 intentos fallidos el usuario se bloquea 10 minutos.</p>
+          <ul id="lista-usuarios-demo" class="mt-2 divide-y divide-borde"></ul>
+          <details class="mt-2">
+            <summary class="flex cursor-pointer items-center gap-2 py-2 text-sm text-azul-900">Ver más cuentas<span data-icono="chevron-abajo" class="detalle-flecha h-4 w-4"></span></summary>
+            <ul id="lista-usuarios-demo-extra" class="divide-y divide-borde"></ul>
+          </details>
+        </section>
       </div>
     </section>
   </div>
 
   <!-- ============================================================ Aplicación -->
-  <div id="app" class="flex min-h-screen flex-col" hidden>
-    <header class="sobre-azul bg-azul-900 text-white">
-      <div class="mx-auto flex max-w-app flex-wrap items-center gap-x-1 px-3 sm:px-4 md:h-16 md:flex-nowrap md:gap-x-2">
-        <a href="#/bandeja" class="order-1 mr-2 flex h-14 items-center gap-3 rounded md:h-auto" aria-label="Trámite Documentario OTIGD, ir a la bandeja">
-          <svg class="h-9 w-9 shrink-0" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-            <rect x="1" y="1" width="30" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.4"/>
-            <path d="M10 7h8l5 5v13H10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M18 7v5h5M13.5 17h6M13.5 21h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
-          <span class="hidden leading-tight lg:block">
-            <span class="block text-xs font-semibold uppercase tracking-[0.08em] text-azul-200">JNJ · OTIGD</span>
-            <span class="block font-serif text-lg font-semibold">Trámite Documentario</span>
-          </span>
-        </a>
-
-        <nav class="order-6 flex h-11 items-stretch gap-1 md:order-2 md:h-16" aria-label="Principal">
-          <a href="#/bandeja" data-nav="bandeja" class="nav-enlace">Bandeja</a>
-          <a href="#/bitacora" data-nav="bitacora" id="nav-bitacora" class="nav-enlace" hidden>Bitácora</a>
-        </nav>
-
-        <div class="order-2 min-w-0 flex-1 md:order-5 md:flex-none md:pl-2 md:text-right">
-          <p id="usuario-nombre" class="truncate text-sm font-semibold"></p>
-          <p id="usuario-rol" class="truncate text-xs text-azul-200"></p>
-        </div>
-
-        <a href="#/notificaciones" data-nav="notificaciones" id="btn-campana" class="btn btn-icono btn-cabecera relative order-3 md:order-3 md:ml-auto" aria-label="Mis notificaciones">
-          <span data-icono="campana" class="h-5 w-5"></span>
-          <span id="campana-contador" class="contador" hidden></span>
-        </a>
-
-        <div id="reloj-sesion" class="reloj order-7 ml-auto md:order-4 md:ml-0" role="timer" aria-label="Tiempo de sesión restante por inactividad">
-          <span data-icono="reloj" class="h-4 w-4"></span>
-          <span id="reloj-texto" class="codigo">15:00</span>
-        </div>
-
-        <button id="btn-salir" class="btn btn-cabecera btn-sm order-4 md:order-6" type="button">
-          <span data-icono="salir" class="h-4 w-4"></span>
-          <span class="hidden sm:inline">Cerrar sesión</span>
-          <span class="sm:hidden">Salir</span>
-        </button>
-
-        <div class="order-5 basis-full md:hidden" aria-hidden="true"></div>
-      </div>
-      <div class="franja"></div>
+  <div id="app" class="app-shell" hidden>
+    <header class="shell-topbar">
+      <button id="btn-menu" class="btn btn-primario shell-menu" type="button" aria-expanded="false" aria-controls="navegacion-lateral"><span data-icono="lista" class="h-5 w-5"></span> Menú</button>
+      <img src="/img/otigd-symbol.png" class="shell-simbolo" alt="" width="1280" height="1280">
+      <p id="ruta-actual" class="shell-ruta">Bandeja de expedientes</p>
+      <a href="#/notificaciones" id="btn-campana" class="btn btn-icono relative" aria-label="Mis notificaciones"><span data-icono="campana" class="h-5 w-5"></span><span id="campana-contador" class="contador" hidden></span></a>
+      <div id="reloj-sesion" class="reloj" role="timer" aria-label="Tiempo de sesión restante por inactividad"><span data-icono="reloj" class="h-4 w-4"></span><span id="reloj-texto" class="codigo">15:00</span></div>
     </header>
+    <aside id="navegacion-lateral" class="shell-side sobre-azul" aria-label="Navegación y sesión">
+      <a href="#/bandeja" class="shell-marca"><img src="/img/otigd-logo.png" class="logo-completo" alt="OTIGD · Junta Nacional de Justicia" width="2160" height="720"></a>
+      <nav aria-label="Principal" class="shell-nav">
+        <a href="#/bandeja" data-nav="bandeja" class="nav-enlace"><span data-icono="carpeta" class="h-5 w-5"></span>Bandeja</a>
+        <a href="#/notificaciones" data-nav="notificaciones" class="nav-enlace"><span data-icono="campana" class="h-5 w-5"></span>Notificaciones</a>
+        <a href="#/bitacora" data-nav="bitacora" id="nav-bitacora" class="nav-enlace" hidden><span data-icono="documento" class="h-5 w-5"></span>Bitácora</a>
+      </nav>
+      <div class="shell-perfil"><span data-icono="usuario" class="h-6 w-6"></span><div><p id="usuario-nombre" class="text-sm font-semibold"></p><p id="usuario-rol" class="text-xs text-azul-200"></p></div></div>
+      <button id="btn-salir" class="btn btn-cabecera shell-salir" type="button"><span data-icono="salir" class="h-5 w-5"></span>Cerrar sesión</button>
+    </aside>
 
     <div id="banner-red" class="border-b border-error/30 bg-error-fondo text-error" role="alert" hidden>
       <div class="mx-auto flex max-w-app flex-wrap items-center gap-3 px-4 py-2 text-sm">
@@ -155,9 +117,9 @@
       </div>
     </div>
 
-    <main id="contenido" class="mx-auto w-full max-w-app flex-1 px-4 py-6 sm:py-8" tabindex="-1"></main>
+    <main id="contenido" class="shell-contenido" tabindex="-1"></main>
 
-    <footer class="border-t border-borde bg-papel">
+    <footer class="shell-footer">
       <div class="mx-auto flex max-w-app flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-tinta-2">
         <p>Prototipo académico · UNMSM – FISI · Diseño de Sistemas de Información · Datos ficticios (Ley N.°&nbsp;29733)</p>
         <div id="pie-demo"></div>

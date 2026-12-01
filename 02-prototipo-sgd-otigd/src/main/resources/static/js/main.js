@@ -56,6 +56,11 @@ const enrutador = {
       }
     }
     marcarNavegacion(ruta ? ruta.nav : null);
+    $('#contenido').classList.toggle('vista-secundaria', ruta?.nav !== 'bandeja');
+    $('#ruta-actual').textContent = ruta?.nav === 'bitacora' ? 'Bitácora de auditoría'
+      : ruta?.nav === 'notificaciones' ? 'Mis notificaciones'
+      : parametros[0] ? `Bandeja / ${parametros[0]}` : 'Bandeja de expedientes';
+    cerrarMenu();
     actualizarCampana();
     const contenedor = $('#contenido');
 
@@ -96,7 +101,7 @@ const enrutador = {
     }
 
     if (enfocar) {
-      const titulo = contenedor.querySelector('h1');
+      const titulo = [...contenedor.querySelectorAll('h1')].find((nodo) => nodo.getClientRects().length > 0);
       if (titulo) {
         titulo.setAttribute('tabindex', '-1');
         titulo.focus({ preventScroll: true });
@@ -160,6 +165,25 @@ document.addEventListener('sgd:notificacion', (ev) => {
 
 window.addEventListener('hashchange', () => {
   enrutador.resolver().catch(() => { /* cada vista muestra sus propios errores */ });
+});
+
+function cerrarMenu() {
+  $('#app').classList.remove('menu-abierto');
+  $('#btn-menu').setAttribute('aria-expanded', 'false');
+}
+
+$('#btn-menu').addEventListener('click', () => {
+  const abierto = $('#app').classList.toggle('menu-abierto');
+  $('#btn-menu').setAttribute('aria-expanded', String(abierto));
+});
+$('#navegacion-lateral').addEventListener('click', (ev) => {
+  if (ev.target.closest('a, button')) cerrarMenu();
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && $('#app').classList.contains('menu-abierto')) {
+    cerrarMenu();
+    $('#btn-menu').focus();
+  }
 });
 
 async function arrancar() {
