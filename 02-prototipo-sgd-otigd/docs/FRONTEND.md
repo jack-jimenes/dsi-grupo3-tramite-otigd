@@ -23,7 +23,7 @@ La CSP, los permisos y los stubs estatales mantienen el contrato existente. No s
 
 Todas las plantillas se limitan a `100dvh`: cabecera y pie permanecen dentro del viewport y el contenido largo utiliza scroll interno. En escritorio, lista y detalle pueden desplazarse independientemente; el estado vacío conserva la altura del panel. El ingreso tiene scroll en sus áreas y en móvil en la vista de acceso. El menú móvil se superpone con altura limitada. `ResizeObserver` mantiene el diálogo de derivación alineado con el espacio real al redimensionar o mostrar el banner de conexión.
 
-Los originales de marca están en `src/img/`. Sus copias sin modificaciones en `static/img/` se sirven localmente: `otigd-logo.png` en sidebar e ingreso, `otigd-symbol.png` en cabecera móvil. Se conserva proporción y transparencia, con texto alternativo en el logo completo y símbolo decorativo en móvil.
+Las imágenes de marca están en `src/main/resources/static/img/` y se sirven localmente: `otigd-logo.png` en sidebar e ingreso, `otigd-symbol.png` en cabecera móvil. Se conserva proporción y transparencia, con texto alternativo en el logo completo y símbolo decorativo en móvil.
 
 ## 1. Estructura
 
