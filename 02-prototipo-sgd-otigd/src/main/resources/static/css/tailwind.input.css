@@ -2229,10 +2229,11 @@
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     overflow: auto;
   }
+  /* Sin min-height: 0 ni desplazamiento propio en las columnas: si la pantalla es baja (tablet horizontal),
+     la fila crece con el contenido y se desplaza .login-layout entero, sin recortar el panel azul. */
   .login-identidad {
     position: relative;
     display: flex;
-    min-height: 0;
     flex-direction: column;
     overflow: hidden;
     padding: 44px 56px 36px;
@@ -2363,10 +2364,8 @@
 
   .login-acceso {
     display: flex;
-    min-height: 0;
     align-items: safe center;
     justify-content: center;
-    overflow: auto;
     padding: 48px 40px;
     background: rgb(var(--c-papel));
   }
@@ -2499,8 +2498,10 @@
   .app-shell { column-gap: 16px; padding-right: 16px; }
   .bandeja-layout { display: block; overflow: auto; }
   .bandeja-cabecera { margin-bottom: 16px; }
-  .bandeja-layout > section { height: auto; min-height: calc(100dvh - 260px); }
-  .bandeja-lista { height: auto; min-height: calc(100dvh - 260px); }
+  /* Lista y detalle se apilan y se desplaza solo .bandeja-layout: si las secciones siguieran siendo
+     contenedores de desplazamiento (con overscroll-behavior: contain), el gesto táctil quedaría atrapado en ellas. */
+  .bandeja-layout > section { height: auto; min-height: calc(100dvh - 260px); overflow: visible; overscroll-behavior: auto; }
+  .bandeja-lista { height: auto; min-height: calc(100dvh - 260px); overflow: visible; overscroll-behavior: auto; }
   .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .indicador:nth-child(3) { border-left: 0; }
   .indicador:nth-child(n+3) { border-top: 1px solid rgb(var(--c-borde)); }
@@ -2508,14 +2509,40 @@
 }
 
 @media (max-width: 899px) {
+  /* En el celular se desplaza la página entera, como espera el gesto táctil (y la barra del navegador
+     puede ocultarse); los contenedores de altura fija con desplazamiento propio quedan solo para escritorio. */
+  html { height: auto; overflow-x: hidden; overflow-y: auto; }
+  body { height: auto; overflow: visible; }
+  html:has(body.derivando), html:has(#app.menu-abierto) { overflow: hidden; }
+  .login-layout { height: auto; min-height: 100dvh; overflow: visible; }
   .app-shell {
     position: relative;
     display: flex;
+    height: auto;
+    min-height: 100dvh;
     flex-direction: column;
     gap: 12px;
     padding: 12px;
+    overflow: visible;
   }
+  .shell-contenido { overflow: visible; }
+  .bandeja-layout { height: auto; overflow: visible; }
+  .bandeja-layout > section, .bandeja-lista { min-height: 0; }
+  .bandeja-lista-cabeza { position: static; }
+  .vista-secundaria { height: auto; overflow: visible; }
+  /* El panel de derivación ocupa la pantalla bajo la barra superior (anula la medida en línea de escritorio) */
+  .panel-lateral {
+    top: 76px !important;
+    left: 12px !important;
+    width: calc(100vw - 24px) !important;
+    height: calc(100dvh - 88px) !important;
+    z-index: 35;
+  }
+  .derivando .zona-toasts { right: 16px; bottom: 96px; }
   .shell-topbar {
+    position: sticky;
+    top: 8px;
+    z-index: 30;
     min-height: 56px;
     flex-shrink: 0;
     gap: 8px;
@@ -2595,7 +2622,6 @@
   .login-marca .logo-completo { max-width: 170px; }
   .login-acceso { flex-shrink: 0; overflow: visible; padding: 28px 20px 40px; }
   .login-acceso h2 { font-size: 25px; }
-  .panel-lateral { border-radius: 0; }
   .der-cabecera { padding: 14px 16px; }
   .der-cabecera h2 { font-size: 19px; }
   .der-pie { padding: 12px 16px; }
@@ -2609,6 +2635,11 @@
   .sello { min-width: 0; width: 100%; }
   .notificacion > div { flex-direction: column; align-items: stretch; }
   .notificacion > div > .btn { align-self: flex-start; }
+}
+
+/* El modo demostración ocupa todo el ancho en el celular: la página de fondo no se desplaza mientras está abierto */
+@media (max-width: 639px) {
+  html:has(#app.demo-abierto) { overflow: hidden; }
 }
 
 /* ===========================================================================

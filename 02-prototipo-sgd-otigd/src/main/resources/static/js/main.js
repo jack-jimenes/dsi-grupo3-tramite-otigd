@@ -29,6 +29,7 @@ const RUTAS = [
 const enrutador = {
   controlador: null,
   montada: null,
+  pantalla: null,
 
   iniciar() {
     if (!location.hash || location.hash === '#') {
@@ -56,6 +57,13 @@ const enrutador = {
         parametros = m.slice(1).map(decodeURIComponent);
         break;
       }
+    }
+    // En pantallas angostas se desplaza la página entera: cada pantalla nueva empieza arriba.
+    const pantalla = hash.split('?')[0];
+    if (pantalla !== this.pantalla) {
+      this.pantalla = pantalla;
+      window.scrollTo(0, 0);
+      $('#contenido .bandeja-layout')?.scrollTo(0, 0);
     }
     marcarNavegacion(ruta ? ruta.nav : null);
     $('#contenido').classList.toggle('vista-secundaria', ruta?.nav !== 'bandeja');
