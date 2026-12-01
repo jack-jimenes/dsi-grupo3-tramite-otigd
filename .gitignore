@@ -33,3 +33,6 @@ __pycache__/
 
 # Archivos locales de trabajo de Impeccable
 /.impeccable/
+
+# Referencia visual local
+/02-prototipo-sgd-otigd/dashboard-template
