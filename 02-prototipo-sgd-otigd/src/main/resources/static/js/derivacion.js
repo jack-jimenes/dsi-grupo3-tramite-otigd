@@ -766,25 +766,33 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
     vaciar(pie).append(cerrar);
     cerrar.focus();
 
-    const aviso201 = toast({
-      tipo: 'exito',
-      titulo: `Proveído ${r.numeroProveido} emitido`,
-      mensaje: `${r.idExpediente || exp.id} derivado a ${destino}.`,
-      extra: lineaNotificacion('EN_PROCESO'),
-      duracion: 0
+    // Mientras el panel está abierto, el sello del proveído informa el estado de la notificación
+    // (región aria-live). El aviso flotante aparece al cerrar el panel, con el estado de ese momento,
+    // y se sigue actualizando hasta que el seguimiento termine; así nunca tapa el sello.
+    let aviso201 = null;
+    let ultimoEstado = r.notificacion || { estadoEntrega: 'EN_PROCESO', intentos: 0 };
+    const opcionesAviso = (n) => ({
+      tipo: n.estadoEntrega === 'FALLIDA_EN_COLA' ? 'aviso' : 'exito',
+      extra: lineaNotificacion(n.estadoEntrega),
+      duracion: n.estadoEntrega !== 'EN_PROCESO' ? 10000 : 0
     });
+    panel.addEventListener('close', () => {
+      // Al cerrar sesión el panel también se cierra: no se deja un aviso sobre la pantalla de acceso.
+      if (panel.returnValue === 'fin' || document.getElementById('app').hidden) return;
+      aviso201 = toast({
+        titulo: `Proveído ${r.numeroProveido} emitido`,
+        mensaje: `${r.idExpediente || exp.id} derivado a ${destino}.`,
+        ...opcionesAviso(ultimoEstado)
+      });
+    }, { once: true });
 
     document.dispatchEvent(new CustomEvent('sgd:derivacion', { detail: r }));
     if (alEmitir) alEmitir(r);
 
     seguirNotificacion(r.numeroProveido, r.notificacion, (n) => {
+      ultimoEstado = n;
       vaciar(zonaSello).append(selloNotificacion(n.estadoEntrega, n.intentos));
-      const final = n.estadoEntrega !== 'EN_PROCESO';
-      aviso201.actualizar({
-        tipo: n.estadoEntrega === 'FALLIDA_EN_COLA' ? 'aviso' : 'exito',
-        extra: lineaNotificacion(n.estadoEntrega),
-        duracion: final ? 10000 : 0
-      });
+      if (aviso201) aviso201.actualizar(opcionesAviso(n));
       document.dispatchEvent(new CustomEvent('sgd:notificacion', { detail: { numeroProveido: r.numeroProveido, ...n } }));
     }).catch(() => {
       /* el seguimiento es informativo: un error aquí no afecta la derivación ya registrada */
