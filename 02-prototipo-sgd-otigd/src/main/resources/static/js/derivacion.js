@@ -160,8 +160,8 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
   const idTitulo = 'der-titulo';
   const titulo = el('h2', { clase: 'text-lg font-semibold', texto: 'Derivar expediente', attrs: { id: idTitulo } });
   const subtitulo = el('p', { clase: 'mt-0.5 text-sm text-tinta-2' });
-  const indicadorPaso = el('p', { clase: 'text-xs font-semibold uppercase tracking-[0.06em] text-azul-700' });
-  const cuerpo = el('div', { clase: 'flex-1 overflow-y-auto px-5 py-5 sm:px-6' });
+  const indicadorPaso = el('p', { clase: 'der-paso text-sm font-semibold text-azul-700' });
+  const cuerpo = el('div', { clase: 'der-cuerpo flex-1 overflow-y-auto px-5 py-5 sm:px-6' });
   const pie = el('div', { clase: 'flex flex-wrap justify-end gap-2 border-t border-borde bg-papel px-5 py-4 sm:px-6' });
   const botonCerrar = el('button', {
     clase: 'btn btn-fantasma btn-icono -mr-2', attrs: { type: 'button', 'aria-label': 'Cerrar panel' },
@@ -171,7 +171,7 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
   const panel = el('dialog', { clase: 'panel-lateral', attrs: { 'aria-labelledby': idTitulo } },
     el('div', { clase: 'flex h-full flex-col' },
       el('div', { clase: 'flex items-start justify-between gap-3 border-b border-borde px-5 py-4 sm:px-6' },
-        el('div', { clase: 'min-w-0' }, indicadorPaso, titulo, subtitulo), botonCerrar),
+        el('div', { clase: 'min-w-0' }, titulo, indicadorPaso, subtitulo), botonCerrar),
       cuerpo,
       pie));
 
@@ -180,10 +180,14 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
     intentarCerrar();
   });
 
+  document.body.classList.add('derivando');
   document.body.append(panel);
   abrirDialogo(panel, {
     foco: botonCerrar,
-    alCerrar: () => panel.remove()
+    alCerrar: () => {
+      document.body.classList.remove('derivando');
+      panel.remove();
+    }
   });
 
   pintarSubtitulo();
@@ -235,7 +239,13 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
   }
 
   function marcarPaso(n, texto) {
-    indicadorPaso.textContent = n ? `Paso ${n} de 2 · ${texto}` : texto;
+    indicadorPaso.hidden = !n;
+    indicadorPaso.replaceChildren(...[1, 2].map((pasoNumero) =>
+      el('span', { clase: pasoNumero === n ? 'der-etapa der-etapa-activa' : 'der-etapa',
+        attrs: { 'aria-current': pasoNumero === n ? 'step' : false } },
+        el('span', { clase: 'der-numero', texto: pasoNumero }),
+        pasoNumero === 1 ? 'Datos del proveído' : 'Revisión')));
+
   }
 
   function botonSecundario(texto, fn) {
@@ -624,14 +634,25 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
     marcarPaso(null, 'Derivación registrada');
     const destino = nombreDestino();
     const zonaSello = el('div', { attrs: { role: 'status', 'aria-live': 'polite' } });
-    const hoja = hojaProveido(datosHoja({
+    const datos = datosHoja({
       numero: r.numeroProveido,
-      fecha: null,
       destino,
       prioridad: r.prioridad || f.prioridad,
       plazoDias: r.plazoAsignadoDias ?? f.plazoDias,
       vence: r.fechaVencimiento
-    }), { sello: zonaSello });
+    });
+    const hoja = el('article', { clase: 'resultado-panel' },
+      el('dl', { clase: 'resultado-codigos' },
+        campo('Proveído', datos.numero), campo('Expediente', exp.id)),
+      el('h3', { clase: 'resultado-asunto', texto: exp.asunto }),
+      el('dl', { clase: 'resultado-datos' },
+        campo('De', datos.origen), campo('Para', datos.destino),
+        campo('Trámite', datos.tramite), campo('Prioridad', etiquetaPrioridad(datos.prioridad)),
+        campo('Plazo', textoDias(datos.plazoDias)),
+        campo('Vence', datos.vence ? formatoFecha(datos.vence) : 'Sin plazo asignado')),
+      el('p', { clase: 'resultado-indicaciones' },
+        el('strong', { texto: 'Indicaciones: ' }), datos.indicaciones),
+      el('div', { clase: 'resultado-estado' }, zonaSello));
 
     vaciar(cuerpo).append(
       aviso('exito', `Expediente derivado: ahora está ${String(r.estadoActual || '').toLowerCase()}`,

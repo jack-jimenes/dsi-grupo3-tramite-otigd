@@ -5,6 +5,20 @@ destinatario, más la consulta de expedientes y la bitácora). Consume exclusiva
 [`API_V2.md`](API_V2.md) y se sirve desde el propio Spring Boot: `mvn spring-boot:run` publica la interfaz completa en
 `http://localhost:8080` sin internet, sin CDN y sin Node.
 
+## Rediseño aprobado (rama `rediseno-frontend-otigd`)
+
+El cliente usa Manrope autoalojada (licencia OFL incluida), con Public Sans como respaldo y Source Serif 4 para el documento del proveído. Se mantiene HTML, módulos ES y Tailwind 3.4.17 compilado con `bash build-css.sh`; no requiere Node al ejecutar el prototipo.
+
+La navegación ocupa una isla azul marino `#172D4D`, alineada arriba y abajo con la bandeja y el detalle. El botón principal comparte ese color; la selección usa lima `#A4C955` sobre fondo suave `#F1F7E5`. Las superficies blancas sobre `#F4F4F3` no tienen sombras ni relieves. Las variables del bloque «Diseño aprobado» en `tailwind.input.css` sustituyen los valores históricos de la sección 3.
+
+- Desde 1180 px: navegación, lista y detalle simultáneos; columnas flexibles y bordes alineados.
+- Entre 900 y 1179 px: navegación lateral y una vista de lista o detalle para evitar columnas estrechas.
+- Menos de 900 px: botón Menú con estado expandido, cierre con Escape y retorno del foco; lista y detalle en vistas separadas. Los campos y metadatos se apilan.
+- La derivación conserva el diálogo nativo, el foco protegido, la confirmación al descartar y todas las validaciones. En escritorio ocupa el espacio de contenido; en móvil, la pantalla completa. La bandeja subyacente se oculta durante la tarea.
+- Los estados del documento y la entrega se leen de la API: no se copian números, fechas ni textos añadidos por las imágenes de propuesta.
+
+La CSP, los permisos y los stubs estatales mantienen el contrato existente. No se agregan endpoints ni dependencias de ejecución. Las pruebas de navegador son evidencia de los tamaños y recorridos verificados, no una certificación integral de WCAG.
+
 ## 1. Estructura
 
 ```

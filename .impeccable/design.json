@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T03:48:24.617847+00:00",
+  "title": "Design System: SGD OTIGD–JNJ",
+  "extensions": {
+    "colorMeta": {
+      "azul-950": {
+        "role": "primary",
+        "displayName": "Navy profundo",
+        "tonalRamp": [
+          "oklch(15% 0.05174 256.16)",
+          "oklch(27% 0.05174 256.16)",
+          "oklch(38% 0.05174 256.16)",
+          "oklch(50% 0.05174 256.16)",
+          "oklch(61% 0.05174 256.16)",
+          "oklch(73% 0.05174 256.16)",
+          "oklch(84% 0.05174 256.16)",
+          "oklch(95% 0.05174 256.16)"
+        ]
+      },
+      "azul-900": {
+        "role": "primary",
+        "displayName": "Navy institucional",
+        "tonalRamp": [
+          "oklch(15% 0.06493 257.78)",
+          "oklch(27% 0.06493 257.78)",
+          "oklch(38% 0.06493 257.78)",
+          "oklch(50% 0.06493 257.78)",
+          "oklch(61% 0.06493 257.78)",
+          "oklch(73% 0.06493 257.78)",
+          "oklch(84% 0.06493 257.78)",
+          "oklch(95% 0.06493 257.78)"
+        ]
+      },
+      "azul-700": {
+        "role": "primary",
+        "displayName": "Azul de acción",
+        "tonalRamp": [
+          "oklch(15% 0.10924 259.22)",
+          "oklch(27% 0.10924 259.22)",
+          "oklch(38% 0.10924 259.22)",
+          "oklch(50% 0.10924 259.22)",
+          "oklch(61% 0.10924 259.22)",
+          "oklch(73% 0.10924 259.22)",
+          "oklch(84% 0.10924 259.22)",
+          "oklch(95% 0.10924 259.22)"
+        ]
+      },
+      "azul-200": {
+        "role": "neutral",
+        "displayName": "Azul claro sobre navy",
+        "tonalRamp": [
+          "oklch(15% 0.02409 256.11)",
+          "oklch(27% 0.02409 256.11)",
+          "oklch(38% 0.02409 256.11)",
+          "oklch(50% 0.02409 256.11)",
+          "oklch(61% 0.02409 256.11)",
+          "oklch(73% 0.02409 256.11)",
+          "oklch(84% 0.02409 256.11)",
+          "oklch(95% 0.02409 256.11)"
+        ]
+      },
+      "azul-100": {
+        "role": "neutral",
+        "displayName": "Azul de carga",
+        "tonalRamp": [
+          "oklch(15% 0.01604 253.91)",
+          "oklch(27% 0.01604 253.91)",
+          "oklch(38% 0.01604 253.91)",
+          "oklch(50% 0.01604 253.91)",
+          "oklch(61% 0.01604 253.91)",
+          "oklch(73% 0.01604 253.91)",
+          "oklch(84% 0.01604 253.91)",
+          "oklch(95% 0.01604 253.91)"
+        ]
+      },
+      "azul-050": {
+        "role": "neutral",
+        "displayName": "Azul de hover",
+        "tonalRamp": [
+          "oklch(15% 0.00795 253.85)",
+          "oklch(27% 0.00795 253.85)",
+          "oklch(38% 0.00795 253.85)",
+          "oklch(50% 0.00795 253.85)",
+          "oklch(61% 0.00795 253.85)",
+          "oklch(73% 0.00795 253.85)",
+          "oklch(84% 0.00795 253.85)",
+          "oklch(95% 0.00795 253.85)"
+        ]
+      },
+      "lima": {
+        "role": "primary",
+        "displayName": "Lima de actividad",
+        "tonalRamp": [
+          "oklch(15% 0.14952 124.60)",
+          "oklch(27% 0.14952 124.60)",
+          "oklch(38% 0.14952 124.60)",
+          "oklch(50% 0.14952 124.60)",
+          "oklch(61% 0.14952 124.60)",
+          "oklch(73% 0.14952 124.60)",
+          "oklch(84% 0.14952 124.60)",
+          "oklch(95% 0.14952 124.60)"
+        ]
+      },
+      "seleccion": {
+        "role": "primary",
+        "displayName": "Selección suave",
+        "tonalRamp": [
+          "oklch(15% 0.02453 121.90)",
+          "oklch(27% 0.02453 121.90)",
+          "oklch(38% 0.02453 121.90)",
+          "oklch(50% 0.02453 121.90)",
+          "oklch(61% 0.02453 121.90)",
+          "oklch(73% 0.02453 121.90)",
+          "oklch(84% 0.02453 121.90)",
+          "oklch(95% 0.02453 121.90)"
+        ]
+      },
+      "nav-activa": {
+        "role": "primary",
+        "displayName": "Navy de navegación activa",
+        "tonalRamp": [
+          "oklch(15% 0.06386 254.33)",
+          "oklch(27% 0.06386 254.33)",
+          "oklch(38% 0.06386 254.33)",
+          "oklch(50% 0.06386 254.33)",
+          "oklch(61% 0.06386 254.33)",
+          "oklch(73% 0.06386 254.33)",
+          "oklch(84% 0.06386 254.33)",
+          "oklch(95% 0.06386 254.33)"
+        ]
+      },
+      "lima-borde": {
+        "role": "primary",
+        "displayName": "Contorno de lima",
+        "tonalRamp": [
+          "oklch(15% 0.10865 123.73)",
+          "oklch(27% 0.10865 123.73)",
+          "oklch(38% 0.10865 123.73)",
+          "oklch(50% 0.10865 123.73)",
+          "oklch(61% 0.10865 123.73)",
+          "oklch(73% 0.10865 123.73)",
+          "oklch(84% 0.10865 123.73)",
+          "oklch(95% 0.10865 123.73)"
+        ]
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "tonalRamp": [
+          "oklch(15% 0.01345 258.37)",
+          "oklch(27% 0.01345 258.37)",
+          "oklch(38% 0.01345 258.37)",
+          "oklch(50% 0.01345 258.37)",
+          "oklch(61% 0.01345 258.37)",
+          "oklch(73% 0.01345 258.37)",
+          "oklch(84% 0.01345 258.37)",
+          "oklch(95% 0.01345 258.37)"
+        ]
+      },
+      "tinta-2": {
+        "role": "neutral",
+        "displayName": "Tinta secundaria",
+        "tonalRamp": [
+          "oklch(15% 0.01662 258.37)",
+          "oklch(27% 0.01662 258.37)",
+          "oklch(38% 0.01662 258.37)",
+          "oklch(50% 0.01662 258.37)",
+          "oklch(61% 0.01662 258.37)",
+          "oklch(73% 0.01662 258.37)",
+          "oklch(84% 0.01662 258.37)",
+          "oklch(95% 0.01662 258.37)"
+        ]
+      },
+      "borde": {
+        "role": "neutral",
+        "displayName": "Borde suave",
+        "tonalRamp": [
+          "oklch(15% 0.00806 253.86)",
+          "oklch(27% 0.00806 253.86)",
+          "oklch(38% 0.00806 253.86)",
+          "oklch(50% 0.00806 253.86)",
+          "oklch(61% 0.00806 253.86)",
+          "oklch(73% 0.00806 253.86)",
+          "oklch(84% 0.00806 253.86)",
+          "oklch(95% 0.00806 253.86)"
+        ]
+      },
+      "borde-fuerte": {
+        "role": "neutral",
+        "displayName": "Borde de campo",
+        "tonalRamp": [
+          "oklch(15% 0.03102 263.34)",
+          "oklch(27% 0.03102 263.34)",
+          "oklch(38% 0.03102 263.34)",
+          "oklch(50% 0.03102 263.34)",
+          "oklch(61% 0.03102 263.34)",
+          "oklch(73% 0.03102 263.34)",
+          "oklch(84% 0.03102 263.34)",
+          "oklch(95% 0.03102 263.34)"
+        ]
+      },
+      "fondo": {
+        "role": "neutral",
+        "displayName": "Fondo cálido",
+        "tonalRamp": [
+          "oklch(15% 0.00133 106.42)",
+          "oklch(27% 0.00133 106.42)",
+          "oklch(38% 0.00133 106.42)",
+          "oklch(50% 0.00133 106.42)",
+          "oklch(61% 0.00133 106.42)",
+          "oklch(73% 0.00133 106.42)",
+          "oklch(84% 0.00133 106.42)",
+          "oklch(95% 0.00133 106.42)"
+        ]
+      },
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "tonalRamp": [
+          "oklch(15% 0.00000 0.00)",
+          "oklch(27% 0.00000 0.00)",
+          "oklch(38% 0.00000 0.00)",
+          "oklch(50% 0.00000 0.00)",
+          "oklch(61% 0.00000 0.00)",
+          "oklch(73% 0.00000 0.00)",
+          "oklch(84% 0.00000 0.00)",
+          "oklch(95% 0.00000 0.00)"
+        ]
+      },
+      "exito": {
+        "role": "semantic",
+        "displayName": "Éxito",
+        "tonalRamp": [
+          "oklch(15% 0.10734 152.16)",
+          "oklch(27% 0.10734 152.16)",
+          "oklch(38% 0.10734 152.16)",
+          "oklch(50% 0.10734 152.16)",
+          "oklch(61% 0.10734 152.16)",
+          "oklch(73% 0.10734 152.16)",
+          "oklch(84% 0.10734 152.16)",
+          "oklch(95% 0.10734 152.16)"
+        ]
+      },
+      "exito-fondo": {
+        "role": "semantic",
+        "displayName": "Fondo de éxito",
+        "tonalRamp": [
+          "oklch(15% 0.01489 158.24)",
+          "oklch(27% 0.01489 158.24)",
+          "oklch(38% 0.01489 158.24)",
+          "oklch(50% 0.01489 158.24)",
+          "oklch(61% 0.01489 158.24)",
+          "oklch(73% 0.01489 158.24)",
+          "oklch(84% 0.01489 158.24)",
+          "oklch(95% 0.01489 158.24)"
+        ]
+      },
+      "aviso": {
+        "role": "semantic",
+        "displayName": "Aviso",
+        "tonalRamp": [
+          "oklch(15% 0.11241 59.93)",
+          "oklch(27% 0.11241 59.93)",
+          "oklch(38% 0.11241 59.93)",
+          "oklch(50% 0.11241 59.93)",
+          "oklch(61% 0.11241 59.93)",
+          "oklch(73% 0.11241 59.93)",
+          "oklch(84% 0.11241 59.93)",
+          "oklch(95% 0.11241 59.93)"
+        ]
+      },
+      "aviso-fondo": {
+        "role": "semantic",
+        "displayName": "Fondo de aviso",
+        "tonalRamp": [
+          "oklch(15% 0.02771 81.47)",
+          "oklch(27% 0.02771 81.47)",
+          "oklch(38% 0.02771 81.47)",
+          "oklch(50% 0.02771 81.47)",
+          "oklch(61% 0.02771 81.47)",
+          "oklch(73% 0.02771 81.47)",
+          "oklch(84% 0.02771 81.47)",
+          "oklch(95% 0.02771 81.47)"
+        ]
+      },
+      "error": {
+        "role": "semantic",
+        "displayName": "Error",
+        "tonalRamp": [
+          "oklch(15% 0.16107 24.41)",
+          "oklch(27% 0.16107 24.41)",
+          "oklch(38% 0.16107 24.41)",
+          "oklch(50% 0.16107 24.41)",
+          "oklch(61% 0.16107 24.41)",
+          "oklch(73% 0.16107 24.41)",
+          "oklch(84% 0.16107 24.41)",
+          "oklch(95% 0.16107 24.41)"
+        ]
+      },
+      "error-fondo": {
+        "role": "semantic",
+        "displayName": "Fondo de error",
+        "tonalRamp": [
+          "oklch(15% 0.01853 17.48)",
+          "oklch(27% 0.01853 17.48)",
+          "oklch(38% 0.01853 17.48)",
+          "oklch(50% 0.01853 17.48)",
+          "oklch(61% 0.01853 17.48)",
+          "oklch(73% 0.01853 17.48)",
+          "oklch(84% 0.01853 17.48)",
+          "oklch(95% 0.01853 17.48)"
+        ]
+      },
+      "info": {
+        "role": "semantic",
+        "displayName": "Información",
+        "tonalRamp": [
+          "oklch(15% 0.11634 260.64)",
+          "oklch(27% 0.11634 260.64)",
+          "oklch(38% 0.11634 260.64)",
+          "oklch(50% 0.11634 260.64)",
+          "oklch(61% 0.11634 260.64)",
+          "oklch(73% 0.11634 260.64)",
+          "oklch(84% 0.11634 260.64)",
+          "oklch(95% 0.11634 260.64)"
+        ]
+      },
+      "info-fondo": {
+        "role": "semantic",
+        "displayName": "Fondo de información",
+        "tonalRamp": [
+          "oklch(15% 0.01371 258.35)",
+          "oklch(27% 0.01371 258.35)",
+          "oklch(38% 0.01371 258.35)",
+          "oklch(50% 0.01371 258.35)",
+          "oklch(61% 0.01371 258.35)",
+          "oklch(73% 0.01371 258.35)",
+          "oklch(84% 0.01371 258.35)",
+          "oklch(95% 0.01371 258.35)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Acceso",
+        "purpose": "Título de acceso; 28 px bajo 900 px."
+      },
+      "headline": {
+        "displayName": "Asunto",
+        "purpose": "Título del expediente: 27 / 24 / 23 px según el ancho."
+      },
+      "title": {
+        "displayName": "Bandeja",
+        "purpose": "Título de bandeja."
+      },
+      "body": {
+        "displayName": "Cuerpo",
+        "purpose": "Texto habitual de la interfaz."
+      },
+      "label": {
+        "displayName": "Etiqueta",
+        "purpose": "Etiquetas de campos y datos."
+      },
+      "button": {
+        "displayName": "Acción",
+        "purpose": "Botones con peso 650."
+      },
+      "caption": {
+        "displayName": "Auxiliar",
+        "purpose": "Datos secundarios y ayudas."
+      },
+      "document-title": {
+        "displayName": "Título del proveído",
+        "purpose": "Source Serif 4 en la hoja de revisión."
+      },
+      "document-body": {
+        "displayName": "Indicaciones del proveído",
+        "purpose": "Texto del documento, con salto de línea conservado."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-1",
+        "value": "none",
+        "purpose": "Tarjetas y hoja del proveído; valor efectivo del bloque aprobado."
+      },
+      {
+        "name": "shadow-2",
+        "value": "none",
+        "purpose": "Diálogos, avisos y paneles; valor efectivo del bloque aprobado."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-colors",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Transición de color de controles."
+      },
+      {
+        "name": "toast-entry",
+        "value": "entrada-toast 180ms ease-out",
+        "purpose": "Aviso: de opacity 0 y translateY(8px) a opacity 1 y transform none."
+      },
+      {
+        "name": "loading-pulse",
+        "value": "latido 1.4s ease-in-out infinite",
+        "purpose": "Carga: opacidad 1 a .45 y vuelta a 1."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Con prefers-reduced-motion: reduce, duración de animaciones y transiciones; una iteración y scroll-behavior auto."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "900px"
+      },
+      {
+        "name": "lg",
+        "value": "1180px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón primario",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal de acceso, derivación o emisión.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Derivar expediente</button>",
+      "css": ".ds-btn-primary{font-family:'Manrope','Public Sans',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--radius-md,8px);font-size:14px;line-height:20px;font-weight:650;text-decoration:none;cursor:pointer;transition:color 150ms,background-color 150ms,border-color 150ms;border:0;background:rgb(var(--c-azul-900,23 45 77));color:white}.ds-btn-primary:hover:not(:disabled){background:rgb(var(--c-azul-950,16 34 58))}.ds-btn-primary:focus-visible{outline:2px solid rgb(var(--c-azul-700,37 75 135));outline-offset:2px;}.ds-btn-primary:disabled{opacity:.55;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-btn-primary{transition-duration:.01ms}}"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acción de retorno o edición junto a una acción principal.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Volver a editar</button>",
+      "css": ".ds-btn-secondary{font-family:'Manrope','Public Sans',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--radius-md,8px);font-size:14px;line-height:20px;font-weight:650;text-decoration:none;cursor:pointer;transition:color 150ms,background-color 150ms,border-color 150ms;border:1px solid rgb(var(--c-borde-fuerte,125 135 154));background:rgb(var(--c-papel,255 255 255));color:rgb(var(--c-azul-900,23 45 77))}.ds-btn-secondary:hover:not(:disabled){background:rgb(var(--c-azul-050,239 243 248))}.ds-btn-secondary:focus-visible{outline:2px solid rgb(var(--c-azul-700,37 75 135));outline-offset:2px;}.ds-btn-secondary:disabled{opacity:.55;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-btn-secondary{transition-duration:.01ms}}"
+    },
+    {
+      "name": "Botón fantasma",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Acción auxiliar sin contorno permanente.",
+      "html": "<button type=\"button\" class=\"ds-btn-ghost\">Actualizar</button>",
+      "css": ".ds-btn-ghost{font-family:'Manrope','Public Sans',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--radius-md,8px);font-size:14px;line-height:20px;font-weight:650;text-decoration:none;cursor:pointer;transition:color 150ms,background-color 150ms,border-color 150ms;border:0;background:transparent;color:rgb(var(--c-azul-700,37 75 135))}.ds-btn-ghost:hover:not(:disabled){background:rgb(var(--c-azul-050,239 243 248))}.ds-btn-ghost:focus-visible{outline:2px solid rgb(var(--c-azul-700,37 75 135));outline-offset:2px;}.ds-btn-ghost:disabled{opacity:.55;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-btn-ghost{transition-duration:.01ms}}"
+    },
+    {
+      "name": "Campo con etiqueta",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo nativo con etiqueta asociada y tratamiento de foco/error.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-tramite\">Trámite</label><input id=\"ds-tramite\" class=\"ds-field\" type=\"text\" placeholder=\"Ej.: Evaluación técnica y atención\">",
+      "css": ".ds-field-label{font-family:'Manrope','Public Sans',sans-serif;display:block;margin-bottom:4px;color:rgb(var(--c-tinta,20 24 30));font-size:14px;line-height:20px;font-weight:600}.ds-field{font-family:'Manrope','Public Sans',sans-serif;display:block;width:100%;max-width:400px;min-height:44px;padding:0 12px;border:1px solid rgb(var(--c-borde-fuerte,125 135 154));border-radius:var(--radius-md,8px);background:rgb(var(--c-papel,255 255 255));color:rgb(var(--c-tinta,20 24 30));font-size:14px;line-height:20px;caret-color:rgb(var(--c-azul-900,23 45 77))}.ds-field::placeholder{color:rgb(var(--c-tinta-2,79 85 94));opacity:1}.ds-field:focus,.ds-field:focus-visible{border-color:rgb(var(--c-azul-700,37 75 135));outline:2px solid rgb(var(--c-azul-700,37 75 135)/.35);outline-offset:0}.ds-field[aria-invalid=\"true\"]{border-color:rgb(var(--c-error,163 38 42))}.ds-field:disabled{background:rgb(var(--c-fondo,244 244 243));color:rgb(var(--c-tinta-2,79 85 94));cursor:not-allowed}"
+    },
+    {
+      "name": "Navegación lateral",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Enlace actual sobre la isla navy, con barra lima y estado ARIA.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Principal\"><a class=\"ds-nav-link\" href=\"#/bandeja\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Bandeja</a></nav>",
+      "css": ".ds-nav{font-family:'Manrope','Public Sans',sans-serif;width:224px;padding:24px 14px;border-radius:20px;background:rgb(var(--c-azul-900,23 45 77))}.ds-nav-link{position:relative;display:flex;align-items:center;gap:14px;min-height:48px;padding:10px 12px;border-radius:var(--radius-md,8px);color:white;font-size:15px;line-height:22px;font-weight:500;text-decoration:none}.ds-nav-link:hover{background:rgb(255 255 255/.08)}.ds-nav-link[aria-current=\"page\"]{background:#294363;font-weight:700}.ds-nav-link[aria-current=\"page\"]::before{content:\"\";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:rgb(var(--c-lima,164 201 85))}.ds-nav-link:focus-visible{outline:2px solid white;outline-offset:2px}"
+    },
+    {
+      "name": "Insignia de éxito",
+      "kind": "chip",
+      "refersTo": "chip-success",
+      "description": "Estado con icono y texto, sin depender únicamente del color.",
+      "html": "<span class=\"ds-chip-success\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l3 3 5-6\"/></svg>Entregada</span>",
+      "css": ".ds-chip-success{font-family:'Manrope','Public Sans',sans-serif;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;white-space:nowrap;border:1px solid rgb(var(--c-exito,29 107 59)/.3);border-radius:var(--radius-sm,4px);background:rgb(var(--c-exito-fondo,231 242 235));color:rgb(var(--c-exito,29 107 59));font-size:12px;line-height:16px;font-weight:500}"
+    },
+    {
+      "name": "Panel de detalle",
+      "kind": "card",
+      "refersTo": "panel-detail",
+      "description": "Módulo blanco plano para datos y lectura del expediente.",
+      "html": "<article class=\"ds-panel\"><h2 class=\"ds-panel-title\">Detalle del expediente</h2><p class=\"ds-panel-copy\">Consulte los datos, la hoja de ruta y los proveídos emitidos.</p></article>",
+      "css": ".ds-panel{font-family:'Manrope','Public Sans',sans-serif;padding:26px;border:0;border-radius:var(--radius-lg,12px);background:rgb(var(--c-papel,255 255 255));color:rgb(var(--c-tinta,20 24 30));box-shadow:none}.ds-panel-title{margin:16px 0 0;font-size:27px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}.ds-panel-copy{margin:16px 0 0;font-size:15px;line-height:22px;color:rgb(var(--c-tinta-2,79 85 94))}@media(max-width:1179px){.ds-panel-title{font-size:24px}}@media(max-width:899px){.ds-panel{padding:20px}.ds-panel-title{font-size:23px}}"
+    },
+    {
+      "name": "Fila seleccionada",
+      "kind": "custom",
+      "refersTo": "row-selected",
+      "description": "Fila de bandeja elegida con fondo suave y barra navy.",
+      "html": "<a class=\"ds-row\" href=\"#/bandeja\" aria-current=\"true\"><strong class=\"ds-row-code\">EXP-2026-0001</strong><span class=\"ds-row-subject\">Solicitud de evaluación técnica</span></a>",
+      "css": ".ds-row{font-family:'Manrope','Public Sans',sans-serif;position:relative;display:block;padding:18px 20px;background:rgb(var(--c-seleccion,241 247 229));color:rgb(var(--c-tinta,20 24 30));text-decoration:none;transition:background-color 150ms}.ds-row::before{content:\"\";position:absolute;inset:16px auto 16px 0;width:3px;border-radius:3px;background:rgb(var(--c-azul-900,23 45 77))}.ds-row:focus-visible{outline:2px solid rgb(var(--c-azul-700,37 75 135));outline-offset:2px;outline-offset:-2px}.ds-row-code{display:block;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums}.ds-row-subject{display:block;margin-top:4px;font-size:14px;line-height:20px}@media(prefers-reduced-motion:reduce){.ds-row{transition-duration:.01ms}}"
+    },
+    {
+      "name": "Pasos de derivación",
+      "kind": "custom",
+      "refersTo": "step-active",
+      "description": "Indicador de Datos del proveído y Revisión, con paso actual textual y ARIA.",
+      "html": "<p class=\"ds-steps\"><span class=\"ds-step ds-step-active\" aria-current=\"step\"><span class=\"ds-step-number\">1</span>Datos del proveído</span><span class=\"ds-step\"><span class=\"ds-step-number\">2</span>Revisión</span></p>",
+      "css": ".ds-steps{font-family:'Manrope','Public Sans',sans-serif;display:flex;flex-wrap:wrap;gap:28px;margin:20px 0;font-size:14px;line-height:20px;font-weight:600}.ds-step{display:inline-flex;align-items:center;gap:10px;color:rgb(var(--c-tinta-2,79 85 94))}.ds-step-number{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid rgb(var(--c-borde-fuerte,125 135 154));border-radius:50%}.ds-step-active{color:rgb(var(--c-tinta,20 24 30));font-weight:700}.ds-step-active .ds-step-number{background:rgb(var(--c-lima,164 201 85));border-color:#647b2c}@media(max-width:899px){.ds-steps{gap:12px;font-size:12px}.ds-step-number{width:26px;height:26px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Mesa de trabajo",
+    "overview": "Una mesa de trabajo institucional, sobria y legible. La identidad se concentra en la isla navy de navegación y en los acentos lima de selección; el contenido se organiza sobre módulos blancos y un fondo gris cálido. Las superficies son planas, con iconos lineales y pesos tipográficos moderados.\n\nEste documento registra la implementación del cliente académico CU03, con CU04 y CU11 como soporte. La autoridad visual es el diseño aprobado y el bloque final «Diseño aprobado» de `02-prototipo-sgd-otigd/src/main/resources/static/css/tailwind.input.css`, junto con sus ajustes posteriores. Las declaraciones originales anteriores siguen en el archivo, pero los valores sobrescritos no describen el sistema actual. Los tokens normativos conservan la forma RGB utilizada por las variables CSS; los dos colores literales recurrentes se conservan como hex.",
+    "keyCharacteristics": [
+      "Navegación navy persistente en escritorio y menú compacto en móvil.",
+      "Selección lima suave con indicación adicional por forma, texto o estado ARIA.",
+      "Paneles blancos planos, sin sombras ni relieves.",
+      "Manrope en la interfaz y Source Serif 4 en el documento del proveído.",
+      "Revisión explícita antes de emitir y estado de entrega proveniente de la API."
+    ],
+    "rules": [
+      {
+        "name": "The Selection Rule",
+        "body": "El lima señala selección o progreso; los botones que emiten acciones conservan el navy.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Surface Rule",
+        "body": "Mantener los módulos sin sombras ni relieves; separar por espacio, tono y bordes cuando el contenido lo requiere.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** mantener navy y lima, superficies planas y alineación superior e inferior entre isla y paneles en escritorio.",
+      "**Do** conservar etiquetas, foco visible, estados con texto e icono y navegación por teclado al extender componentes.",
+      "**Do** revisar el proveído antes de emitir y mostrar el estado real de entrega desde la API.",
+      "**Do** editar las fuentes de CSS y regenerar `app.css` con `build-css.sh`.",
+      "**Do** servir fuentes e iconos localmente, respetar la CSP y construir los datos del servidor como texto mediante las utilidades de nodos existentes."
+    ],
+    "donts": [
+      "**Don't** reintroducir neumorfismo, relieves, sombras de tarjetas o el sello inclinado del diseño anterior.",
+      "**Don't** trasladar la tipografía serif del proveído a títulos de expediente o navegación.",
+      "**Don't** insertar imágenes de las propuestas como recursos de interfaz; los mocks son evidencia de revisión y no hay rasters de entrega.",
+      "**Don't** añadir CDN, scripts, estilos o manejadores en línea, ni insertar datos del servidor con `innerHTML`.",
+      "**Don't** ampliar el prototipo con CRUD adicionales o integraciones estatales reales fuera de CU03 y su soporte CU04/CU11."
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "title": "OTIGD–JNJ · Pantallas del flujo",
+  "question": "Revisa las seis pantallas con el diseño aprobado. Elige una y comenta ajustes, o indica que apruebas el conjunto.",
+  "options": [
+    {
+      "id": "01-ingreso",
+      "label": "Ingreso",
+      "thesis": "Acceso institucional y cuentas de demostración.",
+      "palette": [
+        "#172D4D",
+        "#A4C955",
+        "#FFFFFF",
+        "#F4F4F3"
+      ],
+      "materials": [
+        "Diseño aprobado",
+        "Superficies planas"
+      ],
+      "viewport": "Acceso institucional y cuentas de demostración.",
+      "risk": "Composición visual; textos y permisos finales sujetos al contrato existente.",
+      "comp": ".impeccable/mocks/screens/01-ingreso.png"
+    },
+    {
+      "id": "02-derivar",
+      "label": "Derivar expediente",
+      "thesis": "Destinatario, prioridad, plazo, trámite, indicaciones y conformidad.",
+      "palette": [
+        "#172D4D",
+        "#A4C955",
+        "#FFFFFF",
+        "#F4F4F3"
+      ],
+      "materials": [
+        "Diseño aprobado",
+        "Superficies planas"
+      ],
+      "viewport": "Destinatario, prioridad, plazo, trámite, indicaciones y conformidad.",
+      "risk": "Composición visual; textos y permisos finales sujetos al contrato existente.",
+      "comp": ".impeccable/mocks/screens/02-derivar.png"
+    },
+    {
+      "id": "03-revision",
+      "label": "Revisar proveído",
+      "thesis": "Revisión del documento antes de emitir.",
+      "palette": [
+        "#172D4D",
+        "#A4C955",
+        "#FFFFFF",
+        "#F4F4F3"
+      ],
+      "materials": [
+        "Diseño aprobado",
+        "Superficies planas"
+      ],
+      "viewport": "Revisión del documento antes de emitir.",
+      "risk": "Composición visual; textos y permisos finales sujetos al contrato existente.",
+      "comp": ".impeccable/mocks/screens/03-revision.png"
+    },
+    {
+      "id": "04-resultado",
+      "label": "Proveído emitido",
+      "thesis": "Confirmación y estado de entrega de la notificación.",
+      "palette": [
+        "#172D4D",
+        "#A4C955",
+        "#FFFFFF",
+        "#F4F4F3"
+      ],
+      "materials": [
+        "Diseño aprobado",
+        "Superficies planas"
+      ],
+      "viewport": "Confirmación y estado de entrega de la notificación.",
+      "risk": "Composición visual; textos y permisos finales sujetos al contrato existente.",
+      "comp": ".impeccable/mocks/screens/04-resultado.png"
+    },
+    {
+      "id": "05-notificaciones",
+      "label": "Mis notificaciones",
+      "thesis": "Avisos propios y del equipo; marcar como leída.",
+      "palette": [
+        "#172D4D",
+        "#A4C955",
+        "#FFFFFF",
+        "#F4F4F3"
+      ],
+      "materials": [
+        "Diseño aprobado",
+        "Superficies planas"
+      ],
+      "viewport": "Avisos propios y del equipo; marcar como leída.",
+      "risk": "Composición visual; textos y permisos finales sujetos al contrato existente.",
+      "comp": ".impeccable/mocks/screens/05-notificaciones.png"
+    },
+    {
+      "id": "06-bitacora",
+      "label": "Bitácora de auditoría",
+      "thesis": "Consulta exclusiva de Jefatura, con filtros de acción y usuario.",
+      "palette": [
+        "#172D4D",
+        "#A4C955",
+        "#FFFFFF",
+        "#F4F4F3"
+      ],
+      "materials": [
+        "Diseño aprobado",
+        "Superficies planas"
+      ],
+      "viewport": "Consulta exclusiva de Jefatura, con filtros de acción y usuario.",
+      "risk": "Composición visual; textos y permisos finales sujetos al contrato existente.",
+      "comp": ".impeccable/mocks/screens/06-bitacora.png"
+    }
+  ],
+  "steer": true,
+  "buildPath": {
+    "value": "comp",
+    "toggle": true
+  }
+}

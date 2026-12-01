@@ -1,0 +1,6 @@
+{
+  "status": "pending-user-review",
+  "desktop": "Sidebar isla y ambos paneles con el mismo borde superior e inferior; no altura independiente",
+  "mobile": "Menú compacto, lista y detalle en vistas separadas de una columna",
+  "implementation": "Pendiente; estas imágenes no constituyen una prueba de comportamiento responsive"
+}

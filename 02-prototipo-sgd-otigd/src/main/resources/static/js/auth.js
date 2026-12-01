@@ -190,8 +190,9 @@ function mensajeLogin(mensaje) {
 
 function pintarUsuariosDemo(usuario, clave, boton) {
   const lista = $('#lista-usuarios-demo');
-  USUARIOS_DEMO.forEach((d) => {
-    lista.append(el('li', { clase: 'flex items-center justify-between gap-3 py-2' },
+  USUARIOS_DEMO.forEach((d, indice) => {
+    const destino = indice < 2 ? lista : $('#lista-usuarios-demo-extra');
+    destino.append(el('li', { clase: 'flex items-center justify-between gap-3 py-2' },
       el('div', { clase: 'min-w-0' },
         el('p', { clase: 'codigo text-sm font-semibold text-tinta', texto: d.usuario }),
         el('p', { clase: 'text-xs text-tinta-2' }, d.rol, ' · clave ', el('span', { clase: 'codigo', texto: d.clave }))
