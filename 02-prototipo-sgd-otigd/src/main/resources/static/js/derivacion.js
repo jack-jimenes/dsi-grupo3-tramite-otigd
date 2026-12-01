@@ -25,6 +25,39 @@ const LIMITE_SONDEO_MS = 10000;
 const TIPO_SEGURIDAD = 'SEGURIDAD_INFO';
 const EQUIPO_SEGURIDAD = 'INFRA_SEG';
 
+// Pasos de la derivación (nombres de clase completos: Tailwind conserva solo las clases escritas).
+const CLASE_ETAPA = { hecha: 'der-etapa der-etapa-hecha', activa: 'der-etapa der-etapa-activa', pendiente: 'der-etapa' };
+const NOMBRES_PASO = ['Datos', 'Revisión', 'Emitido'];
+
+// Nombres de clase completos y literales para el punto de color de cada prioridad.
+const PUNTO_PRIORIDAD = {
+  MUY_URGENTE: 'prio-punto prio-punto-muy_urgente',
+  URGENTE: 'prio-punto prio-punto-urgente',
+  NORMAL: 'prio-punto prio-punto-normal'
+};
+
+/** Marca de confirmación que se dibuja con un trazo (decorativa). */
+function checkAnimado() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 44 44');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2.5');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'check-trazo');
+  const circulo = document.createElementNS(ns, 'circle');
+  circulo.setAttribute('cx', '22');
+  circulo.setAttribute('cy', '22');
+  circulo.setAttribute('r', '20');
+  const trazo = document.createElementNS(ns, 'path');
+  trazo.setAttribute('d', 'M13.5 22.5l6 6 11-12');
+  svg.append(circulo, trazo);
+  return svg;
+}
+
 /* ===================================================== proveído y sello */
 
 /**
@@ -145,6 +178,8 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
   let paso = 'datos';
   let enviando = false;
   let emitido = false;
+  let vistaPrevia = null;
+  let temporizadorVista = null;
 
   const f = {
     tipoDestino: 'USUARIO',
@@ -158,11 +193,11 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
 
   /* ------------------------------------------------ estructura del panel */
   const idTitulo = 'der-titulo';
-  const titulo = el('h2', { clase: 'text-lg font-semibold', texto: 'Derivar expediente', attrs: { id: idTitulo } });
-  const subtitulo = el('p', { clase: 'mt-0.5 text-sm text-tinta-2' });
-  const indicadorPaso = el('p', { clase: 'der-paso text-sm font-semibold text-azul-700' });
-  const cuerpo = el('div', { clase: 'der-cuerpo flex-1 overflow-y-auto px-5 py-5 sm:px-6' });
-  const pie = el('div', { clase: 'flex flex-wrap justify-end gap-2 border-t border-borde bg-papel px-5 py-4 sm:px-6' });
+  const titulo = el('h2', { texto: 'Derivar expediente', attrs: { id: idTitulo } });
+  const subtitulo = el('p', { clase: 'mt-1 text-sm text-tinta-2' });
+  const indicadorPaso = el('ol', { clase: 'der-paso', attrs: { 'aria-label': 'Pasos de la derivación' } });
+  const cuerpo = el('div', { clase: 'der-cuerpo flex-1 overflow-y-auto px-5 py-6 sm:px-7' });
+  const pie = el('div', { clase: 'der-pie' });
   const botonCerrar = el('button', {
     clase: 'btn btn-fantasma btn-icono -mr-2', attrs: { type: 'button', 'aria-label': 'Cerrar panel' },
     on: { click: () => intentarCerrar() }
@@ -170,8 +205,9 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
 
   const panel = el('dialog', { clase: 'panel-lateral', attrs: { 'aria-labelledby': idTitulo } },
     el('div', { clase: 'flex h-full flex-col' },
-      el('div', { clase: 'flex items-start justify-between gap-3 border-b border-borde px-5 py-4 sm:px-6' },
-        el('div', { clase: 'min-w-0' }, titulo, indicadorPaso, subtitulo), botonCerrar),
+      el('div', { clase: 'der-cabecera' },
+        el('div', { clase: 'min-w-0' }, titulo, subtitulo),
+        el('div', { clase: 'flex items-center gap-4' }, el('div', { clase: 'max-md:hidden' }, indicadorPaso), botonCerrar)),
       cuerpo,
       pie));
 
@@ -251,14 +287,21 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
     return op ? op.texto : f.codigoDestino;
   }
 
-  function marcarPaso(n, texto) {
+  function marcarPaso(n) {
     indicadorPaso.hidden = !n;
-    indicadorPaso.replaceChildren(...[1, 2].map((pasoNumero) =>
-      el('span', { clase: pasoNumero === n ? 'der-etapa der-etapa-activa' : 'der-etapa',
-        attrs: { 'aria-current': pasoNumero === n ? 'step' : false } },
-        el('span', { clase: 'der-numero', texto: pasoNumero }),
-        pasoNumero === 1 ? 'Datos del proveído' : 'Revisión')));
-
+    const nodos = [];
+    NOMBRES_PASO.forEach((nombre, i) => {
+      const numero = i + 1;
+      const hecha = numero < n || (n === 3 && numero === 3);
+      const situacion = hecha ? 'hecha' : numero === n ? 'activa' : 'pendiente';
+      nodos.push(el('li', { clase: CLASE_ETAPA[situacion], attrs: { 'aria-current': numero === n ? 'step' : false } },
+        el('span', { clase: 'der-numero', attrs: { 'aria-hidden': 'true' } }, hecha ? icono('check', 'h-3 w-3') : String(numero)),
+        nombre));
+      if (numero < NOMBRES_PASO.length) {
+        nodos.push(el('li', { clase: numero < n ? 'der-separador der-separador-hecho' : 'der-separador', attrs: { 'aria-hidden': 'true' } }));
+      }
+    });
+    indicadorPaso.replaceChildren(...nodos);
   }
 
   function botonSecundario(texto, fn) {
@@ -287,7 +330,7 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
   function pintarDatos({ mensaje = null, errores = [] } = {}) {
     paso = 'datos';
     titulo.textContent = 'Derivar expediente';
-    marcarPaso(1, 'Datos del proveído');
+    marcarPaso(1);
     const maximo = plazoMaximo(f.prioridad);
     if (f.plazoDias === null || f.plazoDias > maximo) f.plazoDias = maximo;
 
@@ -304,8 +347,9 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
         f.tipoDestino = valor;
         f.codigoDestino = '';
         pintarOpciones();
+        refrescarVista();
       });
-      return el('div', { clase: 'flex-1' }, input,
+      return el('div', {}, input,
         el('label', { clase: 'opcion-segmento', attrs: { for: input.id } }, icono(ic, 'h-4 w-4'), texto));
     });
 
@@ -314,6 +358,7 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
     selectDestino.addEventListener('change', () => {
       f.codigoDestino = selectDestino.value;
       limpiarErrorCampo(selectDestino);
+      refrescarVista();
     });
     const ayudaDestino = el('p', { clase: 'ayuda', attrs: { id: 'der-destino-ayuda' } });
 
@@ -352,11 +397,15 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
         f.prioridad = p.codigo;
         f.plazoDias = plazoMaximo(p.codigo);
         pintarPlazo();
+        refrescarVista();
         anunciar(`Plazo ajustado a ${textoDias(f.plazoDias)}.`);
       });
       return el('div', {}, input, el('label', { clase: 'opcion-tarjeta', attrs: { for: input.id } },
-        el('span', { clase: 'font-semibold', texto: etiquetaPrioridad(p.codigo, { corta: true }) }),
-        el('span', { clase: 'text-xs text-tinta-2', texto: `Máximo: ${textoDias(p.plazoMaximoDias).toLowerCase()}` })));
+        el('span', { clase: 'prio-marca font-bold' },
+          el('span', { clase: PUNTO_PRIORIDAD[p.codigo] || 'prio-punto', attrs: { 'aria-hidden': 'true' } }),
+          etiquetaPrioridad(p.codigo, { corta: true })),
+        el('span', { clase: 'mt-0.5 text-xs text-tinta-2', texto: `Máximo: ${textoDias(p.plazoMaximoDias).toLowerCase()}` }),
+        el('span', { clase: 'opcion-check', attrs: { 'aria-hidden': 'true' } }, icono('check', 'h-3 w-3'))));
     });
 
     // Plazo (solo valores permitidos)
@@ -365,6 +414,7 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
     selectPlazo.addEventListener('change', () => {
       f.plazoDias = Number(selectPlazo.value);
       limpiarErrorCampo(selectPlazo);
+      refrescarVista();
     });
     function pintarPlazo() {
       const maximo = plazoMaximo(f.prioridad);
@@ -382,13 +432,13 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
       clase: 'campo', attrs: { id: 'der-tramite', type: 'text', maxlength: MAX_TRAMITE, required: true, placeholder: 'Ej.: Evaluación técnica y atención', 'aria-describedby': 'der-tramite-cuenta' }
     });
     tramite.value = f.tramite;
-    const cuentaTramite = contador('der-tramite-cuenta', tramite, MAX_TRAMITE, (v) => { f.tramite = v; });
+    const cuentaTramite = contador('der-tramite-cuenta', tramite, MAX_TRAMITE, (v) => { f.tramite = v; refrescarVista(); });
 
     const indicaciones = el('textarea', {
       clase: 'campo', attrs: { id: 'der-indicaciones', rows: '5', maxlength: MAX_INDICACIONES, required: true, placeholder: 'Instrucciones para el destinatario', 'aria-describedby': 'der-indicaciones-cuenta' }
     });
     indicaciones.value = f.indicaciones;
-    const cuentaIndicaciones = contador('der-indicaciones-cuenta', indicaciones, MAX_INDICACIONES, (v) => { f.indicaciones = v; });
+    const cuentaIndicaciones = contador('der-indicaciones-cuenta', indicaciones, MAX_INDICACIONES, (v) => { f.indicaciones = v; refrescarVista(); });
 
     // Conformidad
     const conformidad = el('input', {
@@ -399,19 +449,24 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
       limpiarErrorCampo(conformidad);
     });
 
+    // Vista previa en vivo del proveído (solo en pantallas anchas; decorativa para lectores de pantalla,
+    // que revisan el documento completo en el paso 2).
+    const previa = el('div', { clase: 'mt-0' });
+    vistaPrevia = previa;
+
     const form = el('form', {
-      clase: 'space-y-6', attrs: { id: 'form-derivar', novalidate: true },
+      attrs: { id: 'form-derivar', novalidate: true },
       on: { submit: (ev) => { ev.preventDefault(); revisar(); } }
     },
       el('fieldset', { attrs: { 'data-campo': true } },
         el('legend', { clase: 'etiqueta', texto: 'Derivar a' }),
-        el('div', { clase: 'flex gap-2' }, ...radiosTipo)),
+        el('div', { clase: 'segmentado' }, ...radiosTipo)),
       el('div', { attrs: { 'data-campo': true } },
         el('label', { clase: 'etiqueta', texto: 'Destinatario', attrs: { for: 'der-destino' } }),
         selectDestino, ayudaDestino),
       el('fieldset', { attrs: { 'data-campo': true } },
         el('legend', { clase: 'etiqueta', texto: 'Prioridad' }),
-        el('div', { clase: 'grid grid-cols-1 gap-2 sm:grid-cols-3' }, ...radiosPrioridad)),
+        el('div', { clase: 'grid grid-cols-1 gap-2.5 sm:grid-cols-3' }, ...radiosPrioridad)),
       el('div', { attrs: { 'data-campo': true } },
         el('label', { clase: 'etiqueta', texto: 'Plazo de atención', attrs: { for: 'der-plazo' } }),
         selectPlazo, ayudaPlazo),
@@ -423,8 +478,8 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
         el('div', { clase: 'flex items-baseline justify-between gap-2' },
           el('label', { clase: 'etiqueta', texto: 'Indicaciones', attrs: { for: 'der-indicaciones' } }), cuentaIndicaciones),
         indicaciones),
-      el('div', { clase: 'rounded border border-borde bg-fondo p-4', attrs: { 'data-campo': true } },
-        el('div', { clase: 'flex items-start gap-3' },
+      el('div', { attrs: { 'data-campo': true } },
+        el('div', { clase: 'conformidad' },
           conformidad,
           el('div', {},
             el('label', { clase: 'text-sm font-semibold text-tinta', texto: 'Doy conformidad al proveído', attrs: { for: 'der-conformidad' } }),
@@ -433,15 +488,37 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
 
     pintarOpciones();
     pintarPlazo();
-    vaciar(cuerpo).append(zonaMensaje, form);
+    vaciar(cuerpo).append(zonaMensaje, el('div', { clase: 'der-espacio' },
+      form,
+      el('aside', { clase: 'der-vista-previa', attrs: { 'aria-hidden': 'true' } },
+        el('p', { clase: 'der-vista-titulo' }, 'Vista previa del proveído', el('span', { clase: 'vivo', texto: 'En vivo' })),
+        previa)));
+    refrescarVista();
     cuerpo.scrollTop = 0;
 
     vaciar(pie).append(
+      el('p', { clase: 'der-pie-nota', texto: 'Los datos no se guardan hasta emitir el proveído.' }),
       botonSecundario('Cancelar', () => intentarCerrar()),
-      el('button', { clase: 'btn btn-primario', texto: 'Revisar proveído', attrs: { type: 'submit', form: 'form-derivar' } })
+      el('button', { clase: 'btn btn-primario', attrs: { type: 'submit', form: 'form-derivar' } }, 'Revisar proveído', icono('flecha-der', 'h-4 w-4'))
     );
 
     if (errores.length) mostrarErroresServidor(errores);
+  }
+
+  /** Repinta la vista previa con los datos actuales del formulario (agrupando cambios seguidos). */
+  function refrescarVista() {
+    if (!vistaPrevia) return;
+    clearTimeout(temporizadorVista);
+    temporizadorVista = setTimeout(() => {
+      if (!vistaPrevia || !vistaPrevia.isConnected) return;
+      const datos = datosHoja({
+        destino: f.codigoDestino ? nombreDestino() : '—',
+        tramite: f.tramite.trim() || '—',
+        indicaciones: f.indicaciones.trim() || 'Las indicaciones aparecerán aquí a medida que las escriba.'
+      });
+      const hoja = hojaProveido(datos, { compacto: true });
+      vaciar(vistaPrevia).append(hoja);
+    }, 60);
   }
 
   function contador(id, campoTexto, maximo, alCambiar) {
@@ -532,19 +609,23 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
 
   function pintarRevision(mensaje = null) {
     paso = 'revision';
+    vistaPrevia = null;
     titulo.textContent = 'Revisar proveído';
-    marcarPaso(2, 'Revisión');
+    marcarPaso(2);
     const zonaMensaje = el('div', { clase: 'mb-5 empty:hidden', attrs: { 'aria-live': 'polite' } });
     if (mensaje) zonaMensaje.append(mensaje);
     vaciar(cuerpo).append(
-      zonaMensaje,
-      el('p', { clase: 'mb-4 text-sm text-tinta-2', texto: 'Así se emitirá el proveído. Al emitirlo, el expediente cambia de responsable y se notifica al destinatario.' }),
-      hojaProveido(datosHoja())
+      el('div', { clase: 'mx-auto max-w-3xl' },
+        zonaMensaje,
+        el('p', { clase: 'mb-5 text-sm text-tinta-2', texto: 'Así se emitirá el proveído. Revise los datos antes de emitirlo.' }),
+        hojaProveido(datosHoja()))
     );
     cuerpo.scrollTop = 0;
     const emitir = el('button', { clase: 'btn btn-primario', attrs: { type: 'button' }, on: { click: () => enviar(emitir) } },
       icono('enviar', 'h-4 w-4'), 'Emitir proveído');
-    vaciar(pie).append(botonSecundario('Volver a editar', () => pintarDatos()), emitir);
+    vaciar(pie).append(
+      el('p', { clase: 'der-pie-nota', texto: 'Al emitir, el expediente cambia de responsable y se notifica al destinatario.' }),
+      botonSecundario('Volver a editar', () => pintarDatos()), emitir);
     emitir.focus();
   }
 
@@ -633,8 +714,9 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
 
   function pintarBloqueado() {
     paso = 'bloqueado';
+    vistaPrevia = null;
     titulo.textContent = 'Derivación no disponible';
-    marcarPaso(null, 'Expediente actualizado');
+    marcarPaso(null);
     vaciar(cuerpo).append(aviso('aviso', 'Este expediente ya no se puede derivar', exp.motivoNoDerivable || ''));
     const cerrar = el('button', { clase: 'btn btn-primario', texto: 'Cerrar', attrs: { type: 'button' }, on: { click: () => panel.close() } });
     vaciar(pie).append(cerrar);
@@ -645,8 +727,9 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
 
   function pintarEmitido(r) {
     paso = 'emitido';
+    vistaPrevia = null;
     titulo.textContent = 'Proveído emitido';
-    marcarPaso(null, 'Derivación registrada');
+    marcarPaso(3);
     const destino = nombreDestino();
     const zonaSello = el('div', { attrs: { role: 'status', 'aria-live': 'polite' } });
     const datos = datosHoja({
@@ -669,36 +752,47 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
         el('strong', { texto: 'Indicaciones: ' }), datos.indicaciones),
       el('div', { clase: 'resultado-estado' }, zonaSello));
 
-    vaciar(cuerpo).append(
-      aviso('exito', `Expediente derivado: ahora está ${String(r.estadoActual || '').toLowerCase()}`,
-        `Responsable actual: ${responsableVisible(r.responsableActual) || destino}.`),
+    vaciar(cuerpo).append(el('div', { clase: 'mx-auto max-w-3xl' },
+      el('div', { clase: 'resultado-exito', attrs: { role: 'status' } },
+        checkAnimado(),
+        el('div', { clase: 'min-w-0' },
+          el('p', { clase: 'text-base font-bold text-exito', texto: `Expediente derivado: ahora está ${String(r.estadoActual || '').toLowerCase()}` }),
+          el('p', { clase: 'mt-0.5 text-sm text-exito', texto: `Responsable actual: ${responsableVisible(r.responsableActual) || destino}.` }))),
       el('div', { clase: 'mt-5' }, hoja)
-    );
+    ));
     cuerpo.scrollTop = 0;
 
     const cerrar = el('button', { clase: 'btn btn-primario', texto: 'Volver al expediente', attrs: { type: 'button' }, on: { click: () => panel.close() } });
     vaciar(pie).append(cerrar);
     cerrar.focus();
 
-    const aviso201 = toast({
-      tipo: 'exito',
-      titulo: `Proveído ${r.numeroProveido} emitido`,
-      mensaje: `${r.idExpediente || exp.id} derivado a ${destino}.`,
-      extra: lineaNotificacion('EN_PROCESO'),
-      duracion: 0
+    // Mientras el panel está abierto, el sello del proveído informa el estado de la notificación
+    // (región aria-live). El aviso flotante aparece al cerrar el panel, con el estado de ese momento,
+    // y se sigue actualizando hasta que el seguimiento termine; así nunca tapa el sello.
+    let aviso201 = null;
+    let ultimoEstado = r.notificacion || { estadoEntrega: 'EN_PROCESO', intentos: 0 };
+    const opcionesAviso = (n) => ({
+      tipo: n.estadoEntrega === 'FALLIDA_EN_COLA' ? 'aviso' : 'exito',
+      extra: lineaNotificacion(n.estadoEntrega),
+      duracion: n.estadoEntrega !== 'EN_PROCESO' ? 10000 : 0
     });
+    panel.addEventListener('close', () => {
+      // Al cerrar sesión el panel también se cierra: no se deja un aviso sobre la pantalla de acceso.
+      if (panel.returnValue === 'fin' || document.getElementById('app').hidden) return;
+      aviso201 = toast({
+        titulo: `Proveído ${r.numeroProveido} emitido`,
+        mensaje: `${r.idExpediente || exp.id} derivado a ${destino}.`,
+        ...opcionesAviso(ultimoEstado)
+      });
+    }, { once: true });
 
     document.dispatchEvent(new CustomEvent('sgd:derivacion', { detail: r }));
     if (alEmitir) alEmitir(r);
 
     seguirNotificacion(r.numeroProveido, r.notificacion, (n) => {
+      ultimoEstado = n;
       vaciar(zonaSello).append(selloNotificacion(n.estadoEntrega, n.intentos));
-      const final = n.estadoEntrega !== 'EN_PROCESO';
-      aviso201.actualizar({
-        tipo: n.estadoEntrega === 'FALLIDA_EN_COLA' ? 'aviso' : 'exito',
-        extra: lineaNotificacion(n.estadoEntrega),
-        duracion: final ? 10000 : 0
-      });
+      if (aviso201) aviso201.actualizar(opcionesAviso(n));
       document.dispatchEvent(new CustomEvent('sgd:notificacion', { detail: { numeroProveido: r.numeroProveido, ...n } }));
     }).catch(() => {
       /* el seguimiento es informativo: un error aquí no afecta la derivación ya registrada */

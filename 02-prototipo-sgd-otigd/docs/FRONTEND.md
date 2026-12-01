@@ -5,7 +5,28 @@ destinatario, más la consulta de expedientes y la bitácora). Consume exclusiva
 [`API_V2.md`](API_V2.md) y se sirve desde el propio Spring Boot: `mvn spring-boot:run` publica la interfaz completa en
 `http://localhost:8080` sin internet, sin CDN y sin Node.
 
-## Rediseño aprobado (rama `rediseno-frontend-otigd`)
+## Rediseño de interfaz (rama `ui/rediseno-premium-otigd`)
+
+Segunda iteración visual sobre la misma arquitectura (HTML, módulos ES y Tailwind 3.4.17 compilado; sin
+frameworks, sin CDN, sin cambios en la API ni en la lógica de negocio). La dirección es **sobriedad institucional**:
+tinta azul marino, papel blanco, líneas finas, un único acento lima para lo activo y movimiento breve
+(150–260 ms) que acompaña la tarea. Las metáforas vienen del trámite en papel.
+
+| Pantalla | Qué cambió |
+|---|---|
+| Inicio de sesión | Panel institucional con trama de guilloché (como el papel de seguridad), titular editorial, recorrido Mesa de Partes → Jefatura → Especialista con un pulso que viaja entre paradas, y cuentas de demostración como tarjetas con avatar. |
+| Marco | Lateral de altura completa con indicador lima animado, contador de no leídas en el menú, perfil con iniciales. Cabecera con migas de pan y contador de inactividad en forma de anillo que se vacía. |
+| Bandeja | Saludo con fecha y franja de indicadores (En bandeja, Por derivar, En trámite, Observados) que funcionan como filtros rápidos. Filas con señal de prioridad en el borde, plazo en lenguaje natural ("Vence mañana", "Venció hace 2 días"), entrada escalonada y atajo `/` para buscar. |
+| Detalle | Folio del expediente, título en serif, **ciclo de vida** Registrado → En trámite/Observado → Resuelto (refleja el estado real; ilustra el patrón State), datos en rejilla con iconos y la hoja de ruta como folios numerados. |
+| Derivación (CU03) | Pasos Datos → Revisión → Emitido, control segmentado persona/equipo, tarjetas de prioridad y **vista previa en vivo del proveído** en pantallas anchas. Al emitir, una marca de confirmación se dibuja y el sello de recepción se estampa cuando la notificación llega. |
+| Notificaciones y bitácora | Encabezados editoriales, avatares, punto de "nueva" con onda, salida animada al marcar como leída y filas escalonadas. |
+| Avisos | Icono en recuadro, línea de tiempo restante que se pausa con el puntero o el foco, y salida suave. Se ubican sobre el pie para no tapar controles. |
+
+Se mantienen todos los contratos anteriores: CSP (`script-src 'self'`, sin estilos en línea; las variables
+dinámicas como `--i` o el avance del anillo se asignan por CSSOM), `textContent` para todo dato, foco visible,
+`prefers-reduced-motion` y las pruebas FE01–FE03.
+
+## Rediseño anterior (rama `rediseno-frontend-otigd`)
 
 El cliente usa Manrope autoalojada (licencia OFL incluida), con Public Sans como respaldo y Source Serif 4 para el documento del proveído. Se mantiene HTML, módulos ES y Tailwind 3.4.17 compilado con `bash build-css.sh`; no requiere Node al ejecutar el prototipo.
 

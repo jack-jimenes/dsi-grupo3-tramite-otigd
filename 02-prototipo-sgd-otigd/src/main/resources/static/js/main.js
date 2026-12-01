@@ -6,7 +6,9 @@ import { api, configurarApi, sesionLocal, ErrorRed, mensajeDeError } from './api
 import {
   montarLogin, mostrarLogin, iniciarSesionUI, registrarActividad, expirarSesion
 } from './auth.js';
-import { $, hidratarIconos, mostrarBannerRed, ocultarBannerRed, vaciar, estadoVacio, aviso, el } from './ui.js';
+import {
+  $, hidratarIconos, mostrarBannerRed, ocultarBannerRed, vaciar, estadoVacio, aviso, el, icono, animarEntrada
+} from './ui.js';
 import { vistaExpedientes } from './expedientes.js';
 import { cargarCatalogo, olvidarCatalogo } from './etiquetas.js';
 import { vistaNotificaciones, actualizarCampana, limpiarCampana } from './notificaciones.js';
@@ -57,9 +59,7 @@ const enrutador = {
     }
     marcarNavegacion(ruta ? ruta.nav : null);
     $('#contenido').classList.toggle('vista-secundaria', ruta?.nav !== 'bandeja');
-    $('#ruta-actual').textContent = ruta?.nav === 'bitacora' ? 'Bitácora de auditoría'
-      : ruta?.nav === 'notificaciones' ? 'Mis notificaciones'
-      : parametros[0] ? `Bandeja / ${parametros[0]}` : 'Bandeja de expedientes';
+    pintarMigas(ruta, parametros);
     cerrarMenu();
     actualizarCampana();
     const contenedor = $('#contenido');
@@ -92,6 +92,7 @@ const enrutador = {
     }
 
     this.montada = ruta.vista;
+    animarEntrada(contenedor);
     try {
       await ruta.vista.montar(contenedor, { parametros, signal });
     } catch (error) {
@@ -119,6 +120,26 @@ function mostrarErrorVista(contenedor, error) {
   if (error && error.estado === 401) return;
   const titulo = error instanceof ErrorRed ? 'No se pudo cargar la información' : 'No se pudo cargar la pantalla';
   vaciar(contenedor).append(aviso('error', titulo, mensajeDeError(error)));
+}
+
+/** Migas de pan de la cabecera: "Trámite › Bandeja › EXP-2026-0001". */
+function pintarMigas(ruta, parametros) {
+  const destino = $('#ruta-actual');
+  const nav = ruta?.nav;
+  const titulo = nav === 'bitacora' ? 'Bitácora de auditoría'
+    : nav === 'notificaciones' ? 'Mis notificaciones'
+    : 'Bandeja de expedientes';
+  const icono_ = nav === 'bitacora' ? 'bitacora' : nav === 'notificaciones' ? 'campana' : 'bandeja';
+  const separador = () => el('span', { clase: 'miga-sep', texto: '/', attrs: { 'aria-hidden': 'true' } });
+  vaciar(destino).append(icono(icono_, 'h-4 w-4 shrink-0 text-tinta-3'));
+  if (nav === 'bandeja' && parametros[0]) {
+    destino.append(
+      el('a', { clase: 'hover:text-tinta', texto: 'Bandeja', attrs: { href: '#/bandeja' } }),
+      separador(),
+      el('strong', { clase: 'codigo', texto: parametros[0] }));
+  } else {
+    destino.append(el('strong', { texto: titulo }));
+  }
 }
 
 function marcarNavegacion(actual) {
@@ -187,6 +208,16 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && $('#app').classList.contains('menu-abierto')) {
     cerrarMenu();
     $('#btn-menu').focus();
+  }
+  // "/" enfoca la búsqueda de la bandeja, salvo que se esté escribiendo en un campo.
+  const escribiendo = ev.target.closest?.('input, textarea, select, [contenteditable="true"]');
+  if (ev.key === '/' && !escribiendo && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !document.querySelector('dialog[open]')) {
+    const buscar = $('#filtro-q');
+    if (buscar && buscar.getClientRects().length > 0) {
+      ev.preventDefault();
+      buscar.focus();
+      buscar.select();
+    }
   }
 });
 

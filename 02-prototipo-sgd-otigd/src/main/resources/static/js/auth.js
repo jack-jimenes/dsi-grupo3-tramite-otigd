@@ -4,7 +4,7 @@
  * El nombre y el rol mostrados salen siempre de GET /api/auth/session.
  */
 import { api, sesionLocal, ErrorApi, ErrorRed, mensajeDeError } from './api.js';
-import { $, el, icono, aviso, vaciar, abrirDialogo, formatoMinutos, toast, anunciar } from './ui.js';
+import { $, el, icono, aviso, vaciar, abrirDialogo, formatoMinutos, toast, anunciar, avatar, iniciales } from './ui.js';
 
 const CLAVE_DURACION = 'sgd-otigd.duracion';
 const DURACION_POR_DEFECTO = 15 * 60;
@@ -190,28 +190,36 @@ function mensajeLogin(mensaje) {
 
 function pintarUsuariosDemo(usuario, clave, boton) {
   const lista = $('#lista-usuarios-demo');
+  const botones = [];
   USUARIOS_DEMO.forEach((d, indice) => {
     const destino = indice < 2 ? lista : $('#lista-usuarios-demo-extra');
-    destino.append(el('li', { clase: 'flex items-center justify-between gap-3 py-2' },
-      el('div', { clase: 'min-w-0' },
-        el('p', { clase: 'codigo text-sm font-semibold text-tinta', texto: d.usuario }),
-        el('p', { clase: 'text-xs text-tinta-2' }, d.rol, ' · clave ', el('span', { clase: 'codigo', texto: d.clave }))
-      ),
-      el('button', {
-        clase: 'btn btn-secundario btn-sm',
-        texto: 'Usar',
-        attrs: { type: 'button', 'aria-label': `Usar el usuario ${d.usuario}` },
-        on: {
-          click: () => {
-            usuario.value = d.usuario;
-            clave.value = d.clave;
-            usuario.dispatchEvent(new Event('input'));
-            limpiarErrorCampo(clave);
-            boton.focus();
-          }
+    const cuenta = el('button', {
+      clase: 'cuenta-demo',
+      attrs: { type: 'button', 'aria-label': `Usar el usuario ${d.usuario}`, 'aria-pressed': 'false' },
+      on: {
+        click: () => {
+          usuario.value = d.usuario;
+          clave.value = d.clave;
+          usuario.dispatchEvent(new Event('input'));
+          limpiarErrorCampo(clave);
+          botones.forEach((b) => b.setAttribute('aria-pressed', String(b === cuenta)));
+          boton.focus();
         }
-      })
-    ));
+      }
+    },
+      avatar(d.rol),
+      el('span', { clase: 'min-w-0' },
+        el('span', { clase: 'codigo block text-sm font-bold text-tinta', texto: d.usuario }),
+        el('span', { clase: 'block text-xs text-tinta-2' }, d.rol, ' · clave ', el('span', { clase: 'codigo', texto: d.clave }))),
+      icono('flecha-der', 'h-4 w-4 shrink-0'));
+    botones.push(cuenta);
+    destino.append(el('li', {}, cuenta));
+  });
+  // Si el usuario edita los campos a mano, ninguna cuenta queda marcada.
+  usuario.addEventListener('input', () => {
+    botones.forEach((b) => {
+      if (b.getAttribute('aria-label') !== `Usar el usuario ${usuario.value.trim()}`) b.setAttribute('aria-pressed', 'false');
+    });
   });
 }
 
@@ -237,16 +245,20 @@ export function limpiarErrorCampo(campo) {
 }
 
 /** Estado "trabajando" de un botón de envío, sin cambiar su ancho bruscamente. */
+const contenidoOriginal = new WeakMap();
+
 export function ocupado(boton, activo, textoOcupado = 'Procesando…') {
   if (activo) {
-    boton.dataset.textoOriginal = boton.textContent;
+    if (!contenidoOriginal.has(boton)) contenidoOriginal.set(boton, [...boton.childNodes]);
     boton.disabled = true;
     boton.setAttribute('aria-busy', 'true');
-    boton.textContent = textoOcupado;
+    boton.replaceChildren(el('span', { clase: 'giro', attrs: { 'aria-hidden': 'true' } }), textoOcupado);
   } else {
     boton.disabled = false;
     boton.removeAttribute('aria-busy');
-    if (boton.dataset.textoOriginal) boton.textContent = boton.dataset.textoOriginal;
+    const original = contenidoOriginal.get(boton);
+    if (original) boton.replaceChildren(...original);
+    contenidoOriginal.delete(boton);
   }
 }
 
@@ -261,6 +273,7 @@ export function iniciarSesionUI(sesion, { alSalir }) {
   estado.expiraEn = Date.now() + (Number.isFinite(restante) && restante > 0 ? restante : estado.duracion) * 1000;
 
   $('#usuario-nombre').textContent = nombreVisible(sesion.nombreCompleto);
+  $('#usuario-avatar').textContent = iniciales(sesion.nombreCompleto);
   $('#usuario-nombre').title = sesion.nombreCompleto;
   $('#usuario-rol').textContent = ROLES[sesion.rol] || sesion.rol;
   $('#nav-bitacora').hidden = sesion.rol !== 'JEFATURA_OTIGD';
@@ -330,6 +343,9 @@ function actualizarReloj() {
   }
   const texto = formatoMinutos(restante);
   $('#reloj-texto').textContent = texto;
+  // El anillo se vacía con el tiempo restante (CSSOM: compatible con la CSP).
+  const fraccion = Math.max(0, Math.min(1, restante / estado.duracion));
+  $('#reloj-avance')?.style.setProperty('stroke-dashoffset', String(69.12 * (1 - fraccion)));
   $('#reloj-sesion').setAttribute('aria-label', `Tiempo de sesión restante por inactividad: ${texto} minutos`);
   $('#reloj-sesion').classList.toggle('reloj-alerta', restante <= AVISO_SEGUNDOS);
 

@@ -7,7 +7,8 @@
  */
 import { api, ErrorApi, mensajeDeError } from './api.js';
 import {
-  $, el, icono, vaciar, aviso, toast, esqueleto, cargando, estadoVacio, formatoFecha, formatoFechaHora, plural
+  $, el, icono, vaciar, aviso, toast, esqueleto, cargando, estadoVacio, formatoFecha, formatoFechaHora, plural,
+  avatar, escalonar
 } from './ui.js';
 import { textoPrioridad, textoDias, textoLegible, cargarCatalogo } from './etiquetas.js';
 
@@ -32,8 +33,17 @@ export async function actualizarCampana() {
   }
 
   function pintarCampana(n) {
-    contador.hidden = n === 0;
-    contador.textContent = n > 99 ? '99+' : String(n);
+    const texto = n > 99 ? '99+' : String(n);
+    // La insignia solo se vuelve a animar cuando cambia la cifra.
+    if (contador.textContent !== texto || contador.hidden !== (n === 0)) {
+      contador.hidden = n === 0;
+      contador.textContent = texto;
+    }
+    const enNav = $('#nav-contador');
+    if (enNav) {
+      enNav.hidden = n === 0;
+      enNav.textContent = texto;
+    }
     enlace.setAttribute('aria-label', n === 0 ? 'Mis notificaciones, ninguna sin leer' : `Mis notificaciones, ${plural(n, 'sin leer', 'sin leer')}`);
   }
 }
@@ -41,6 +51,8 @@ export async function actualizarCampana() {
 export function limpiarCampana() {
   const contador = $('#campana-contador');
   if (contador) contador.hidden = true;
+  const enNav = $('#nav-contador');
+  if (enNav) enNav.hidden = true;
 }
 
 /* ================================================================= vista */
@@ -52,16 +64,17 @@ export const vistaNotificaciones = {
     document.title = 'Mis notificaciones · Trámite Documentario OTIGD';
     const lista = el('div', { attrs: { id: 'lista-notificaciones' } });
     const resumen = el('p', { clase: 'text-sm text-tinta-2', attrs: { 'aria-live': 'polite' } });
-    const filtros = el('div', { clase: 'flex gap-2', attrs: { role: 'group', 'aria-label': 'Mostrar' } },
+    const filtros = el('div', { clase: 'filtro-grupo', attrs: { role: 'group', 'aria-label': 'Mostrar' } },
       botonFiltro('NO_LEIDAS', 'Sin leer'),
       botonFiltro('TODAS', 'Todas'));
 
     contenedor.append(
       el('div', { clase: 'mx-auto max-w-3xl' },
-        el('div', { clase: 'mb-4 flex flex-wrap items-end justify-between gap-3' },
+        el('div', { clase: 'vista-encabezado' },
           el('div', {},
-            el('h1', { clase: 'text-2xl font-semibold', texto: 'Mis notificaciones' }),
-            el('p', { clase: 'mt-1 text-sm text-tinta-2', texto: 'Avisos de derivación dirigidos a usted o a su equipo.' })),
+            el('p', { clase: 'saludo-fecha', texto: 'Comunicaciones' }),
+            el('h1', { clase: 'mt-1', texto: 'Mis notificaciones' }),
+            el('p', { clase: 'mt-1.5 text-sm text-tinta-2', texto: 'Avisos de derivación dirigidos a usted o a su equipo.' })),
           filtros),
         el('div', { clase: 'mb-3' }, resumen),
         lista));
@@ -141,7 +154,7 @@ function pintar(notificaciones) {
     return;
   }
 
-  n.lista.append(el('ul', { clase: 'space-y-3' }, ...notificaciones.map(tarjeta)));
+  n.lista.append(el('ul', { clase: 'space-y-3' }, ...notificaciones.map((x, i) => escalonar(tarjeta(x), i))));
 }
 
 function tarjeta(x) {
@@ -149,21 +162,23 @@ function tarjeta(x) {
     clase: 'btn btn-secundario btn-sm', attrs: { type: 'button' }
   }, icono('check', 'h-4 w-4'), 'Marcar como leída');
   const item = el('li', { clase: x.leido ? 'tarjeta notificacion' : 'tarjeta notificacion notificacion-nueva' },
-    el('div', { clase: 'flex flex-wrap items-start justify-between gap-x-4 gap-y-2 p-5' },
-      el('div', { clase: 'min-w-0 flex-1' },
-        el('p', { clase: 'flex flex-wrap items-center gap-2 text-xs text-tinta-2' },
-          x.leido ? null : el('span', { clase: 'insignia insignia-info' }, icono('campana', 'h-3.5 w-3.5'), 'Nueva'),
-          el('time', { texto: formatoFechaHora(x.fechaEmision), attrs: { datetime: x.fechaEmision } }),
+    el('div', { clase: 'flex flex-wrap items-start justify-between gap-x-4 gap-y-3 p-5' },
+      el('div', { clase: 'flex min-w-0 flex-1 gap-4' },
+        avatar(x.origen),
+        el('div', { clase: 'min-w-0 flex-1' },
+        el('p', { clase: 'flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-tinta-2' },
+          el('span', { clase: 'text-sm font-bold text-tinta', texto: x.origen }),
+          x.leido ? null : el('span', { clase: 'inline-flex items-center gap-1.5 font-semibold text-azul-700' }, el('span', { clase: 'punto-nuevo', attrs: { 'aria-hidden': 'true' } }), 'Nueva'),
           el('span', { attrs: { 'aria-hidden': 'true' }, texto: '·' }),
-          el('span', { texto: `De ${x.origen}` })),
-        el('p', { clase: 'mt-2 text-sm text-tinta' },
+          el('time', { texto: formatoFechaHora(x.fechaEmision), attrs: { datetime: x.fechaEmision } })),
+        el('p', { clase: 'mt-1.5 text-sm leading-6 text-tinta' },
           el('a', { clase: 'enlace codigo', texto: x.idExpediente, attrs: { href: `#/expedientes/${encodeURIComponent(x.idExpediente)}` } }),
           ' — ', textoLegible(x.mensaje)),
         el('dl', { clase: 'mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-tinta-2' },
           parDato('Para', x.destino),
           parDato('Prioridad', textoPrioridad(x.prioridad)),
           parDato('Plazo', `${textoDias(x.plazoDias)} · vence ${formatoFecha(x.fechaVencimiento)}`),
-          x.estadoEntrega === 'FALLIDA_EN_COLA' ? parDato('Entrega', 'En cola de reintento') : null)),
+          x.estadoEntrega === 'FALLIDA_EN_COLA' ? parDato('Entrega', 'En cola de reintento') : null))),
       marcar));
 
   if (marcar) {
@@ -173,7 +188,10 @@ function tarjeta(x) {
         await api.marcarLeida(x.id);
         x.leido = true;
         if (estado.filtro === 'NO_LEIDAS') {
+          item.classList.add('notificacion-saliendo');
+          await new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320));
           item.remove();
+          if (!estado.nodos) return;
           const quedan = estado.nodos.lista.querySelectorAll('li').length;
           if (quedan === 0) pintar([]);
           else estado.nodos.resumen.textContent = plural(quedan, 'notificación sin leer', 'notificaciones sin leer');

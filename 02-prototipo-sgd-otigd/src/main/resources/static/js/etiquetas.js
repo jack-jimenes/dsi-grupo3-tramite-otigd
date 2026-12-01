@@ -140,6 +140,25 @@ export function textoVencimiento(fecha, indicador) {
   return `Vence el ${formatoFecha(fecha)}`;
 }
 
+/**
+ * Plazo en lenguaje natural para la bandeja: "Vence hoy", "Vence mañana", "Vence en 3 días",
+ * "Venció hace 2 días". Cuenta días calendario en hora de Lima; null si no hay plazo vigente.
+ * Devuelve { texto, clase } con nombres de clase literales.
+ */
+export function plazoRelativo(fecha, indicador) {
+  if (!fecha || !indicador || indicador === 'SIN_PLAZO') return null;
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+  const dias = Math.round((Date.parse(`${fecha}T00:00:00Z`) - Date.parse(`${hoy}T00:00:00Z`)) / 86400000);
+  if (Number.isNaN(dias)) return null;
+  if (indicador === 'VENCIDO' || dias < 0) {
+    const n = Math.abs(dias);
+    return { texto: n <= 0 ? 'Vencido' : `Venció hace ${n} ${n === 1 ? 'día' : 'días'}`, clase: 'plazo-texto-vencido', icono: 'alerta' };
+  }
+  if (indicador === 'VENCE_HOY' || dias === 0) return { texto: 'Vence hoy', clase: 'plazo-texto-hoy', icono: 'reloj' };
+  if (dias === 1) return { texto: 'Vence mañana', clase: 'plazo-texto-en', icono: 'calendario' };
+  return { texto: `Vence en ${dias} días`, clase: 'plazo-texto-en', icono: 'calendario' };
+}
+
 export function textoDias(n) {
   const d = Number(n);
   if (d === 0) return 'En el día';
