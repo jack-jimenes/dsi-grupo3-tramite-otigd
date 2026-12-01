@@ -29,7 +29,7 @@ El presente informe consolida el análisis, diseño, construcción y verificaci�
 
 Para resolver esta brecha se especificaron 11 requisitos funcionales (RF01–RF11), 11 requisitos no funcionales clasificados según ISO/IEC 25010:2011 (RNF01–RNF11), 11 casos de uso (CU01–CU11), un modelo de dominio depurado y una arquitectura 4+1 (Kruchten, 1995) documentada conforme a ISO/IEC/IEEE 42010:2011 en capas con orientación a servicios internos. El diseño incorpora tres patrones GoF trazados a principios GRASP y SOLID: State (ciclo de vida del expediente), Strategy (reglas y plazos hábiles por prioridad o tipo) y Observer (notificación asíncrona y bitácora inmutable).
 
-La arquitectura se validó mediante un prototipo vertical ejecutable end-to-end del caso de uso crítico CU03: Derivar expediente (con soporte de CU04 y CU11) implementado en Java 17 / Spring Boot 3.4, JPA (H2/PostgreSQL 15) y cliente web ligero HTML5/JS/Tailwind, manteniendo las plataformas del Estado (PIDE, MESA DIGITAL PERÚ, CASILLA ÚNICA PERÚ y SGD PERÚ) como stubs simulados. La suite de verificación (14 pruebas de Caja Negra y 13 de Caja Blanca medidas con JaCoCo 0.8.13) alcanzó 27/27 casos aprobados y 84.76 % de cobertura total de instrucciones tras corregir dos defectos reales en la bitácora de auditoría (rollback transaccional y pérdida del registro cuando la bandeja fallaba en todos los reintentos).
+La arquitectura se validó mediante un prototipo vertical ejecutable end-to-end del caso de uso crítico CU03: Derivar expediente (con soporte de CU04 y CU11) implementado en Java 17 / Spring Boot 3.4, JPA (H2/PostgreSQL 15) y cliente web ligero HTML5/JS/Tailwind, manteniendo las plataformas del Estado (PIDE, MESA DIGITAL PERÚ, CASILLA ÚNICA PERÚ y SGD PERÚ) como stubs simulados. La suite de verificación (14 pruebas de Caja Negra, 13 de Caja Blanca y 58 complementarias de seguridad, concurrencia, rendimiento y contrato REST, medidas con JaCoCo 0.8.13) alcanzó 85/85 casos aprobados y 95.72 % de cobertura total de instrucciones tras corregir tres defectos reales: el rollback transaccional de la bitácora, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas.
 
 2. Introducción
 
@@ -118,7 +118,7 @@ Requisitos funcionales y no funcionales del sistema (ISO/IEC 25010:2011)
 | RF11 | Permitir resolver un expediente registrando resultado y cambiando estado a «Resuelto». | Adecuación funcional | Must Have |
 | RNF01 | Autenticar usuarios, aplicar control RBAC y cerrar sesiones inactivas tras 15 minutos. | Seguridad (autenticidad/confidencialidad) | Must Have |
 | RNF02 | Registrar de forma inalterable en bitácora el 100 % de transacciones e intentos denegados. | Seguridad (responsabilidad) | Must Have |
-| RNF03 | Cifrar comunicaciones en tránsito (TLS 1.3) y verificar integridad de adjuntos (SHA-256). | Seguridad (integridad) | Must Have |
+| RNF03 | Cifrar comunicaciones en tránsito (TLS 1.3, en el despliegue) y verificar integridad de adjuntos (SHA-256). | Seguridad (integridad) | Must Have |
 | RNF04 | Garantizar disponibilidad operativa mínima del 99.5 % en horario administrativo. | Fiabilidad (disponibilidad) | Must Have |
 | RNF05 | Restablecer operatividad en máx. 2 h con respaldos periódicos nocturnos. | Fiabilidad (recuperabilidad) | Should Have |
 | RNF06 | Completar derivación y despacho de notificación en tiempo ≤ 3 segundos. | Eficiencia de desempeño | Should Have |
@@ -232,9 +232,9 @@ Sustentación de tácticas arquitectónicas SEI/ADD por requisito no funcional
 | --- | --- | --- | --- |
 | RNF01 Seguridad | Autenticar y autorizar actores | RBAC por rol + expiración por inactividad a los 15 min en AuthService. | Lógica / Desarrollo |
 | RNF02 Auditoría | Mantener pista de auditoría | Bitácora append-only con propagación REQUIRES_NEW independiente de rollbacks. | Lógica / Física |
-| RNF03 Integridad | Cifrar datos en tránsito | Canal HTTPS TLS 1.3 (puerto 443) y hash SHA-256 en adjuntos. | Física |
+| RNF03 Integridad | Cifrar datos en tránsito y verificar integridad | Diseñado para desplegarse tras un proxy inverso con TLS 1.3 (puerto 443); el cifrado en tránsito queda fuera del alcance del prototipo, que sirve HTTP en 8080. Hash SHA-256 de adjuntos calculado y verificado con MessageDigest. | Física / Lógica |
 | RNF04–05 Fiabilidad | Aislamiento y respaldos | Contenedor Docker separado de PostgreSQL 15 + respaldos nocturnos .pgdump. | Física |
-| RNF06–08 Desempeño | Asincronía y Thread Pool | Publicación de evento hacia ThreadPoolExecutor (10–50 hilos) + cola de reintentos. | Procesos / Lógica |
+| RNF06–08 Desempeño | Asincronía, Thread Pool y control de concurrencia | Notificación despachada después del commit hacia ThreadPoolExecutor (10–50 hilos, CallerRunsPolicy) con reintentos y backoff; número de proveído con contador bloqueado (PESSIMISTIC_WRITE) y bloqueo optimista (@Version, HTTP 409). | Procesos / Lógica |
 | RNF09 Usabilidad | Validar entradas temprano | Validación reactiva en cliente web + Bean Validation en controlador REST. | Lógica |
 | RNF10 Interop. | Interfaz estable / Stubs | Puerto IPlataformaEstadoStub para PIDE, Mesa Digital, Casilla Única y SGD Perú. | Desarrollo / Física |
 | RNF11 Mantenib. | Restringir dependencias (DIP) | Puertos en dominio/puertos/ implementados por infraestructura/. | Lógica / Desarrollo |
@@ -367,7 +367,7 @@ Nota. Elaboración propia. Notación UML 2.5.1 (OMG, 2017).
 
 5.1 Arquitectura Web Seleccionada
 
-Se adoptó una arquitectura web de cliente ligero (HTML5, JavaScript y Tailwind CSS) sobre servidor MVC/API REST en Spring Boot 3.4 con servicios asíncronos internos (Figura 19). Esta elección satisface RNF01/RNF02 (autoridad de seguridad RBAC y bitácora en servidor), RNF06 (despacho asíncrono < 3 s), RNF08 (pool de hasta 50 hilos concurrentes) y RNF09 (validación reactiva en interfaz).
+Se adoptó una arquitectura web de cliente ligero (HTML5, JavaScript y Tailwind CSS) sobre servidor MVC/API REST en Spring Boot 3.4 con servicios asíncronos internos (Figura 19). Esta elección satisface RNF01/RNF02 (autoridad de seguridad RBAC y bitácora en servidor), RNF06 (despacho asíncrono; medido en ≤ 1,5 s de punta a punta con 50 usuarios simultáneos), RNF08 (pool de hasta 50 hilos y control de concurrencia que garantiza números de proveído únicos y responde 409 ante escrituras simultáneas) y RNF09 (validación reactiva en interfaz).
 
 Figura 19
 
@@ -377,7 +377,11 @@ Nota. Elaboración propia a partir de ISO/IEC 25010:2011 y Bass et al. (2021).
 
 5.2 Alcance del Prototipo Implementado y Trazabilidad 1:1
 
-El prototipo implementa exclusivamente el vertical slice de CU03: Derivar expediente (junto con CU04 y CU11) utilizando Java 17, Spring Boot 3.4.5, Spring Data JPA (perfil H2 por defecto y Docker Compose con PostgreSQL 15) y pruebas JUnit 5 + JaCoCo 0.8.13. La Tabla 9 acredita la correspondencia 1:1 entre los elementos del diseño y los archivos reales del repositorio.
+El prototipo implementa exclusivamente el vertical slice de CU03: Derivar expediente (junto con CU04 y CU11) utilizando Java 17, Spring Boot 3.4.5, Spring Data JPA (perfil H2 por defecto y Docker Compose con PostgreSQL 15) y pruebas JUnit 5 + JaCoCo 0.8.13. La Tabla 9 acredita la correspondencia 1:1 entre los elementos del diseño y los archivos reales del repositorio. El prototipo no implementa TLS: está diseñado para desplegarse detrás de un proxy inverso que termine TLS 1.3, lo que queda fuera de su alcance. La integridad de los adjuntos sí se verifica: cada adjunto guarda su hash SHA-256 y el sistema lo recalcula sobre el contenido al consultarlo.
+
+Los plazos se cuentan en días hábiles: el calendario laboral excluye sábados, domingos y los feriados nacionales configurados para 2026 y 2027. Por ejemplo, un proveído URGENTE emitido el lunes 7 de diciembre de 2026 vence el jueves 10, porque el 8 y el 9 de diciembre son feriados.
+
+La imagen Docker se construye en dos etapas (compilación con Maven y ejecución con JRE 17 sin privilegios de administrador), expone solo /actuator/health para la verificación de salud y lee las credenciales de PostgreSQL desde variables de entorno. Un flujo de integración continua en GitHub Actions ejecuta mvn verify con Java 17 en cada pull request y publica el reporte de JaCoCo.
 
 Tabla 9
 
@@ -393,12 +397,19 @@ Trazabilidad 1:1 entre clases de diseño y código fuente del prototipo
 | ISujetoDerivacion + Publicador + IObservadorDerivacion | dominio/eventos/*.java | Patrón Observer (RF09, RNF02) |
 | IExpedienteRepository, IBitacora, INotificador, IPlataformaEstadoStub | dominio/puertos/*.java | Puertos DIP (RNF11) |
 | ExpedienteRepositoryImpl, BitacoraAuditoria, NotificadorAsincrono, Stubs | infraestructura/**/*.java | Adaptadores JPA, Auditoría, Cola 3x y Stubs |
+| InterceptorSesion | presentacion/InterceptorSesion.java | Sesión obligatoria en /api/** (CU11, RNF01) |
+| GlobalExceptionHandler, DerivacionResponseDTO | presentacion/GlobalExceptionHandler.java, DerivacionResponseDTO.java | Errores ProblemDetail (RFC 9457) y respuesta 201 con trazabilidad |
+| UsuarioBloqueadoException, ExpedienteModificadoException | aplicacion/UsuarioBloqueadoException.java, ExpedienteModificadoException.java | Bloqueo por intentos (423) y conflicto de versión (409) |
+| CalendarioLaboral | dominio/reglas/CalendarioLaboral.java | Días hábiles con feriados (RF06) |
+| IndicadorVencimiento | dominio/modelo/IndicadorVencimiento.java | Semáforo de plazo de la bandeja |
+| Pagina, ResumenExpediente | dominio/puertos/Pagina.java, ResumenExpediente.java | Consultas paginadas y proyección de la lista (RNF07) |
+| ContadorProveidoEntity, ContadorProveidoJpaRepository | infraestructura/persistencia/ContadorProveido*.java | Numeración atómica del proveído (RNF08) |
 
 Nota. Elaboración propia. Repositorio: https://github.com/jack-jimenes/dsi-grupo3-tramite-otigd.
 
 5.3 Evidencia de Implementación
 
-El código fuente completo, los scripts Docker y los 17 diagramas se encuentran publicados en el repositorio público https://github.com/jack-jimenes/dsi-grupo3-tramite-otigd (carpeta 02-prototipo-sgd-otigd/). Las Figuras 20, 21 y 22 muestran la interfaz operativa al inicio, tras una derivación exitosa y durante la simulación del flujo de excepción 7a.
+El código fuente completo, los scripts Docker y los 18 diagramas (17 en SVG y PNG, y el grafo de flujo de la Figura 18 en PNG) se encuentran publicados en el repositorio público https://github.com/jack-jimenes/dsi-grupo3-tramite-otigd (carpeta 02-prototipo-sgd-otigd/). Las Figuras 20, 21 y 22 muestran la interfaz operativa al inicio, tras una derivación exitosa y durante la simulación del flujo de excepción 7a.
 
 Figura 20
 
@@ -432,12 +443,12 @@ Casos de prueba de Caja Negra (CN01–CN14)
 
 | ID | Entrada / Escenario | Resultado esperado | Resultado obtenido | Estado |
 | --- | --- | --- | --- | --- |
-| CN01 | EXP-2026-0001 (Registrado), USUARIO esp.sistemas, NORMAL, plazo=2 | HTTP 200, En trámite, notif ENTREGADA | HTTP 200, notif ENTREGADA, bitácora OK | Pasó |
-| CN02 | EXP-2026-0003 (Seguridad), EQUIPO INFRA_SEG (3a), URGENTE, plazo=1 | HTTP 200, ReglaPorTipo, bandeja INFRA_SEG | HTTP 200, bandeja INFRA_SEG (1 notif) | Pasó |
-| CN03 | EXP-2026-0001, MUY_URGENTE, plazo=0 (límite inferior) | HTTP 200, plazoAsignadoDias=0 | HTTP 200, plazoAsignadoDias=0 | Pasó |
-| CN04 | EXP-2026-0001, NORMAL, plazo=1 (flujo alterno 4a) | HTTP 200, plazoAsignadoDias=1 | HTTP 200, plazoAsignadoDias=1 | Pasó |
-| CN05 | EXP-2026-0001, NORMAL, plazo=3 (límite sup. inválido > 2) | HTTP 400 REGLA_DERIVACION | HTTP 400 REGLA_DERIVACION | Pasó |
-| CN06 | EXP-2026-0001, NORMAL, plazo=-1 (límite negativo) | HTTP 400 REGLA_DERIVACION | HTTP 400 REGLA_DERIVACION | Pasó |
+| CN01 | EXP-2026-0001 (Registrado), USUARIO esp.sistemas, NORMAL, plazo=2 | HTTP 201, En trámite, notif ENTREGADA, bitácora DERIVACION_EXITOSA | HTTP 201, notif ENTREGADA, bitácora DERIVACION_EXITOSA | Pasó |
+| CN02 | EXP-2026-0003 (Seguridad), EQUIPO INFRA_SEG (3a), URGENTE, plazo=1 | HTTP 201, ReglaPorTipo, bandeja INFRA_SEG | HTTP 201, bandeja INFRA_SEG (1 notif) | Pasó |
+| CN03 | EXP-2026-0001, MUY_URGENTE, plazo=0 (límite inferior) | HTTP 201, plazoAsignadoDias=0 | HTTP 201, plazoAsignadoDias=0 | Pasó |
+| CN04 | EXP-2026-0001, NORMAL, plazo=1 (flujo alterno 4a) | HTTP 201, plazoAsignadoDias=1 | HTTP 201, plazoAsignadoDias=1 | Pasó |
+| CN05 | EXP-2026-0001, NORMAL, plazo=3 (límite sup. inválido > 2) | HTTP 400 VALIDACION_CAMPOS | HTTP 400 VALIDACION_CAMPOS | Pasó |
+| CN06 | EXP-2026-0001, NORMAL, plazo=-1 (límite negativo) | HTTP 400 VALIDACION_CAMPOS | HTTP 400 VALIDACION_CAMPOS | Pasó |
 | CN07 | EXP-2026-0001, MUY_URGENTE, plazo=1 (> máx. 0) | HTTP 400 REGLA_DERIVACION | HTTP 400 REGLA_DERIVACION | Pasó |
 | CN08 | EXP-2026-0002, destino igual al responsable esp.sistemas (5a) | HTTP 400 REGLA_DERIVACION | HTTP 400 REGLA_DERIVACION | Pasó |
 | CN09 | EXP-2026-0004 (Observado, exc. 1b) | HTTP 409 ESTADO_INVALIDO | HTTP 409 ESTADO_INVALIDO | Pasó |
@@ -445,13 +456,13 @@ Casos de prueba de Caja Negra (CN01–CN14)
 | CN11 | Actor unidad.solicitante sin permiso (exc. 2a RNF01) | HTTP 403 + bitácora ACCESO_DENEGADO | HTTP 403 + registro persistido | Pasó |
 | CN12 | Expediente inexistente EXP-9999-0000 (exc. 1a) | HTTP 404 EXPEDIENTE_NO_ENCONTRADO | HTTP 404 EXPEDIENTE_NO_ENCONTRADO | Pasó |
 | CN13 | Indicaciones vacías "" (exc. 4c RNF09) | HTTP 400 VALIDACION_CAMPOS | HTTP 400 VALIDACION_CAMPOS | Pasó |
-| CN14 | Notificador con fallo simulado (exc. 7a) | HTTP 200, derivación conservada, 3 reintentos | HTTP 200, FALLIDA_EN_COLA (3 int.) | Pasó |
+| CN14 | Notificador con fallo simulado (exc. 7a) | HTTP 201, derivación conservada, 3 reintentos | HTTP 201, FALLIDA_EN_COLA (3 int.) | Pasó |
 
 Nota. Elaboración propia. Suite CajaNegraDerivacionTest ejecutada sobre Spring Boot Test.
 
 6.3 Casos de Prueba — Caja Blanca
 
-Los casos CB01–CB13 cubren las ramas de decisión en las cuatro clases de State, las estrategias ReglaPorPrioridad/ReglaPorTipo (incluyendo salto de fin de semana), la expiración determinística de sesión a los 15 minutos, el rollback ante fallo de persistencia (6a) y el bucle de reintentos de NotificadorAsincrono (Tabla 11 y Figura 23). CB11–CB13 completan los seis caminos base de NotificadorAsincrono.procesarConReintentos(), cuyo grafo de flujo tiene V(G) = 14 − 10 + 2 = 6.
+Los casos CB01–CB13 cubren las ramas de decisión en las cuatro clases de State, las estrategias ReglaPorPrioridad/ReglaPorTipo (incluyendo salto de fin de semana; el salto de feriados nacionales se verifica en CAL01–CAL05), la expiración determinística de sesión a los 15 minutos, el rollback ante fallo de persistencia (6a) y el bucle de reintentos de NotificadorAsincrono (Tabla 11 y Figura 23). CB11–CB13 completan los seis caminos base de NotificadorAsincrono.procesarConReintentos(), cuyo grafo de flujo tiene V(G) = 14 − 10 + 2 = 6.
 
 // Fragmento CB05 (DerivacionService.derivarExpediente — garantía mínima 6a):Expediente guardado = repositorio.guardar(expediente);publicadorEventos.notificarObservadores(new EventoExpedienteDerivado(guardado, derivacion, actor, ip, ahora));// Si repositorio.guardar(...) lanza excepción, Spring revierte la BD y notificarObservadores nunca se invoca.
 
@@ -463,7 +474,7 @@ Casos de prueba de Caja Blanca (CB01–CB13)
 | --- | --- | --- | --- |
 | CB01 | EstadoRegistrado / EnTramite / Observado / Resuelto | Transiciones permitidas y excepciones State | Pasó |
 | CB02 | Motivos vacíos y FabricaEstadoExpediente | Ramas nulas, vacías y códigos inválidos | Pasó |
-| CB03 | ReglaPorPrioridad / ReglaPorTipo | Selección, tope Seguridad TI y días hábiles sin sáb/dom | Pasó |
+| CB03 | ReglaPorPrioridad / ReglaPorTipo | Selección, tope Seguridad TI y días hábiles sin sáb/dom (feriados en CAL01–CAL05) | Pasó |
 | CB04 | IReglaDerivacion.validarComun | Proveído nulo, destino vacío, trámite vacío, sin conformidad | Pasó |
 | CB05 | DerivacionService (exc. 6a) | Fallo en repositorio.guardar() no invoca Observer | Pasó |
 | CB06 | AuthService.validarSesion | Cierre automático al superar 15 min de inactividad | Pasó |
@@ -477,17 +488,42 @@ Casos de prueba de Caja Blanca (CB01–CB13)
 
 Nota. Elaboración propia. Suites CajaBlancaCoberturaTest (CB01–CB10) y CajaBlancaCaminosBaseTest (CB11–CB13).
 
+Tabla 12
+
+Pruebas complementarias de seguridad, concurrencia, rendimiento y contrato REST
+
+| Suite | Pruebas | Qué verifica |
+| --- | --- | --- |
+| SeguridadApiV2Test (SEG01–SEG16) | 16 | 401 sin sesión, bloqueo 423 tras 5 intentos, RBAC de bitácora, 409 por versión, DTOs, cabeceras de seguridad, errores ProblemDetail, actuator |
+| ConcurrenciaDerivacionTest | 2 | 50 derivaciones simultáneas con proveídos únicos; dos usuarios sobre el mismo expediente: uno gana y otro recibe 409 |
+| RendimientoDerivacionTest (REN01–REN02) | 2 | RNF06 ≤ 3 s sin carga y con 50 usuarios simultáneos |
+| DerivacionContratoTest (DER01–DER06) | 6 | 201 + Location + trazabilidad, polling de la notificación, validación del proveído |
+| ExpedientesConsultaTest (EXP01–EXP07) | 7 | Lista paginada, filtros, indicador de vencimiento, derivable, sin N+1 |
+| NotificacionesMiasTest (MIA01–MIA03) | 3 | Bandeja del usuario y del equipo, marcado de leída, 403 a notificaciones ajenas |
+| NotificacionesResilienciaTest (NOT01–NOT06) | 6 | Backoff exponencial, reproceso acotado de la cola, pool con CallerRunsPolicy |
+| ResilienciaDerivacionTest (RES01–RES03) | 3 | Aislamiento de fallos entre observadores y auditoría de fallos |
+| CalendarioLaboralTest (CAL01–CAL05) | 5 | Días hábiles con feriados |
+| DocumentacionApiTest (DOC01–DOC02) | 2 | OpenAPI solo en el perfil dev |
+| MensajesUsuarioTest (MSG01–MSG03) | 3 | Mensajes de error, historial y bitácora sin referencias a requisitos ni clases de diseño |
+| FrontendEstaticoTest (FE01–FE03) | 3 | El cliente web se sirve completo, sin recursos externos ni HTML, scripts o estilos en línea |
+
+Nota. Elaboración propia. 58 pruebas complementarias que, junto con CN01–CN14 y CB01–CB13, suman 85 pruebas ejecutadas con mvn -B clean verify en Java 17.
+
 Figura 23
 
 Evidencia de cobertura real de código medida con JaCoCo 0.8.13
 
-Nota. Elaboración propia. Cobertura total: 84.76 % instrucciones (4187/4940), 87.84 % líneas (1069/1217) y 65.94 % ramas (151/229).
+Nota. Elaboración propia. Cobertura total: 95.72 % instrucciones (7763/8110), 96.17 % líneas (1658/1724) y 72.97 % ramas (324/444), con 85 pruebas.
 
 6.4 Resultados y Defectos Encontrados
 
 De los 24 casos ejecutados (14 de Caja Negra y 10 de Caja Blanca), la ejecución inicial registró 23 aprobados y 1 fallo en CN11: el registro ACCESO_DENEGADO de AuthService.autorizar() se revertía por efecto del @Transactional de DerivacionService al lanzarse AccesoDenegadoException. Al anotar BitacoraAuditoria.registrar() con @Transactional(propagation = Propagation.REQUIRES_NEW), se garantizó la persistencia inalterable de la auditoría (RNF02) y la suite completa alcanzó 24/24 casos aprobados sin omisiones.
 
-Posteriormente, al completar los caminos base de NotificadorAsincrono.procesarConReintentos() (V(G) = 14 − 10 + 2 = 6), la prueba CB13 detectó un segundo defecto. Si la bandeja de notificaciones fallaba en todos los intentos, el último reintento volvía a invocar bandeja.recibir() dentro del bloque catch, la excepción escapaba y no se registraba el evento NOTIFICACION_EN_COLA en la bitácora, lo que incumplía el flujo 7a y RNF02. CN14 no lo evidenciaba porque solo activa el fallo simulado. Se protegió esa llamada con un bloque try/catch y la suite completa (14 casos de Caja Negra y 13 de Caja Blanca) alcanzó 27/27 casos aprobados, sin fallos ni omisiones.
+Posteriormente, al completar los caminos base de NotificadorAsincrono.procesarConReintentos() (V(G) = 14 − 10 + 2 = 6), la prueba CB13 detectó un segundo defecto. Si la bandeja de notificaciones fallaba en todos los intentos, el último reintento volvía a invocar bandeja.recibir() dentro del bloque catch, la excepción escapaba y no se registraba el evento NOTIFICACION_EN_COLA en la bitácora, lo que incumplía el flujo 7a y RNF02. CN14 no lo evidenciaba porque solo activa el fallo simulado. Se protegió esa llamada con un bloque try/catch y la suite de ese momento (14 casos de Caja Negra y 13 de Caja Blanca) alcanzó 27/27 casos aprobados, sin fallos ni omisiones.
+
+Un tercer defecto apareció al escribir la prueba de concurrencia exigida por RNF08 (ConcurrenciaDerivacionTest), que se ejecutó primero contra el código original. Con 50 derivaciones simultáneas, ninguna terminó: cada derivación mantenía abierta su conexión mientras la bitácora pedía una segunda conexión (REQUIRES_NEW) y el pool de HikariCP, de 10 conexiones, quedó bloqueado hasta agotar el tiempo de espera de 30 s. Además, dos usuarios que derivaban el mismo expediente a la vez obtenían un error HTTP 500 en lugar de un conflicto controlado, y el número de proveído se calculaba como el total de derivaciones más uno, sin restricción de unicidad. Se corrigió notificando a los observadores después del commit, numerando con un contador anual bloqueado (PESSIMISTIC_WRITE) y restricción UNIQUE, y agregando bloqueo optimista (@Version) con respuesta 409. Con la corrección, las 50 derivaciones simultáneas terminan con números únicos y el caso de los dos usuarios responde exactamente un éxito y un 409, de forma estable en 5 de 5 ejecuciones.
+
+Para RNF06 se midió el tiempo de punta a punta de la derivación, desde la solicitud hasta que la notificación figura como entregada (RendimientoDerivacionTest, con Awaitility). Sin carga, el peor caso fue 285 ms; con 50 usuarios simultáneos, 1472 ms, en ambos casos por debajo de 3 s. Las 50 derivaciones simultáneas terminaron sin errores y con números de proveído únicos (RNF08). La condición de RNF08 de no superar 20 % de degradación no se pudo verificar en un entorno de pruebas en proceso: el tiempo promedio aumenta porque la numeración atómica serializa las derivaciones, y su medición requiere una prueba de carga sobre el servidor desplegado.
 
 7. Conclusiones y Recomendaciones
 
@@ -497,7 +533,7 @@ Sobre OE2 (Diseño): La arquitectura 4+1 (ISO/IEC/IEEE 42010:2011) y el diseño 
 
 Sobre OE3 (Implementación): El prototipo vertical de CU03 en Spring Boot 3.4 / Java 17 acreditó trazabilidad 1:1 clase por clase frente al diagrama de clases y al de componentes, manteniendo las plataformas estatales como stubs sin incurrir en sobre-alcance.
 
-Sobre OE4 (Pruebas): La verificación automatizada de 27 casos (14 de Caja Negra y 13 de Caja Blanca) con JaCoCo alcanzó 84.76 % de cobertura de instrucciones, permitió detectar y corregir dos defectos reales en la auditoría (el rollback transaccional en BitacoraAuditoria y la pérdida del registro cuando la bandeja fallaba en todos los reintentos) y validó la resiliencia ante fallos del canal de notificaciones (flujo 7a).
+Sobre OE4 (Pruebas): La verificación automatizada de 85 casos (14 de Caja Negra, 13 de Caja Blanca y 58 complementarias) con JaCoCo alcanzó 95.72 % de cobertura de instrucciones, permitió detectar y corregir tres defectos reales (el rollback transaccional en BitacoraAuditoria, la pérdida del registro cuando la bandeja fallaba en todos los reintentos y el agotamiento del pool de conexiones con derivaciones simultáneas), validó la resiliencia ante fallos del canal de notificaciones (flujo 7a) y midió RNF06 por debajo de 3 s con 50 usuarios simultáneos.
 
 Como recomendaciones técnicas para la evolución posterior del proyecto, se sugiere: (a) adaptar las denominaciones del módulo de configuración cuando concluya la implementación del nuevo ROF 2026 hacia la Oficina General de Tecnologías de la Información (Resolución N.° 011-2026-P-JNJ), y (b) reemplazar los adaptadores de PlataformasEstadoStub por clientes HTTPS autenticados con certificados institucionales al habilitar la interoperabilidad real con PIDE y SGD PERÚ (D.S. N.° 098-2025-PCM).
 
@@ -559,7 +595,7 @@ Anexo A. Repositorio Público y Comandos de Reproducción
 
 Repositorio oficial del Grupo 3: https://github.com/jack-jimenes/dsi-grupo3-tramite-otigd
 
-# 1. Ejecutar pruebas (Caja Negra + Caja Blanca) y reporte JaCoCo:cd 02-prototipo-sgd-otigdmvn clean test jacoco:report# 2. Arrancar prototipo vertical en modo H2 (cero configuración):mvn spring-boot:run   # Abrir http://localhost:8080# 3. Despliegue en contenedores con PostgreSQL 15:mvn clean package -DskipTests && docker compose up --build
+# 1. Ejecutar pruebas (Caja Negra + Caja Blanca) y reporte JaCoCo:cd 02-prototipo-sgd-otigdmvn clean test jacoco:report# 2. Arrancar prototipo vertical en modo H2 (cero configuración):mvn spring-boot:run   # Abrir http://localhost:8080# 3. Despliegue en contenedores con PostgreSQL 15 (la imagen se compila sola; las claves van en .env):cp .env.example .env && docker compose up --build
 
 Anexo B. Extracto de Implementación de Patrones y Corrección de Auditoría
 
