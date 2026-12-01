@@ -185,7 +185,7 @@ Los pares `exito` / `exito-fondo`, `aviso` / `aviso-fondo`, `error` / `error-fon
 
 La interfaz usa texto compacto y títulos claros. Los códigos heredan la familia de interfaz y activan cifras tabulares; la clase histórica de código ya no impone monoespaciado. La escala de Tailwind es 12 / 14 / 15 / 17 / 20 / 24 / 30 px; los estilos de composición añaden tamaños específicos.
 
-- **Display:** acceso a la sesión; baja a 28 px bajo 900 px. La marca OTIGD es de 44 px en acceso y 30 px en móvil.
+- **Display:** acceso a la sesión; baja a 28 px bajo 900 px. La marca usa los PNG proporcionados: `otigd-logo.png` en acceso y sidebar, y `otigd-symbol.png` en la cabecera móvil; se conserva su proporción y transparencia.
 - **Headline:** asunto del expediente; baja a 24 px entre 900 y 1179 px y a 23 px bajo 900 px.
 - **Title:** título de bandeja. El título de la tarea de derivación usa 26 px en escritorio y 23 px en móvil.
 - **Body / Label / Caption:** lectura, etiquetas asociadas y datos auxiliares. Los botones usan peso 650.
@@ -193,13 +193,13 @@ La interfaz usa texto compacto y títulos claros. Los códigos heredan la famili
 
 ## Layout
 
-La aplicación tiene un contenedor centrado de hasta 1600 px. Desde 1180 px, la isla lateral ocupa 224 px, con un espacio de 20 px hacia el contenido; la bandeja distribuye lista y detalle en `minmax(290px, .85fr)` y `minmax(0, 1.55fr)` con 18 px entre ellos. La isla y los paneles comparten la fila de contenido: sus bordes superior e inferior se alinean. La cabecera de 58 px y el pie quedan fuera de esa isla.
+La aplicación ocupa el ancho disponible y fija su altura a `100dvh`. El documento no crece con los datos: la lista, el detalle, las vistas secundarias y el sidebar desplazan su contenido dentro del espacio disponible. Desde 1180 px, la isla lateral ocupa 224 px, con un espacio de 20 px hacia el contenido; la bandeja distribuye lista y detalle en `minmax(290px, .85fr)` y `minmax(0, 1.55fr)` con 18 px entre ellos. La isla y los paneles comparten la fila de contenido: sus bordes superior e inferior se alinean. La cabecera de 58 px y el pie quedan fuera de esa isla.
 
-Entre 900 y 1179 px, la isla ocupa 196 px, el espacio entre columnas y los márgenes son de 16 px, y lista y detalle se alternan según la ruta. Bajo 900 px, el shell pasa a una columna con margen y separación de 12 px. La cabecera navy contiene Menú, ruta, notificaciones y sesión; Menú despliega la navegación en el flujo. La ficha usa datos en una columna y la acción principal ocupa el ancho. El título de bandeja permanece disponible para lectores de pantalla al abrir un expediente en las vistas que alternan paneles.
+Entre 900 y 1179 px, la isla ocupa 196 px, el espacio entre columnas y los márgenes son de 16 px, y lista y detalle se alternan según la ruta. Bajo 900 px, el shell pasa a una columna con margen y separación de 12 px. La cabecera navy contiene Menú, ruta, notificaciones y sesión; Menú despliega una navegación superpuesta, limitada al viewport y con scroll propio cuando es necesario. La ficha usa datos en una columna y la acción principal ocupa el ancho. Al abrir un expediente en las vistas que alternan paneles, se oculta la sección de lista y el detalle conserva su encabezado principal visible.
 
 El acceso usa dos módulos desde 900 px, con máximo de 1400 px y margen interno exterior de 48 px; en móvil se apilan con 12 px de margen. Las notificaciones colocan sus acciones debajo del contenido en móvil y la bitácora transforma sus filas en pares etiqueta/valor. El punto `sm` de 640 px ajusta detalles internos del documento y de los avisos; los cambios estructurales son 900 y 1180 px.
 
-La tarea de derivación es un diálogo nativo que ocupa el área de contenido: empieza a 58 px del borde superior en escritorio y llena la pantalla bajo 900 px. El cuerpo desplaza su contenido entre cabecera y acciones. El formulario tiene dos columnas en escritorio y una en móvil; los campos largos abarcan ambas columnas. Durante la tarea, la bandeja queda oculta visualmente. Las unidades `dvh` mantienen la relación con el alto disponible. La escala de espaciado parte de 4 px y convive con ajustes de composición observados de 18, 22, 26, 28 y 30 px.
+La tarea de derivación es un diálogo nativo que ocupa el área de contenido: se mide con ResizeObserver sobre el área real de contenido en escritorio y llena la pantalla bajo 900 px. El cuerpo desplaza su contenido entre cabecera y acciones. El formulario tiene dos columnas en escritorio y una en móvil; los campos largos abarcan ambas columnas. Durante la tarea, la bandeja queda oculta visualmente. Las unidades `dvh` mantienen la relación con el alto disponible. La escala de espaciado parte de 4 px y convive con ajustes de composición observados de 18, 22, 26, 28 y 30 px.
 
 El objetivo de adaptación declarado en la guía frontend parte de 360 px; las capturas de revisión de esta entrega cubren 390, 1024, 1280 y 1440 px. Esta documentación describe la implementación y no certifica por sí sola la fidelidad visual ni la conformidad WCAG.
 

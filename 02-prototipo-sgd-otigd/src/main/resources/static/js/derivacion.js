@@ -180,16 +180,31 @@ export async function abrirDerivacion(expedienteInicial, { recargar, alEmitir })
     intentarCerrar();
   });
 
+  // Medir el espacio real disponible también contempla pie, banner y cambios de tamaño.
+  function ajustarPanel() {
+    if (window.matchMedia('(min-width: 900px)').matches) {
+      const caja = document.getElementById('contenido').getBoundingClientRect();
+      for (const propiedad of ['top', 'left', 'width', 'height']) panel.style[propiedad] = `${caja[propiedad]}px`;
+    } else {
+      for (const propiedad of ['top', 'left', 'width', 'height']) panel.style.removeProperty(propiedad);
+    }
+  }
+  const medidas = new ResizeObserver(ajustarPanel);
+  medidas.observe(document.getElementById('contenido'));
+  window.addEventListener('resize', ajustarPanel);
   document.body.classList.add('derivando');
   document.body.append(panel);
   abrirDialogo(panel, {
     foco: botonCerrar,
     alCerrar: () => {
+      medidas.disconnect();
+      window.removeEventListener('resize', ajustarPanel);
       document.body.classList.remove('derivando');
       panel.remove();
     }
   });
 
+  ajustarPanel();
   pintarSubtitulo();
   vaciar(cuerpo).append(cargando('Cargando destinatarios…',
     esqueleto('h-4 w-32'), esqueleto('mt-2 h-10 w-full'), esqueleto('mt-6 h-4 w-32'), esqueleto('mt-2 h-10 w-full'),

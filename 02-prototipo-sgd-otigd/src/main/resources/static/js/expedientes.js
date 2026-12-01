@@ -313,6 +313,7 @@ async function mostrarSeleccion(id, { enfocar }) {
   // En móvil se muestra una sola columna: la bandeja o el expediente.
   // El título de la bandeja queda para lectores de pantalla: la página nunca se queda sin h1.
   n.encabezadoLista.classList.toggle('max-lg:sr-only', Boolean(id));
+  n.panelLista.classList.toggle('max-lg:hidden', Boolean(id));
   n.tarjetaLista.classList.toggle('max-lg:hidden', Boolean(id));
   n.botonActualizar.classList.toggle('max-lg:hidden', Boolean(id));
   n.panelDetalle.classList.toggle('max-lg:hidden', !id);

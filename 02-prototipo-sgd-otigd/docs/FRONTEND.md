@@ -19,6 +19,12 @@ La navegación ocupa una isla azul marino `#172D4D`, alineada arriba y abajo con
 
 La CSP, los permisos y los stubs estatales mantienen el contrato existente. No se agregan endpoints ni dependencias de ejecución. Las pruebas de navegador son evidencia de los tamaños y recorridos verificados, no una certificación integral de WCAG.
 
+### Altura de pantalla y logos
+
+Todas las plantillas se limitan a `100dvh`: cabecera y pie permanecen dentro del viewport y el contenido largo utiliza scroll interno. En escritorio, lista y detalle pueden desplazarse independientemente; el estado vacío conserva la altura del panel. El ingreso tiene scroll en sus áreas y en móvil en la vista de acceso. El menú móvil se superpone con altura limitada. `ResizeObserver` mantiene el diálogo de derivación alineado con el espacio real al redimensionar o mostrar el banner de conexión.
+
+Los originales de marca están en `src/img/`. Sus copias sin modificaciones en `static/img/` se sirven localmente: `otigd-logo.png` en sidebar e ingreso, `otigd-symbol.png` en cabecera móvil. Se conserva proporción y transparencia, con texto alternativo en el logo completo y símbolo decorativo en móvil.
+
 ## 1. Estructura
 
 ```

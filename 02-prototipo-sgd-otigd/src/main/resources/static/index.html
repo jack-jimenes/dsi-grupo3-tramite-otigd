@@ -2,7 +2,7 @@
 <html lang="es-PE">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="description" content="Sistema de Gestión de Trámite Documentario de la OTIGD (JNJ): bandeja de expedientes, derivación con proveído y notificaciones. Prototipo académico con datos ficticios.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#172D4D">
@@ -19,7 +19,7 @@
   <div id="vista-login" class="login-layout" hidden>
     <section class="login-identidad sobre-azul" aria-labelledby="login-sistema">
       <div class="franja absolute inset-x-0 top-0"></div>
-      <div class="login-marca"><strong>OTIGD</strong><span>Junta Nacional de Justicia</span><p class="text-sm text-azul-200">Oficina de Tecnologías de la Información y Gobierno Digital</p></div>
+      <div class="login-marca"><img src="/img/otigd-logo.png" class="logo-completo" alt="OTIGD · Junta Nacional de Justicia" width="2160" height="720"></div>
 
       <h1 id="login-sistema" class="mt-6 max-w-md font-serif text-2xl font-semibold leading-tight md:mt-auto md:text-[40px] md:leading-[46px]">
         Trámite documentario
@@ -91,12 +91,13 @@
   <div id="app" class="app-shell" hidden>
     <header class="shell-topbar">
       <button id="btn-menu" class="btn btn-primario shell-menu" type="button" aria-expanded="false" aria-controls="navegacion-lateral"><span data-icono="lista" class="h-5 w-5"></span> Menú</button>
+      <img src="/img/otigd-symbol.png" class="shell-simbolo" alt="" width="1280" height="1280">
       <p id="ruta-actual" class="shell-ruta">Bandeja de expedientes</p>
       <a href="#/notificaciones" id="btn-campana" class="btn btn-icono relative" aria-label="Mis notificaciones"><span data-icono="campana" class="h-5 w-5"></span><span id="campana-contador" class="contador" hidden></span></a>
       <div id="reloj-sesion" class="reloj" role="timer" aria-label="Tiempo de sesión restante por inactividad"><span data-icono="reloj" class="h-4 w-4"></span><span id="reloj-texto" class="codigo">15:00</span></div>
     </header>
     <aside id="navegacion-lateral" class="shell-side sobre-azul" aria-label="Navegación y sesión">
-      <a href="#/bandeja" class="shell-marca"><strong>OTIGD</strong><span>Junta Nacional de Justicia</span></a>
+      <a href="#/bandeja" class="shell-marca"><img src="/img/otigd-logo.png" class="logo-completo" alt="OTIGD · Junta Nacional de Justicia" width="2160" height="720"></a>
       <nav aria-label="Principal" class="shell-nav">
         <a href="#/bandeja" data-nav="bandeja" class="nav-enlace"><span data-icono="carpeta" class="h-5 w-5"></span>Bandeja</a>
         <a href="#/notificaciones" data-nav="notificaciones" class="nav-enlace"><span data-icono="campana" class="h-5 w-5"></span>Notificaciones</a>
