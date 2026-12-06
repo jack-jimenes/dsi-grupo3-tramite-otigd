@@ -63,7 +63,7 @@ function leerTraza() {
 export function iniciarDemo() {
   if (!estado.interruptor) {
     estado.interruptor = el('button', {
-      clase: 'interruptor',
+      clase: 'interruptor interruptor-oscuro',
       attrs: { type: 'button', role: 'switch', 'aria-checked': 'false', id: 'interruptor-demo' },
       on: { click: () => alternarModo() }
     }, el('span', { clase: 'interruptor-pista', attrs: { 'aria-hidden': 'true' } }, el('span', { clase: 'interruptor-perilla' })),
@@ -100,9 +100,7 @@ function abrirPanel() {
     attrs: { 'aria-labelledby': 'demo-titulo', id: 'panel-demo' }
   },
     el('div', { clase: 'flex items-start justify-between gap-3 border-b border-white/15 px-5 py-4' },
-      el('div', {},
-        el('p', { clase: 'text-xs font-semibold uppercase tracking-[0.08em] text-azul-200', texto: 'Modo demostración' }),
-        el('h2', { clase: 'mt-0.5 text-lg font-semibold', texto: 'Trazabilidad técnica', attrs: { id: 'demo-titulo' } })),
+      el('h2', { clase: 'text-lg font-semibold', texto: 'Modo demostración: trazabilidad técnica', attrs: { id: 'demo-titulo' } }),
       cerrar),
     estado.cuerpo);
   $('#app').append(estado.panel);

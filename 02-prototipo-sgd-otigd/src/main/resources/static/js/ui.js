@@ -91,7 +91,11 @@ const ICONOS = {
   edificio: ['M4 21V8l8-5 8 5v13', 'M9 21v-6h6v6', 'M3 21h18', 'M9 10h.01', 'M15 10h.01'],
   rayo: ['M13 3L5 13.5h6L10 21l8-10.5h-6z'],
   etiqueta: ['M3 12V4h8l10 10-8 8z', 'M7.5 8h.01'],
-  sello: [{ c: [12, 8, 4] }, 'M9 12l-1 5h8l-1-5', 'M5 20h14']
+  sello: [{ c: [12, 8, 4] }, 'M9 12l-1 5h8l-1-5', 'M5 20h14'],
+  inicio: ['M4 11l8-7 8 7', 'M6 9.5V20h12V9.5', 'M10 20v-5h4v5'],
+  capas: ['M12 4l9 4.5-9 4.5-9-4.5z', 'M3 13l9 4.5 9-4.5', 'M3 17l9 4.5 9-4.5'],
+  estrella: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
+  grafico: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M21 20H3']
 };
 
 /** Devuelve un SVG decorativo (aria-hidden). El significado siempre va en el texto vecino. */
@@ -176,6 +180,19 @@ export function animarEntrada(contenedor) {
   void contenedor.offsetWidth;
   contenedor.classList.add('vista-entrando');
   setTimeout(() => contenedor.classList.remove('vista-entrando'), 600);
+}
+
+/**
+ * Encabezado editorial de cada pantalla: filete granate, título en serif y bajada.
+ * Las acciones (botones, filtros) quedan a la derecha.
+ */
+export function encabezadoPagina({ titulo, descripcion, id = null, acciones = [] }) {
+  return el('header', { clase: 'pagina-cabecera' },
+    el('div', { clase: 'min-w-0' },
+      el('span', { clase: 'pagina-filete', attrs: { 'aria-hidden': 'true' } }),
+      el('h1', { clase: 'titulo-display', texto: titulo, attrs: { id } }),
+      descripcion ? el('p', { clase: 'pagina-bajada', texto: descripcion }) : null),
+    acciones.length ? el('div', { clase: 'pagina-acciones' }, ...acciones) : null);
 }
 
 /* ------------------------------------------------------- fechas y tiempos */

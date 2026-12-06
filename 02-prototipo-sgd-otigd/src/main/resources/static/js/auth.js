@@ -276,6 +276,10 @@ export function iniciarSesionUI(sesion, { alSalir }) {
   $('#usuario-avatar').textContent = iniciales(sesion.nombreCompleto);
   $('#usuario-nombre').title = sesion.nombreCompleto;
   $('#usuario-rol').textContent = ROLES[sesion.rol] || sesion.rol;
+  // Copia para el menú del celular, donde la barra superior no tiene espacio para el perfil.
+  $('#menu-usuario-nombre').textContent = nombreVisible(sesion.nombreCompleto);
+  $('#menu-usuario-avatar').textContent = iniciales(sesion.nombreCompleto);
+  $('#menu-usuario-rol').textContent = ROLES[sesion.rol] || sesion.rol;
   $('#nav-bitacora').hidden = sesion.rol !== 'JEFATURA_OTIGD';
 
   const salir = $('#btn-salir');
@@ -343,9 +347,6 @@ function actualizarReloj() {
   }
   const texto = formatoMinutos(restante);
   $('#reloj-texto').textContent = texto;
-  // El anillo se vacía con el tiempo restante (CSSOM: compatible con la CSP).
-  const fraccion = Math.max(0, Math.min(1, restante / estado.duracion));
-  $('#reloj-avance')?.style.setProperty('stroke-dashoffset', String(69.12 * (1 - fraccion)));
   $('#reloj-sesion').setAttribute('aria-label', `Tiempo de sesión restante por inactividad: ${texto} minutos`);
   $('#reloj-sesion').classList.toggle('reloj-alerta', restante <= AVISO_SEGUNDOS);
 

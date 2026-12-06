@@ -55,9 +55,10 @@ module.exports = {
       info: { DEFAULT: canal('info'), fondo: canal('info-fondo') }
     },
     fontFamily: {
-      sans: ['"Manrope"', '"Public Sans"', 'system-ui', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'],
+      display: ['"Cormorant Garamond"', 'Garamond', 'Georgia', 'serif'],
+      sans: ['"Public Sans"', 'system-ui', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'],
       serif: ['"Source Serif 4"', 'Cambria', 'Georgia', '"Times New Roman"', 'serif'],
-      mono: ['ui-monospace', '"Cascadia Mono"', 'Consolas', '"SFMono-Regular"', 'Menlo', 'monospace']
+      mono: ['"JetBrains Mono"', 'ui-monospace', '"Cascadia Mono"', 'Consolas', '"SFMono-Regular"', 'Menlo', 'monospace']
     },
     fontSize: {
       xs: ['12px', { lineHeight: '16px' }],
