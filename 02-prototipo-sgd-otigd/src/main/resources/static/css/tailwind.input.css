@@ -3476,7 +3476,9 @@
     display: flex;
     align-items: safe center;
     justify-content: center;
-    overflow: hidden;
+    /* Con las cuentas de demostración desplegadas la tarjeta supera el alto de la ventana. */
+    overflow: hidden auto;
+    overscroll-behavior: contain;
     padding: 48px 40px;
   }
   .ondas-acceso {
