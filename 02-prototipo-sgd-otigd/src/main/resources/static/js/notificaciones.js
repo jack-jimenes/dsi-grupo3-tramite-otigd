@@ -8,7 +8,7 @@
 import { api, ErrorApi, mensajeDeError } from './api.js';
 import {
   $, el, icono, vaciar, aviso, toast, esqueleto, cargando, estadoVacio, formatoFecha, formatoFechaHora, plural,
-  avatar, escalonar
+  avatar, escalonar, encabezadoPagina
 } from './ui.js';
 import { textoPrioridad, textoDias, textoLegible, cargarCatalogo } from './etiquetas.js';
 
@@ -69,15 +69,15 @@ export const vistaNotificaciones = {
       botonFiltro('TODAS', 'Todas'));
 
     contenedor.append(
-      el('div', { clase: 'mx-auto max-w-3xl' },
-        el('div', { clase: 'vista-encabezado' },
-          el('div', {},
-            el('p', { clase: 'saludo-fecha', texto: 'Comunicaciones' }),
-            el('h1', { clase: 'mt-1', texto: 'Mis notificaciones' }),
-            el('p', { clase: 'mt-1.5 text-sm text-tinta-2', texto: 'Avisos de derivación dirigidos a usted o a su equipo.' })),
-          filtros),
-        el('div', { clase: 'mb-3' }, resumen),
-        lista));
+      el('div', { clase: 'pagina pagina-notificaciones' },
+        encabezadoPagina({
+          titulo: 'Mis notificaciones',
+          descripcion: 'Avisos de derivación dirigidos a usted o a su equipo.',
+          acciones: [filtros]
+        }),
+        el('div', { clase: 'pagina-angosta' },
+          el('div', { clase: 'mb-3' }, resumen),
+          lista)));
     estado.nodos = { lista, resumen, filtros };
     await cargar();
   },

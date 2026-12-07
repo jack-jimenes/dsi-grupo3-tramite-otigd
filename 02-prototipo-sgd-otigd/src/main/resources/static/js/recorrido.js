@@ -80,6 +80,7 @@ async function irA(hash, listo) {
   return esperar(listo);
 }
 
+const irInicio = () => irA('#/inicio', () => $('.indicadores'));
 const irBandeja = () => irA('#/bandeja', () => $('#lista-expedientes .fila-expediente') || $('#lista-expedientes'));
 
 /** Abre un expediente derivable (Registrado o En trámite) para mostrar el detalle y CU03. */
@@ -199,16 +200,16 @@ const pasosSesion = () => [
     titulo: 'Sesión iniciada',
     etiqueta: 'CU11',
     texto: ['El nombre y el rol se leen siempre del servidor. Los permisos dependen del rol: por ejemplo, solo la Jefatura ve la bitácora y la Unidad solicitante no deriva.'],
-    elemento: () => primero('.shell-perfil', '#btn-menu'),
-    lado: 'right'
+    elemento: () => primero('.shell-ruta .saludo', '.shell-perfil', '#btn-menu'),
+    lado: 'bottom',
+    antes: irInicio
   },
   {
     titulo: 'Sesión de 15 minutos',
     etiqueta: 'CU11 · Seguridad',
-    texto: ['El anillo muestra el tiempo que queda por inactividad. Dos minutos antes del cierre aparece un aviso para seguir conectado.'],
-    elemento: () => $('#reloj-sesion'),
-    lado: 'bottom',
-    alinear: 'end'
+    texto: ['El reloj de la barra lateral muestra el tiempo que queda por inactividad. Dos minutos antes del cierre aparece un aviso para seguir conectado.'],
+    elemento: () => primero('#reloj-sesion', '#btn-menu'),
+    lado: 'right'
   },
   {
     titulo: 'Cerrar sesión',
@@ -221,12 +222,36 @@ const pasosSesion = () => [
 
 const pasosBandeja = () => [
   {
-    titulo: 'Bandeja de expedientes',
-    etiqueta: 'Bandeja',
-    texto: ['Es la pantalla principal. Los indicadores cuentan los expedientes en bandeja, por derivar, en trámite y observados; un clic filtra la lista.'],
+    titulo: 'Inicio',
+    etiqueta: 'Inicio',
+    texto: ['Es la pantalla principal tras ingresar. Los indicadores cuentan los expedientes en bandeja, en trámite, por derivar y observados; un clic abre la bandeja ya filtrada.'],
     elemento: () => $('.indicadores'),
     lado: 'bottom',
-    antes: irBandeja
+    antes: irInicio
+  },
+  {
+    titulo: 'Expediente destacado',
+    etiqueta: 'Inicio',
+    texto: ['El expediente abierto que más apremia: primero los vencidos o que vencen hoy, luego la prioridad y la fecha de vencimiento.'],
+    elemento: () => $('.destacado'),
+    lado: 'bottom',
+    antes: irInicio
+  },
+  {
+    titulo: 'Estado y plazos',
+    etiqueta: 'Inicio',
+    texto: ['La evolución cuenta los expedientes abiertos de cada día; la dona reparte la bandeja por estado y el medidor indica qué parte de los expedientes con plazo sigue en plazo. Todo se calcula con los datos del servidor.'],
+    elemento: () => primero('.tarjeta-estados', '.inicio-rejilla'),
+    lado: 'left',
+    antes: irInicio
+  },
+  {
+    titulo: 'Secciones del sistema',
+    etiqueta: 'Navegación',
+    texto: ['Cada trámite tiene su propia sección en la barra lateral: bandeja, derivar expediente, seguimiento de plazos, notificaciones y, para la Jefatura, la bitácora.'],
+    elemento: () => primero('.shell-nav', '#btn-menu'),
+    lado: 'right',
+    antes: irInicio
   },
   {
     titulo: 'Buscar y filtrar',
@@ -241,7 +266,7 @@ const pasosBandeja = () => [
     etiqueta: 'Bandeja',
     texto: ['Cada fila muestra el número, el estado, el asunto, la prioridad y el semáforo del plazo. Se abre con un clic o con las flechas del teclado.'],
     elemento: () => $('#lista-expedientes'),
-    lado: 'right',
+    lado: 'top',
     antes: irBandeja
   },
   {
@@ -249,7 +274,7 @@ const pasosBandeja = () => [
     etiqueta: 'Expediente',
     texto: ['Al abrir un expediente se ve su folio, tipo, estado, semáforo de plazo y prioridad.'],
     elemento: () => $('.detalle-cabecera'),
-    lado: 'left',
+    lado: 'bottom',
     antes: abrirExpediente
   },
   {
@@ -437,8 +462,8 @@ const pasosDemo = () => [
     titulo: 'Modo demostración',
     etiqueta: 'Exposición',
     texto: ['Panel técnico para la exposición: muestra cómo los patrones de diseño y los requisitos no funcionales se ejecutan en cada derivación.'],
-    elemento: () => $('#interruptor-demo'),
-    lado: 'top'
+    elemento: () => primero('#interruptor-demo', '#btn-menu'),
+    lado: 'right'
   },
   {
     titulo: 'Trazabilidad técnica',
@@ -476,7 +501,7 @@ const pasoFin = {
     'Puede repetir cualquier parte desde el botón Recorrido guiado.'],
   centrado: true,
   elemento: () => null,
-  antes: irBandeja
+  antes: irInicio
 };
 
 /** Catálogo del menú. "sesion" indica que el recorrido necesita haber ingresado. */
@@ -495,7 +520,7 @@ const RECORRIDOS = [
   },
   {
     id: 'bandeja', titulo: 'Bandeja y expediente', icono: 'bandeja', sesion: true,
-    descripcion: 'Indicadores, filtros, estados, plazos y detalle del expediente.',
+    descripcion: 'Inicio, indicadores, filtros, estados, plazos y detalle del expediente.',
     pasos: pasosBandeja
   },
   {
@@ -663,7 +688,6 @@ function abrirMenu() {
   const cerrar = el('button', { clase: 'btn btn-secundario', texto: 'Cancelar', attrs: { type: 'button' } });
   const dialogo = el('dialog', { clase: 'dialogo recorrido-menu', attrs: { 'aria-labelledby': idTitulo } },
     el('div', { clase: 'p-6 pb-4' },
-      el('p', { clase: 'recorrido-antetitulo', texto: 'Demostración' }),
       el('h2', { clase: 'text-lg font-semibold', texto: 'Recorrido guiado', attrs: { id: idTitulo } }),
       el('p', { clase: 'mt-1 text-sm text-tinta-2', texto: 'Elija qué mostrar. El recorrido resalta la interfaz real y no modifica datos.' })),
     el('ul', { clase: 'recorrido-lista' }, ...opciones),

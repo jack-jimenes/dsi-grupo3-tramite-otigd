@@ -1,0 +1,24 @@
+Créditos de las fotografías del prototipo SGD-OTIGD
+===================================================
+
+Las fotografías se usan como fondo decorativo. Fueron recortadas, se les retiró el cielo y se
+tiñeron en los tonos granate del sistema. Las obras derivadas se comparten con la misma licencia
+que su original. Ningún edificio representa la sede de la Junta Nacional de Justicia.
+
+1. Estatua de la Justicia (escena-clara.webp, escena-oscura.webp)
+   «Jefferson County, Nebraska courthouse S statue 2.JPG», por Ammodramus.
+   Dominio público.
+   https://commons.wikimedia.org/wiki/File:Jefferson_County,_Nebraska_courthouse_S_statue_2.JPG
+
+2. Pórtico con columnas corintias (escena-clara.webp, escena-oscura.webp)
+   «Rome Pantheon porch column capitals.jpg», por Nicholas Hartmann.
+   CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+   https://commons.wikimedia.org/wiki/File:Rome_Pantheon_porch_column_capitals.jpg
+
+3. Columnas (columnas-granate.webp)
+   «Brisbane City Hall portico with composite Corinthian and Ionian column capitals King George
+   Square Brisbane P1110525.jpg», por John Robert McPherson.
+   CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+   https://commons.wikimedia.org/wiki/File:Brisbane_City_Hall_portico_with_composite_Corinthian_and_Ionian_column_capitals_King_George_Square_Brisbane_P1110525.jpg
+
+Tipografía de títulos: Cormorant Garamond (SIL Open Font License 1.1, ver fonts/OFL-CormorantGaramond.txt).

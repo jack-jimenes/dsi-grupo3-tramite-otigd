@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="description" content="Sistema de Gestión de Trámite Documentario de la OTIGD (JNJ): bandeja de expedientes, derivación con proveído y notificaciones. Prototipo académico con datos ficticios.">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#142A48">
+  <meta name="theme-color" content="#491525">
   <title>Trámite Documentario OTIGD</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/vendor/driver/driver.css">
   <link rel="stylesheet" href="/css/app.css">
   <script type="module" src="/js/main.js"></script>
@@ -18,46 +20,30 @@
 
   <!-- ============================================================ CU11: inicio de sesión -->
   <div id="vista-login" class="login-layout" hidden>
-    <section class="login-identidad sobre-azul" aria-labelledby="login-sistema">
-      <div class="guilloche" aria-hidden="true"></div>
-      <div class="login-marca"><img src="/img/otigd-logo.png" class="logo-completo" alt="OTIGD · Junta Nacional de Justicia" width="2160" height="720"></div>
+    <section class="login-identidad" aria-labelledby="login-sistema">
+      <span class="login-escena" aria-hidden="true"></span>
+      <span class="ondas ondas-login" aria-hidden="true"></span>
+      <div class="login-marca">
+        <span class="marca-otigd marca-emblema" aria-hidden="true"></span>
+        <span class="marca-texto"><strong>OTIGD</strong><small>Junta Nacional de Justicia</small></span>
+      </div>
 
-      <h1 id="login-sistema" class="login-titular">Cada expediente, con <em>responsable, plazo</em> y rastro.</h1>
-      <p class="login-bajada">
-        Sistema de trámite documentario de la Oficina de Tecnologías de la Información y Gobierno Digital.
-        Bandeja, derivación con proveído y seguimiento de plazos en un solo lugar.
-      </p>
+      <div class="login-hero">
+        <canvas id="login-emblema" class="emblema-puntos" aria-hidden="true"></canvas>
+        <span class="pagina-filete" aria-hidden="true"></span>
+        <h1 id="login-sistema" class="login-titular">Trámite documentario de la OTIGD</h1>
+        <p class="login-bajada">
+          Bandeja de expedientes, derivación con proveído y seguimiento de plazos en días hábiles
+          para la Oficina de Tecnologías de la Información y Gobierno Digital.
+        </p>
+      </div>
 
-      <ol class="recorrido" aria-label="Recorrido de un expediente">
-        <li class="ruta-parada">
-          <span class="num">01</span>
-          <span class="font-semibold">Mesa de Partes</span>
-          <span class="text-sm text-azul-200">Registra y envía a la OTIGD.</span>
-        </li>
-        <li class="ruta-parada">
-          <span class="num">02</span>
-          <span class="font-semibold">Jefatura OTIGD</span>
-          <span class="text-sm text-azul-200">Deriva con proveído, prioridad y plazo.</span>
-        </li>
-        <li class="ruta-parada">
-          <span class="num">03</span>
-          <span class="font-semibold">Especialista</span>
-          <span class="text-sm text-azul-200">Recibe el aviso y atiende a tiempo.</span>
-        </li>
-      </ol>
-
-      <ul class="login-garantias" aria-label="Garantías del sistema">
-        <li><span data-icono="escudo" class="h-4 w-4"></span>Bitácora inalterable</li>
-        <li><span data-icono="calendario" class="h-4 w-4"></span>Plazos en días hábiles</li>
-        <li><span data-icono="campana" class="h-4 w-4"></span>Aviso inmediato al destinatario</li>
-      </ul>
-
-      <p class="login-legal">Prototipo académico · UNMSM – FISI · Datos ficticios (<span class="whitespace-nowrap">Ley N.° 29733</span>)</p>
+      <p class="login-legal">Prototipo académico · UNMSM – FISI · Datos ficticios (<span class="whitespace-nowrap">Ley N.° 29733</span>) · Fotografías: Wikimedia Commons (ver <a href="/img/CREDITOS.txt">créditos</a>)</p>
     </section>
 
     <section class="login-acceso">
-      <div>
-        <p class="login-eyebrow">Acceso institucional</p>
+      <span class="ondas ondas-acceso" aria-hidden="true"></span>
+      <div class="login-tarjeta">
         <h2>Iniciar sesión</h2>
         <p class="mt-2 text-sm text-tinta-2">Ingrese con el usuario asignado por la OTIGD.</p>
 
@@ -77,7 +63,7 @@
             <div class="campo-icono relative">
               <span data-icono="candado" class="h-5 w-5"></span>
               <input class="campo pr-11" id="login-clave" name="clave" type="password" autocomplete="current-password" maxlength="128" required>
-              <button id="login-ver-clave" class="btn btn-fantasma absolute right-1 top-1 h-[34px] min-h-0 w-9 px-0 text-tinta-2" type="button"
+              <button id="login-ver-clave" class="btn btn-fantasma absolute right-1 top-1 h-[38px] min-h-0 w-10 px-0 text-tinta-2" type="button"
                       aria-label="Mostrar clave" aria-pressed="false" aria-controls="login-clave">
                 <span data-icono="ojo" class="h-5 w-5"></span>
               </button>
@@ -87,15 +73,15 @@
         </form>
         <button id="login-recorrido" class="btn btn-secundario mt-3 w-full" type="button" aria-haspopup="dialog"><span data-icono="ruta" class="h-4 w-4"></span>Ver recorrido guiado</button>
 
-        <section class="mt-9" aria-labelledby="demo-titulo">
+        <section class="mt-8" aria-labelledby="demo-titulo">
           <div class="mb-3 flex items-center gap-3">
-            <h3 id="demo-titulo" class="text-sm font-semibold">Cuentas de demostración</h3>
+            <h3 id="demo-titulo" class="login-subtitulo">Cuentas de demostración</h3>
             <span class="h-px flex-1 bg-borde" aria-hidden="true"></span>
           </div>
           <p class="mb-3 text-xs text-tinta-2">Cuentas ficticias del entorno de prueba. Tras 5 intentos fallidos el usuario se bloquea 10 minutos.</p>
           <ul id="lista-usuarios-demo" class="cuentas-demo"></ul>
           <details class="mt-2">
-            <summary class="flex cursor-pointer items-center gap-2 py-2 text-sm font-semibold text-azul-700">Ver más cuentas<span data-icono="chevron-abajo" class="detalle-flecha h-4 w-4"></span></summary>
+            <summary class="mas-cuentas">Ver más cuentas<span data-icono="chevron-abajo" class="detalle-flecha h-4 w-4"></span></summary>
             <ul id="lista-usuarios-demo-extra" class="cuentas-demo"></ul>
           </details>
         </section>
@@ -105,34 +91,64 @@
 
   <!-- ============================================================ Aplicación -->
   <div id="app" class="app-shell" hidden>
+    <aside id="navegacion-lateral" class="shell-side" aria-label="Navegación y sesión">
+      <a href="#/inicio" class="shell-marca" aria-label="OTIGD, Junta Nacional de Justicia: ir al inicio">
+        <span class="marca-otigd" aria-hidden="true"></span>
+        <span class="shell-marca-nombre" aria-hidden="true">OTIGD</span>
+        <span class="shell-marca-entidad" aria-hidden="true">Junta Nacional<br>de Justicia</span>
+      </a>
+      <div class="menu-usuario" aria-hidden="true">
+        <span id="menu-usuario-avatar" class="avatar avatar-lg avatar-marca"></span>
+        <span class="min-w-0"><span id="menu-usuario-nombre" class="block truncate text-sm font-semibold"></span><span id="menu-usuario-rol" class="block text-xs"></span></span>
+      </div>
+      <nav aria-label="Principal" class="shell-nav">
+        <a href="#/inicio" data-nav="inicio" class="nav-enlace"><span data-icono="inicio" class="nav-icono"></span><span class="nav-texto">Inicio</span></a>
+        <a href="#/bandeja" data-nav="bandeja" class="nav-enlace"><span data-icono="bandeja" class="nav-icono"></span><span class="nav-texto">Bandeja de expedientes</span></a>
+        <a href="#/derivacion" data-nav="derivacion" class="nav-enlace"><span data-icono="enviar" class="nav-icono"></span><span class="nav-texto">Derivar expediente</span></a>
+        <a href="#/seguimiento" data-nav="seguimiento" class="nav-enlace"><span data-icono="capas" class="nav-icono"></span><span class="nav-texto">Seguimiento de plazos</span></a>
+        <a href="#/notificaciones" data-nav="notificaciones" class="nav-enlace"><span data-icono="campana" class="nav-icono"></span><span class="nav-texto">Notificaciones</span><span id="nav-contador" class="nav-cuenta" hidden></span></a>
+        <a href="#/bitacora" data-nav="bitacora" id="nav-bitacora" class="nav-enlace" hidden><span data-icono="bitacora" class="nav-icono"></span><span class="nav-texto">Bitácora</span></a>
+      </nav>
+      <div class="shell-pie">
+        <span class="ondas ondas-riel" aria-hidden="true"></span>
+        <div id="pie-demo" class="shell-demo"></div>
+        <div id="reloj-sesion" class="reloj" role="timer" aria-label="Tiempo de sesión restante por inactividad">
+          <span data-icono="reloj" class="h-4 w-4"></span>
+          <span class="reloj-etiqueta"><small>Sesión</small><span id="reloj-texto" class="cifra">15:00</span></span>
+        </div>
+        <button id="btn-salir" class="shell-salir" type="button"><span data-icono="salir" class="nav-icono"></span><span class="nav-texto">Salir</span><span class="sr-only"> (cerrar sesión)</span></button>
+      </div>
+    </aside>
+
+    <div class="shell-escena" aria-hidden="true"></div>
+
     <header class="shell-topbar">
-      <button id="btn-menu" class="btn btn-primario shell-menu" type="button" aria-expanded="false" aria-controls="navegacion-lateral"><span data-icono="lista" class="h-5 w-5"></span> Menú</button>
-      <img src="/img/otigd-symbol.png" class="shell-simbolo" alt="" width="1280" height="1280">
-      <p id="ruta-actual" class="shell-ruta">Bandeja de expedientes</p>
-      <button id="btn-recorrido" class="btn btn-recorrido" type="button" aria-haspopup="dialog" title="Recorrido guiado"><span data-icono="ruta" class="h-5 w-5"></span><span class="btn-recorrido-texto">Recorrido guiado</span></button>
-      <a href="#/notificaciones" id="btn-campana" class="btn btn-campana" aria-label="Mis notificaciones"><span data-icono="campana" class="h-5 w-5"></span><span id="campana-contador" class="contador" hidden></span></a>
-      <div id="reloj-sesion" class="reloj" role="timer" aria-label="Tiempo de sesión restante por inactividad">
-        <svg class="reloj-anillo" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
-          <circle class="reloj-pista" cx="14" cy="14" r="11"></circle>
-          <circle id="reloj-avance" class="reloj-avance" cx="14" cy="14" r="11"></circle>
-        </svg>
-        <span class="reloj-etiqueta"><small>Sesión</small><span id="reloj-texto" class="codigo">15:00</span></span>
+      <button id="btn-menu" class="btn-redondo shell-menu" type="button" aria-expanded="false" aria-controls="navegacion-lateral" aria-label="Menú"><span data-icono="lista" class="h-5 w-5"></span></button>
+      <div id="ruta-actual" class="shell-ruta"></div>
+      <form id="busqueda-global" class="busqueda-global" role="search" aria-label="Buscar en todo el sistema">
+        <label class="sr-only" for="buscar-global">Buscar expediente por número o asunto</label>
+        <span data-icono="buscar" class="h-5 w-5"></span>
+        <input id="buscar-global" type="search" maxlength="100" autocomplete="off" placeholder="Buscar expediente, asunto o número…">
+        <kbd id="buscar-global-tecla" class="tecla" aria-hidden="true">Ctrl K</kbd>
+      </form>
+      <button id="btn-recorrido" class="btn-redondo btn-recorrido" type="button" aria-haspopup="dialog" title="Recorrido guiado"><span data-icono="ruta" class="h-5 w-5"></span><span class="sr-only">Recorrido guiado</span></button>
+      <a href="#/notificaciones" id="btn-campana" class="btn-redondo btn-campana" aria-label="Mis notificaciones"><span data-icono="campana" class="h-5 w-5"></span><span id="campana-contador" class="contador" hidden></span></a>
+      <div class="perfil">
+        <button id="btn-perfil" class="shell-perfil" type="button" aria-expanded="false" aria-controls="menu-perfil" aria-label="Perfil">
+          <span id="usuario-avatar" class="avatar avatar-marca" aria-hidden="true"></span>
+          <span data-icono="chevron-abajo" class="h-4 w-4"></span>
+        </button>
+        <div id="menu-perfil" class="menu-perfil" hidden>
+          <div class="menu-perfil-cabeza">
+            <p id="perfil-nombre" class="perfil-nombre"></p>
+            <p id="perfil-rol" class="perfil-rol"></p>
+            <p id="usuario-nombre" class="sr-only"></p><p id="usuario-rol" class="sr-only"></p>
+          </div>
+          <button id="perfil-recorrido" class="menu-perfil-opcion" type="button"><span data-icono="ruta" class="h-4 w-4"></span>Recorrido guiado</button>
+          <button id="perfil-salir" class="menu-perfil-opcion" type="button"><span data-icono="salir" class="h-4 w-4"></span>Cerrar sesión</button>
+        </div>
       </div>
     </header>
-    <aside id="navegacion-lateral" class="shell-side sobre-azul" aria-label="Navegación y sesión">
-      <a href="#/bandeja" class="shell-marca"><img src="/img/otigd-logo.png" class="logo-completo" alt="OTIGD · Junta Nacional de Justicia" width="2160" height="720"></a>
-      <p class="shell-seccion" aria-hidden="true">Trámite</p>
-      <nav aria-label="Principal" class="shell-nav">
-        <a href="#/bandeja" data-nav="bandeja" class="nav-enlace"><span data-icono="bandeja" class="h-5 w-5"></span>Bandeja</a>
-        <a href="#/notificaciones" data-nav="notificaciones" class="nav-enlace"><span data-icono="campana" class="h-5 w-5"></span>Notificaciones<span id="nav-contador" class="nav-cuenta" hidden></span></a>
-        <a href="#/bitacora" data-nav="bitacora" id="nav-bitacora" class="nav-enlace" hidden><span data-icono="bitacora" class="h-5 w-5"></span>Bitácora</a>
-      </nav>
-      <div class="shell-perfil">
-        <span id="usuario-avatar" class="avatar avatar-lg avatar-marca" aria-hidden="true"></span>
-        <div><p id="usuario-nombre" class="text-sm font-semibold leading-5"></p><p id="usuario-rol" class="text-xs text-azul-200"></p></div>
-      </div>
-      <button id="btn-salir" class="btn btn-cabecera shell-salir" type="button"><span data-icono="salir" class="h-5 w-5"></span>Cerrar sesión</button>
-    </aside>
 
     <div id="banner-red" class="bg-error-fondo text-error" role="alert" hidden>
       <div class="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
@@ -147,11 +163,25 @@
     <main id="contenido" class="shell-contenido" tabindex="-1"></main>
 
     <footer class="shell-footer">
-      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-tinta-2">
-        <p>Prototipo académico · UNMSM – FISI · Diseño de Sistemas de Información · Datos ficticios (<span class="whitespace-nowrap">Ley N.° 29733</span>)</p>
-        <div id="pie-demo"></div>
-      </div>
+      <p>Prototipo académico · UNMSM – FISI · Diseño de Sistemas de Información · Datos ficticios (<span class="whitespace-nowrap">Ley N.° 29733</span>) · Fotografías: Wikimedia Commons (<a href="/img/CREDITOS.txt">créditos</a>)</p>
     </footer>
+  </div>
+
+  <!-- ============================================================ Pantalla de carga (tras iniciar sesión) -->
+  <div id="cargador" class="cargador" role="status" aria-live="polite" hidden>
+    <div class="cargador-centro">
+      <div class="cargador-sello" aria-hidden="true">
+        <svg class="cargador-anillo" viewBox="0 0 120 120" focusable="false">
+          <circle class="cargador-pista" cx="60" cy="60" r="56"></circle>
+          <circle class="cargador-avance" cx="60" cy="60" r="56" pathLength="1"></circle>
+        </svg>
+        <span class="marca-otigd cargador-emblema"></span>
+      </div>
+      <p class="cargador-marca" aria-hidden="true"><span>O</span><span>T</span><span>I</span><span>G</span><span>D</span></p>
+      <p id="cargador-saludo" class="cargador-saludo"></p>
+      <p class="cargador-texto"><span id="cargador-texto">Preparando su espacio de trabajo</span></p>
+      <div class="cargador-barra" aria-hidden="true"><span></span></div>
+    </div>
   </div>
 
   <!-- Aviso de inactividad -->
